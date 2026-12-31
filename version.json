@@ -1,5 +1,4 @@
 {
-  "version": "4.5.0",
-  "updatedAt": "2027-01-01",
-  "notes": "Locked verified badge and OWNER watermark exclusively to the app owner."
+  "version": "4.8.0",
+  "notes": "Bottom nav liquid wave animation & tap ripple, buttery 60/120fps smoothness optimizations, zoom-out-only (no zoom-in), and complete profile & follows persistence sync."
 }

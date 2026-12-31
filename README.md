@@ -1,6 +1,6 @@
 # CARBON
 
-Ready-to-upload GitHub Pages package for **CARBON** (v4.5.0).
+Ready-to-upload GitHub Pages package for **CARBON** (v4.8.0).
 Supabase is pre-configured automatically — users do not need to enter any URL or key in Settings.
 
 ## Setup (one time)

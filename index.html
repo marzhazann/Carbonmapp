@@ -1510,6 +1510,759 @@ html, body {
   overscroll-behavior: none !important;
 }
 
+
+/* =========================================================
+   20. CARBON v4.6.0 — SELECTIVE LIQUID GLASS & MOTION SYSTEM
+   ========================================================= */
+
+/* Ambient top scroll progress sheen */
+#carbon-scroll-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(255,255,255,0.18), rgba(255,255,255,0.92), rgba(200,210,225,0.55));
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  box-shadow: 0 0 8px rgba(255,255,255,0.35);
+}
+#carbon-scroll-bar.active { opacity: 1; }
+
+/* SELECTIVE LIQUID GLASS — applied ONLY to settings, overlays, modals, tab bar, chat sheets & composer */
+.settings-card,
+.modal-card,
+.sheet-card,
+#carbon-chat-sheet,
+.liquid-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(24, 24, 30, 0.62) 48%,
+    rgba(12, 12, 16, 0.76) 100%
+  ) !important;
+  backdrop-filter: blur(28px) saturate(190%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05) !important;
+  position: relative;
+}
+.light .settings-card,
+.light .modal-card,
+.light .sheet-card,
+.light #carbon-chat-sheet,
+.light .liquid-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(244, 244, 248, 0.64) 100%
+  ) !important;
+  border: 1px solid rgba(0, 0, 0, 0.09) !important;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+.settings-card::before,
+.modal-card::before,
+#carbon-chat-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.28), rgba(255,255,255,0.03) 45%, rgba(255,255,255,0.14));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+}
+.settings-card > *,
+.modal-card > *,
+#carbon-chat-sheet > * {
+  position: relative;
+  z-index: 1;
+}
+#settings-search {
+  background: rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: blur(22px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+@media (max-width: 899px) {
+  #bottom-nav .nav-pill-group {
+    background: linear-gradient(145deg, rgba(255,255,255,0.11) 0%, rgba(22,22,28,0.68) 100%) !important;
+    backdrop-filter: blur(32px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow:
+      0 16px 42px rgba(0, 0, 0, 0.56),
+      inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06) !important;
+  }
+  #bottom-nav .nav-fab-plus {
+    background: linear-gradient(145deg, rgba(255,255,255,0.14) 0%, rgba(24,24,30,0.72) 100%) !important;
+    backdrop-filter: blur(28px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.54),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  }
+  /* Hiding tab bar on scroll down */
+  #bottom-nav.bottom-nav {
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease !important;
+    will-change: transform, opacity;
+  }
+  #bottom-nav.bottom-nav.nav-hidden {
+    transform: translate(-50%, 140%) scale(0.96) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+.chat-composer-pill {
+  background: linear-gradient(145deg, rgba(255,255,255,0.09) 0%, rgba(22,22,28,0.72) 100%) !important;
+  backdrop-filter: blur(26px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 24px rgba(0, 0, 0, 0.36) !important;
+}
+.settings-row {
+  border-bottom-color: rgba(255, 255, 255, 0.07) !important;
+  transition: background-color 0.18s ease, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.settings-row:active {
+  background-color: rgba(255, 255, 255, 0.06);
+  transform: scale(0.992);
+}
+
+/* Modal spring entrance */
+@keyframes modalGlassIn {
+  0% { opacity: 0; transform: translateY(18px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-card {
+  animation: modalGlassIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ROTATING SILVER GRADIENT STORY RING */
+@keyframes carbonSilverSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.story-ring:not(.viewed):not(.self) {
+  background: transparent !important;
+  overflow: hidden;
+  padding: 2.5px;
+}
+.story-ring:not(.viewed):not(.self)::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  background: conic-gradient(
+    from 0deg,
+    #3F3F46 0deg,
+    #A1A1AA 65deg,
+    #FFFFFF 135deg,
+    #D4D4D8 195deg,
+    #27272A 255deg,
+    #E4E4E7 315deg,
+    #3F3F46 360deg
+  );
+  animation: carbonSilverSpin 3.6s linear infinite;
+  z-index: 0;
+}
+.story-ring:not(.viewed):not(.self) .story-ring-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* INK REVEAL — soft grayscale blur into sharp focus */
+img.ink-reveal {
+  filter: grayscale(1) blur(14px);
+  opacity: 0.35;
+  transform: scale(1.03);
+  transition: filter 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: filter, opacity, transform;
+}
+img.ink-reveal.ink-loaded {
+  filter: none;
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* PRESS SHRINK — springy tactile scale on buttons & cards */
+.tap,
+.btn-primary,
+.btn-secondary,
+.icon-circle-btn,
+.chat-filter-pill,
+.story-bubble,
+.grid-tile,
+.chat-list-row {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.16s ease,
+              background-color 0.18s ease,
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
+}
+.tap.is-pressed,
+.btn-primary:active,
+.btn-secondary:active,
+.icon-circle-btn:active,
+.chat-filter-pill:active,
+.story-bubble:active,
+.grid-tile:active,
+.chat-list-row:active {
+  transform: scale(0.94) !important;
+}
+.grid-tile:active { transform: scale(0.96) !important; }
+.chat-list-row:active { transform: scale(0.975) !important; }
+.post-media-wrap:active {
+  transform: scale(0.992);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* SHIMMER LOADING — monochrome moving shine skeleton */
+@keyframes carbonShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer-block {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.04) 20%,
+    rgba(255,255,255,0.13) 48%,
+    rgba(255,255,255,0.04) 76%
+  );
+  background-size: 220% 100%;
+  animation: carbonShimmer 1.35s ease-in-out infinite;
+  border-radius: 10px;
+}
+.shimmer-card {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.shimmer-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.shimmer-circle { width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0; }
+.shimmer-media { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; }
+.shimmer-line { height: 11px; border-radius: 999px; }
+
+/* MESSAGE POP — sent/new messages slide up and bounce gently into place */
+@keyframes carbonMsgPopBounce {
+  0%   { opacity: 0; transform: translateY(20px) scale(0.86); }
+  58%  { opacity: 1; transform: translateY(-4px) scale(1.03); }
+  80%  { transform: translateY(1px) scale(0.99); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.chat-bubble-ref.msg-pop-in {
+  animation: carbonMsgPopBounce 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+}
+
+/* HEART BURST + CARBON DUST PARTICLES */
+.carbon-burst-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  overflow: visible;
+}
+@keyframes carbonDustFly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(0px, 0px) scale(1) rotate(0deg);
+  }
+  70% { opacity: 0.92; }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.15) rotate(var(--rot));
+  }
+}
+.carbon-dust-particle {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  animation: carbonDustFly var(--dur, 720ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+.carbon-dust-particle.shard {
+  border-radius: 2px;
+}
+
+/* SHARED ZOOM LIGHTBOX */
+#carbon-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(6, 6, 9, 0.78);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  opacity: 0;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#carbon-zoom-overlay.open { opacity: 1; }
+#carbon-zoom-card {
+  width: min(96vw, 500px);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(255,255,255,0.09), rgba(14,14,18,0.88) 45%);
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 28px 80px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.22);
+  transform-origin: center center;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+  will-change: transform, opacity;
+}
+#carbon-zoom-card .post-card {
+  background: transparent !important;
+  border-bottom: none !important;
+}
+#carbon-zoom-close {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: 16px;
+  z-index: 1210;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: #FFF;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* LONG-PRESS CHAT ACTION SHEET (LIQUID GLASS) */
+.chat-action-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.chat-action-backdrop.open { opacity: 1; }
+#carbon-chat-sheet {
+  width: min(94vw, 400px);
+  border-radius: 26px;
+  padding: 12px;
+  transform: translateY(32px) scale(0.95);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+.chat-action-backdrop.open #carbon-chat-sheet {
+  transform: translateY(0) scale(1);
+}
+.chat-action-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 15px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: left;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+.chat-action-btn:hover { background: rgba(255,255,255,0.08); }
+.chat-action-btn:active { transform: scale(0.975); background: rgba(255,255,255,0.12); }
+.chat-action-btn.danger { color: #FF453A; }
+.chat-pin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.65);
+  flex-shrink: 0;
+}
+.chat-muted-badge {
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Staggered card entrance */
+@keyframes carbonCardRise {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+#feed-stream .post-card {
+  animation: carbonCardRise 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#feed-stream .post-card:nth-child(2) { animation-delay: 0.04s; }
+#feed-stream .post-card:nth-child(3) { animation-delay: 0.08s; }
+#feed-stream .post-card:nth-child(4) { animation-delay: 0.12s; }
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .story-ring::before,
+  .shimmer-block,
+  .chat-bubble-ref.msg-pop-in,
+  .carbon-dust-particle,
+  #feed-stream .post-card,
+  .modal-card {
+    animation: none !important;
+    transition: none !important;
+  }
+  img.ink-reveal {
+    filter: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+
+/* =========================================================
+   21. CARBON v4.7.0 — NO-ZOOM, NO-COPY & SOCIAL FEATURES
+   ========================================================= */
+
+/* Lock pinch-zoom, double-tap browser zoom & text copy/selection outside inputs */
+html, body {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, [contenteditable="true"], select {
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+}
+img, video, a {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+/* Hide OWNER watermark styles completely */
+.owner-banner-watermark,
+.owner-banner-ghost-wm {
+  display: none !important;
+}
+
+/* Feed filter & mood chip strip */
+.feed-filter-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 6px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.feed-filter-chip {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.16s cubic-bezier(0.22,1,0.36,1), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+}
+.feed-filter-chip.active {
+  background: #FFFFFF;
+  color: #09090B;
+  border-color: #FFFFFF;
+}
+.feed-filter-chip:active { transform: scale(0.94); }
+
+/* Floating 24h Notes / Thought Bubbles */
+.notes-strip {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px 8px;
+  overflow-x: auto;
+  align-items: flex-end;
+}
+.note-item {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 68px;
+  position: relative;
+  cursor: pointer;
+}
+.note-bubble {
+  max-width: 78px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(28,28,34,0.82));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 14px;
+  padding: 4px 8px;
+  font-size: 10px;
+  line-height: 1.25;
+  color: #FFFFFF;
+  text-align: center;
+  margin-bottom: -8px;
+  z-index: 3;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note-bubble.empty {
+  color: rgba(255,255,255,0.68);
+  font-weight: 600;
+}
+
+/* Post quick emoji reaction pills */
+.post-react-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 16px 10px;
+  flex-wrap: wrap;
+}
+.post-react-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.09);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34,1.56,0.64,1), background-color 0.18s ease, border-color 0.18s ease;
+}
+.post-react-chip.mine {
+  background: rgba(255,255,255,0.16);
+  border-color: rgba(255,255,255,0.38);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.post-react-chip:active { transform: scale(0.9); }
+
+/* Interactive Poll Card inside Feed */
+.carbon-poll-card {
+  margin: 6px 16px 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(18,18,22,0.85));
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.carbon-poll-opt {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-top: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+}
+.carbon-poll-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, rgba(255,255,255,0.18), rgba(255,255,255,0.09));
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.carbon-poll-opt.voted {
+  border-color: rgba(255,255,255,0.48);
+  font-weight: 700;
+}
+
+/* Pull-to-refresh indicator */
+#carbon-ptr {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -60px);
+  z-index: 9990;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(24,24,30,0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  opacity: 0;
+}
+#carbon-ptr.visible { opacity: 1; }
+
+
+/* =========================================================
+   22. CARBON v4.8.0 — BOTTOM NAV LIQUID WAVE & ULTRA-SMOOTH PERF
+   ========================================================= */
+
+/* Smooth GPU-accelerated feed rendering */
+#feed-stream .post-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 520px;
+}
+html {
+  scroll-behavior: smooth;
+  touch-action: manipulation;
+}
+
+/* Flowing Liquid Wave across the Bottom Navigation Glass Pill */
+#bottom-nav .nav-pill-group {
+  position: relative !important;
+  overflow: hidden !important;
+}
+@keyframes navLiquidWaveSweep {
+  0%   { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+  22%  { opacity: 0.75; }
+  55%  { opacity: 0.45; }
+  100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+#bottom-nav .nav-pill-group::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 48%;
+  height: 140%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 32%,
+    rgba(190, 225, 255, 0.24) 50%,
+    rgba(255, 255, 255, 0.08) 68%,
+    transparent 100%
+  );
+  animation: navLiquidWaveSweep 4.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+#bottom-nav .nav-pill-btn {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.22s ease,
+              box-shadow 0.32s ease !important;
+}
+
+/* Active orb gentle breathing liquid glow wave */
+@keyframes navOrbWavePulse {
+  0%, 100% {
+    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.28),
+                0 0 0 0 rgba(165, 218, 255, 0.38);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 8px 26px rgba(165, 218, 255, 0.44),
+                0 0 0 6px rgba(165, 218, 255, 0);
+    transform: scale(1.045);
+  }
+}
+#bottom-nav .nav-pill-btn.active {
+  animation: navOrbWavePulse 2.8s ease-in-out infinite;
+}
+
+/* Tap Ripple Wave Ring inside Bottom Nav Pill & + FAB */
+@keyframes navTapWaveRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.4);
+    opacity: 0;
+  }
+}
+.nav-wave-ripple {
+  position: absolute;
+  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(circle, rgba(255,255,255,0.48) 0%, rgba(124,196,250,0.22) 48%, transparent 72%);
+  border: 1px solid rgba(255,255,255,0.45);
+  animation: navTapWaveRipple 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Floating + FAB subtle wave ring on hover/tap */
+#bottom-nav .nav-fab-plus {
+  position: relative !important;
+  overflow: hidden !important;
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.28s ease !important;
+}
+#bottom-nav .nav-fab-plus:active {
+  transform: scale(0.9) rotate(45deg) !important;
+}
+
+/* Icon wave lift when hovering/active */
+#bottom-nav .nav-pill-btn.active svg {
+  animation: navIconBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes navIconBounce {
+  0%   { transform: translateY(3px) scale(0.84); }
+  60%  { transform: translateY(-2.5px) scale(1.1); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bottom-nav .nav-pill-group::after,
+  #bottom-nav .nav-pill-btn.active,
+  #bottom-nav .nav-pill-btn.active svg,
+  .nav-wave-ripple {
+    animation: none !important;
+  }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -2939,7 +3692,7 @@ function renderProfile(stage, targetId) {
       <!-- Custom Profile Banner -->
       <div style="position:relative;height:168px;background:var(--bg-card);overflow:hidden;border-bottom:1px solid var(--border-subtle);">
         ${user.bannerUrl ? `<img src="${user.bannerUrl}" alt="" loading="eager" decoding="async" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;" />` : `<div style="width:100%;height:100%;background:radial-gradient(circle at 25% 20%, var(--bg-elevated), var(--bg-primary));"></div>`}
-        ${isOwnerUser(user) ? `<div class="owner-banner-ghost-wm">OWNER</div><div class="owner-banner-watermark">OWNER</div>` : ''}
+        
       </div>
 
       <div style="padding:0 18px 18px;">
@@ -5914,8 +6667,46 @@ async function sbFetchPosts(silent = false) {
       .select('id, user_id, image_url, storage_path, caption, author_username, author_name, author_verified, created_at')
       .order('created_at', { ascending: false });
     if (error) throw error;
+    const postIds = (data || []).map(r => r.id);
+    let likesByPost = {};
+    let commentsByPost = {};
+    if (postIds.length > 0) {
+      const [likesRes, commentsRes] = await Promise.allSettled([
+        sb.from('likes').select('post_id, user_id').in('post_id', postIds),
+        sb.from('comments').select('id, post_id, user_id, parent_id, content, author_username, author_name, created_at').in('post_id', postIds).order('created_at', { ascending: true })
+      ]);
+      if (likesRes.status === 'fulfilled' && !likesRes.value.error && Array.isArray(likesRes.value.data)) {
+        likesRes.value.data.forEach(l => {
+          (likesByPost[l.post_id] = likesByPost[l.post_id] || []).push(l.user_id);
+        });
+      }
+      if (commentsRes.status === 'fulfilled' && !commentsRes.value.error && Array.isArray(commentsRes.value.data)) {
+        commentsRes.value.data.forEach(c => {
+          if (c.user_id && !state.users.some(u => u.id === c.user_id)) {
+            state.users.push({
+              id: c.user_id,
+              username: c.author_username || 'user',
+              displayName: c.author_name || c.author_username || 'User',
+              isVerified: false,
+              avatarUrl: '',
+              isPrivate: false,
+              isOnline: false
+            });
+          }
+          (commentsByPost[c.post_id] = commentsByPost[c.post_id] || []).push({
+            id: c.id,
+            userId: c.user_id,
+            parentId: c.parent_id || null,
+            content: c.content || '',
+            authorUsername: c.author_username || '',
+            authorName: c.author_name || '',
+            createdAt: new Date(c.created_at).getTime(),
+            isSupabaseComment: true
+          });
+        });
+      }
+    }
     sbPosts = (data || []).map(row => {
-      // Ensure author exists locally so renderPostCard works untouched
       if (!state.users.some(u => u.id === row.user_id)) {
         state.users.push({
           id: row.user_id,
@@ -5938,8 +6729,8 @@ async function sbFetchPosts(silent = false) {
         category: '',
         visibility: 'public',
         createdAt: new Date(row.created_at).getTime(),
-        likes: [],
-        comments: [],
+        likes: Array.from(new Set(likesByPost[row.id] || [])),
+        comments: commentsByPost[row.id] || [],
         isSupabasePost: true
       };
     });
@@ -6027,7 +6818,9 @@ renderHome = function(stage) {
     return;
   }
   if (sbLoadingPosts) {
-    stream.innerHTML = `<div style="text-align:center;padding:48px 20px;color:var(--text-secondary);font-size:13px;">Loading posts...</div>`;
+    stream.innerHTML = (typeof renderFeedShimmer === 'function')
+      ? renderFeedShimmer(3)
+      : `<div style="text-align:center;padding:48px 20px;color:var(--text-secondary);font-size:13px;">Loading posts...</div>`;
     return;
   }
   if (sbPostsError) {
@@ -6662,7 +7455,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '4.5.0';
+const CARBON_APP_VERSION = '4.8.0';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -6791,6 +7584,1441 @@ if (_origRenderSettings) {
     card.querySelector('#carbon-manual-upd-btn')?.addEventListener('click', () => checkForCarbonUpdate(true));
   };
 }
+
+
+/* =========================================================
+   20. CARBON v4.6.0 UPGRADE MODULE
+   - Feed Shimmer Loader
+   - Heart Burst + Carbon Dust Particles
+   - Ink Reveal Image Loader
+   - Press Shrink + Light Haptics
+   - Hiding Bottom Tab Bar + Scroll Progress Bar
+   - Message Pop (slide up + bounce for newly sent messages)
+   - Shared Zoom Lightbox (thumbnail -> full post)
+   - Shared Live Likes & Comments (Supabase + Realtime + Local)
+   - Long-Press Chat Options (Pin, Mute, Mark Unread/Read, Delete)
+   ========================================================= */
+
+function renderFeedShimmer(count = 3) {
+  let out = '';
+  for (let i = 0; i < count; i++) {
+    out += `
+      <div class="shimmer-card">
+        <div class="shimmer-head">
+          <div class="shimmer-block shimmer-circle"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+            <div class="shimmer-block shimmer-line" style="width:${34 + (i * 9) % 24}%;"></div>
+            <div class="shimmer-block shimmer-line" style="width:22%;height:9px;"></div>
+          </div>
+        </div>
+        <div class="shimmer-block shimmer-media"></div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <div class="shimmer-block" style="width:22px;height:22px;border-radius:999px;"></div>
+          <div class="shimmer-block" style="width:22px;height:22px;border-radius:999px;"></div>
+          <div class="shimmer-block" style="width:22px;height:22px;border-radius:999px;"></div>
+        </div>
+        <div class="shimmer-block shimmer-line" style="width:28%;"></div>
+        <div class="shimmer-block shimmer-line" style="width:${62 + (i * 7) % 22}%;"></div>
+      </div>`;
+  }
+  return out;
+}
+
+/* ---- Find post across both Supabase feed and local state ---- */
+function findAnyPost(postId) {
+  return (typeof sbPosts !== 'undefined' && Array.isArray(sbPosts) ? sbPosts.find(x => x.id === postId) : null)
+    || state.posts.find(x => x.id === postId)
+    || null;
+}
+
+/* ---- Helper: patch like count & button DOM cleanly without resetting scroll ---- */
+function patchPostLikeDOM(pid, post) {
+  const me = currentUser();
+  const liked = !!(me && post && post.likes.includes(me.id));
+  document.querySelectorAll(`[data-action="toggle-like"][data-id="${pid}"]`).forEach(btn => {
+    btn.classList.toggle('liked', liked);
+    btn.classList.toggle('is-liked', liked);
+    btn.style.color = liked ? '#FF2D55' : 'var(--text-primary)';
+    btn.setAttribute('aria-label', liked ? 'Unlike' : 'Like');
+    btn.innerHTML = I.heart(liked, 22);
+    if (liked) {
+      btn.classList.remove('like-pop');
+      void btn.offsetWidth;
+      btn.classList.add('like-pop');
+    }
+  });
+  document.querySelectorAll(`#post-${pid} .like-count-label, #carbon-zoom-card .like-count-label`).forEach(el => {
+    const n = (post?.likes || []).length;
+    el.textContent = `${n.toLocaleString()} ${n === 1 ? 'like' : 'likes'}`;
+  });
+}
+
+/* ---- Helper: patch comment preview count in feed card ---- */
+function patchPostCommentsDOM(pid, post) {
+  const card = document.getElementById(`post-${pid}`);
+  if (!card || !post) return;
+  if (state.route === 'home') {
+    const fresh = document.createElement('div');
+    fresh.innerHTML = renderPostCard(post);
+    const nextCard = fresh.firstElementChild;
+    if (nextCard) {
+      card.replaceWith(nextCard);
+      wireInkReveal(nextCard);
+    }
+  }
+}
+
+/* ---- Heart Burst with Carbon Dust Particles ---- */
+function spawnCarbonHeartBurst(container, clientX, clientY) {
+  if (!container) return;
+  const rect = container.getBoundingClientRect();
+  const cx = (typeof clientX === 'number' && clientX > 0) ? (clientX - rect.left) : rect.width / 2;
+  const cy = (typeof clientY === 'number' && clientY > 0) ? (clientY - rect.top) : rect.height / 2;
+
+  const layer = document.createElement('div');
+  layer.className = 'carbon-burst-layer';
+  container.appendChild(layer);
+
+  // Pop heart
+  const heart = document.createElement('div');
+  heart.className = 'heart-burst-icon';
+  heart.style.left = `${cx}px`;
+  heart.style.top = `${cy}px`;
+  heart.style.color = '#FF2D55';
+  heart.innerHTML = I.heart(true, 92);
+  layer.appendChild(heart);
+
+  // Shatter into carbon dust particles shortly after pop peak
+  setTimeout(() => {
+    const palette = ['#FFFFFF', '#E4E4E7', '#A1A1AA', '#52525B', '#27272A', '#FF2D55', '#FF6B8A'];
+    const total = 24;
+    for (let i = 0; i < total; i++) {
+      const p = document.createElement('span');
+      const isShard = i % 3 === 0;
+      p.className = 'carbon-dust-particle' + (isShard ? ' shard' : '');
+      const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.45;
+      const dist = 46 + Math.random() * 98;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist - 14 + Math.random() * 34;
+      const size = isShard ? (3 + Math.random() * 4.5) : (2.5 + Math.random() * 4);
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      p.style.left = `${cx}px`;
+      p.style.top = `${cy}px`;
+      p.style.width = `${size}px`;
+      p.style.height = `${isShard ? size * 0.65 : size}px`;
+      p.style.background = color;
+      if (color === '#FF2D55' || color === '#FFFFFF') {
+        p.style.boxShadow = `0 0 8px ${color}`;
+      }
+      p.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+      p.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+      p.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 320)}deg`);
+      p.style.setProperty('--dur', `${Math.round(520 + Math.random() * 360)}ms`);
+      layer.appendChild(p);
+    }
+  }, 190);
+
+  setTimeout(() => layer.remove(), 1150);
+}
+
+/* ---- Ink Reveal (soft grayscale blur -> sharp focus) ---- */
+function wireInkReveal(root = document) {
+  const imgs = root.querySelectorAll('.post-media-wrap img, .grid-tile img, .profile-banner img');
+  imgs.forEach(img => {
+    if (img.dataset.inkWired) return;
+    img.dataset.inkWired = '1';
+    img.classList.add('ink-reveal');
+    if (img.complete && img.naturalWidth > 0) {
+      requestAnimationFrame(() => img.classList.add('ink-loaded'));
+    } else {
+      const done = () => img.classList.add('ink-loaded');
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+      // Safety net so images never stay blurred
+      setTimeout(done, 1600);
+    }
+  });
+}
+
+const _inkObserver = new MutationObserver((mutations) => {
+  for (const m of mutations) {
+    if (m.addedNodes.length) {
+      m.addedNodes.forEach(node => {
+        if (node.nodeType === 1) wireInkReveal(node);
+      });
+    }
+  }
+});
+if (document.body) {
+  _inkObserver.observe(document.body, { childList: true, subtree: true });
+} else {
+  window.addEventListener('DOMContentLoaded', () => {
+    _inkObserver.observe(document.body, { childList: true, subtree: true });
+    wireInkReveal(document);
+  });
+}
+
+/* ---- Press Shrink + Light Haptic Feedback ---- */
+document.addEventListener('pointerdown', (e) => {
+  const target = e.target.closest('.tap, .btn-primary, .btn-secondary, .icon-circle-btn, .chat-filter-pill, .story-bubble, .grid-tile, .chat-list-row, .settings-row');
+  if (!target) return;
+  target.classList.add('is-pressed');
+  const clear = () => target.classList.remove('is-pressed');
+  window.addEventListener('pointerup', clear, { once: true });
+  window.addEventListener('pointercancel', clear, { once: true });
+  if (typeof haptic === 'function') haptic('light');
+}, { passive: true });
+
+/* ---- Hiding Bottom Tab Bar + Ambient Scroll Progress ---- */
+(function setupScrollEffects() {
+  let lastY = 0;
+  let ticking = false;
+  let bar = document.getElementById('carbon-scroll-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'carbon-scroll-bar';
+    document.body.appendChild(bar);
+  }
+
+  function handleScroll(el) {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const y = el === window ? (window.scrollY || document.documentElement.scrollTop || 0) : (el.scrollTop || 0);
+      const max = el === window
+        ? Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+        : Math.max(1, el.scrollHeight - el.clientHeight);
+      const pct = Math.min(100, Math.max(0, (y / max) * 100));
+      bar.style.width = `${pct.toFixed(1)}%`;
+      bar.classList.toggle('active', y > 24 && max > 80);
+
+      const nav = document.getElementById('bottom-nav');
+      if (nav && window.innerWidth < 900 && !document.body.classList.contains('in-chat-thread')) {
+        const delta = y - lastY;
+        if (y <= 48) {
+          nav.classList.remove('nav-hidden');
+        } else if (delta > 8) {
+          nav.classList.add('nav-hidden');
+        } else if (delta < -6) {
+          nav.classList.remove('nav-hidden');
+        }
+      }
+      lastY = y;
+      ticking = false;
+    });
+  }
+
+  window.addEventListener('scroll', () => handleScroll(window), { passive: true });
+  document.addEventListener('scroll', (e) => {
+    const t = e.target;
+    if (t && (t.id === 'main-stage' || t.classList?.contains('feed-col') || t.classList?.contains('wide-col'))) {
+      handleScroll(t);
+    }
+  }, { passive: true, capture: true });
+})();
+
+/* ---- Message Pop (track newly sent message IDs so they slide up & bounce gently) ---- */
+const _newlySentMsgIds = new Set();
+const _prevPushMsg = typeof pushMessage === 'function' ? pushMessage : null;
+if (_prevPushMsg) {
+  pushMessage = function(convId, payload) {
+    const before = new Set(state.messages.map(m => m.id));
+    const res = _prevPushMsg.apply(this, arguments);
+    state.messages.forEach(m => {
+      if (!before.has(m.id)) {
+        _newlySentMsgIds.add(m.id);
+        setTimeout(() => _newlySentMsgIds.delete(m.id), 900);
+      }
+    });
+    // Tag newly added bubble DOM immediately for crisp bounce
+    requestAnimationFrame(() => {
+      const bubbles = document.querySelectorAll('#chat-scroll .chat-bubble-ref');
+      if (bubbles.length) {
+        const last = bubbles[bubbles.length - 1];
+        last.classList.add('msg-pop-in');
+      }
+    });
+    return res;
+  };
+}
+
+const _prevRenderBubble = typeof renderMessageBubble === 'function' ? renderMessageBubble : null;
+if (_prevRenderBubble) {
+  renderMessageBubble = function(m, myId, conv, th, preset) {
+    let out = _prevRenderBubble.apply(this, arguments);
+    if (m && _newlySentMsgIds.has(m.id)) {
+      out = out.replace('chat-bubble-ref', 'chat-bubble-ref msg-pop-in');
+    }
+    return out;
+  };
+}
+
+/* ---- Shared Zoom Lightbox (thumbnail expands smoothly into full post) ---- */
+function openSharedZoom(postId, originEl) {
+  const post = findAnyPost(postId);
+  if (!post) return;
+  document.getElementById('carbon-zoom-overlay')?.remove();
+  document.getElementById('carbon-zoom-close')?.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'carbon-zoom-overlay';
+
+  const card = document.createElement('div');
+  card.id = 'carbon-zoom-card';
+  card.innerHTML = renderPostCard(post);
+  overlay.appendChild(card);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.id = 'carbon-zoom-close';
+  closeBtn.setAttribute('aria-label', 'Close');
+  closeBtn.innerHTML = '×';
+
+  document.body.appendChild(overlay);
+  document.body.appendChild(closeBtn);
+  wireInkReveal(card);
+
+  // FLIP transform from thumbnail origin rect
+  let fromTransform = 'scale(0.82)';
+  if (originEl && originEl.getBoundingClientRect) {
+    const r = originEl.getBoundingClientRect();
+    const targetRect = card.getBoundingClientRect();
+    if (r.width > 0 && targetRect.width > 0) {
+      const dx = (r.left + r.width / 2) - (targetRect.left + targetRect.width / 2);
+      const dy = (r.top + r.height / 2) - (targetRect.top + targetRect.height / 2);
+      const s = Math.max(0.18, Math.min(0.9, r.width / targetRect.width));
+      fromTransform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${s.toFixed(3)})`;
+    }
+  }
+  card.style.transform = fromTransform;
+  card.style.opacity = '0.35';
+  void card.offsetWidth;
+
+  requestAnimationFrame(() => {
+    overlay.classList.add('open');
+    card.style.transform = 'translate(0px, 0px) scale(1)';
+    card.style.opacity = '1';
+  });
+
+  const close = () => {
+    haptic('light');
+    overlay.classList.remove('open');
+    card.style.transform = fromTransform;
+    card.style.opacity = '0';
+    setTimeout(() => { overlay.remove(); closeBtn.remove(); }, 300);
+  };
+
+  closeBtn.onclick = close;
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) close();
+  });
+}
+
+/* ---- Supabase Shared Likes & Comments ---- */
+async function sbToggleLikePersist(post, shouldLike) {
+  const sb = getSupabaseClient();
+  const me = currentUser();
+  if (!sb || !me || !post || !post.isSupabasePost) return;
+  try {
+    if (shouldLike) {
+      const { error } = await sb.from('likes').upsert({ post_id: post.id, user_id: me.id });
+      if (error) console.warn('Like sync error:', error.message);
+      if (post.userId && post.userId !== me.id) {
+        sb.from('notifications').insert({
+          recipient_id: post.userId,
+          actor_id: me.id,
+          type: 'like',
+          description: `${me.username} liked your post`,
+          related_post_id: post.id
+        }).then(() => {}).catch(() => {});
+      }
+    } else {
+      const { error } = await sb.from('likes').delete().eq('post_id', post.id).eq('user_id', me.id);
+      if (error) console.warn('Unlike sync error:', error.message);
+    }
+  } catch (err) {
+    console.warn('Like exception:', err);
+  }
+}
+
+async function sbAddCommentPersist(post, content, parentId = null) {
+  const sb = getSupabaseClient();
+  const me = currentUser();
+  if (!sb || !me || !post || !post.isSupabasePost) return null;
+  try {
+    const payload = {
+      post_id: post.id,
+      user_id: me.id,
+      parent_id: parentId || null,
+      content,
+      author_username: me.username || 'user',
+      author_name: me.displayName || me.username || 'User'
+    };
+    const { data, error } = await sb.from('comments').insert(payload).select().single();
+    if (error) throw error;
+    if (post.userId && post.userId !== me.id) {
+      sb.from('notifications').insert({
+        recipient_id: post.userId,
+        actor_id: me.id,
+        type: parentId ? 'reply' : 'comment',
+        description: `${me.username} ${parentId ? 'replied on' : 'commented on'} your post`,
+        related_post_id: post.id
+      }).then(() => {}).catch(() => {});
+    }
+    return data;
+  } catch (err) {
+    console.warn('Comment sync error:', err?.message || err);
+    return null;
+  }
+}
+
+async function sbDeleteCommentPersist(commentId) {
+  const sb = getSupabaseClient();
+  if (!sb || !commentId || !isUuid(commentId)) return;
+  try {
+    await sb.from('comments').delete().eq('id', commentId);
+  } catch (_) {}
+}
+
+/* ---- Override openCommentsModal so EVERYONE sees comments on Supabase & local posts ---- */
+openCommentsModal = function(postId) {
+  const p = findAnyPost(postId);
+  if (!p) return;
+  const me = currentUser();
+  let replyToId = null;
+
+  const paint = () => {
+    const comments = p.comments || [];
+    const top = comments.filter(c => !c.parentId);
+    openModal(`Comments (${comments.length})`, `
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:240px;">
+        <div style="flex:1;display:flex;flex-direction:column;gap:12px;max-height:52vh;overflow-y:auto;">
+          ${top.length === 0 ? `<div style="text-align:center;color:var(--text-muted);padding:32px 0;font-size:13px;">Be the first to comment.</div>` : top.map(c => {
+            const u = getUser(c.userId) || { username: c.authorUsername || 'user', displayName: c.authorName || 'User', avatarUrl: '' };
+            const replies = comments.filter(r => r.parentId === c.id);
+            return `
+              <div>
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                  ${avatarHtml(u, 32)}
+                  <div style="flex:1;font-size:13px;">
+                    <div><strong>${esc(u.username || c.authorUsername || 'user')}</strong> <span style="color:var(--text-muted);font-size:11px;">${relTime(c.createdAt)}</span></div>
+                    <div style="margin-top:2px;line-height:1.4;word-break:break-word;">${esc(c.content)}</div>
+                    <div style="display:flex;gap:12px;margin-top:4px;font-size:11px;color:var(--text-muted);">
+                      <button class="cm-reply tap" data-id="${c.id}" data-user="${esc(u.username || c.authorUsername || '')}">Reply</button>
+                      ${me && c.userId === me.id ? `<button class="cm-del tap" data-id="${c.id}">Delete</button>` : ''}
+                    </div>
+                  </div>
+                </div>
+                ${replies.map(r => {
+                  const ru = getUser(r.userId) || { username: r.authorUsername || 'user', displayName: r.authorName || 'User', avatarUrl: '' };
+                  return `<div style="display:flex;gap:8px;margin-left:40px;margin-top:8px;font-size:12px;">
+                    ${avatarHtml(ru, 24)}
+                    <div style="word-break:break-word;"><strong>${esc(ru.username || r.authorUsername || 'user')}</strong> ${esc(r.content)} ${me && r.userId === me.id ? `<button class="cm-del tap" data-id="${r.id}" style="color:var(--text-muted);margin-left:6px;">Delete</button>` : ''}</div>
+                  </div>`;
+                }).join('')}
+              </div>`;
+          }).join('')}
+        </div>
+        <form id="cm-form" style="display:flex;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);">
+          <input id="cm-input" class="field-input" style="border-radius:999px;padding:10px 14px;" placeholder="${replyToId ? 'Write a reply...' : 'Add a comment...'}" required />
+          <button class="btn-primary tap" style="border-radius:999px;padding:10px 16px;" type="submit">Post</button>
+        </form>
+      </div>`);
+
+    document.querySelectorAll('.cm-reply').forEach(b => b.onclick = () => {
+      replyToId = b.dataset.id;
+      const inp = document.getElementById('cm-input');
+      if (inp) { inp.placeholder = `Replying to @${b.dataset.user}...`; inp.focus(); }
+    });
+    document.querySelectorAll('.cm-del').forEach(b => b.onclick = async () => {
+      const cid = b.dataset.id;
+      p.comments = (p.comments || []).filter(c => c.id !== cid && c.parentId !== cid);
+      saveState(); paint(); patchPostCommentsDOM(p.id, p);
+      if (p.isSupabasePost) await sbDeleteCommentPersist(cid);
+    });
+    document.getElementById('cm-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireAuth('comment')) return;
+      const inp = document.getElementById('cm-input');
+      const txt = inp?.value.trim();
+      if (!txt) return;
+      const curUser = currentUser();
+      const parentSnapshot = replyToId;
+      replyToId = null;
+      const tempId = uid('c');
+      const newC = {
+        id: tempId,
+        userId: curUser.id,
+        authorUsername: curUser.username,
+        authorName: curUser.displayName,
+        content: txt,
+        parentId: parentSnapshot,
+        createdAt: Date.now(),
+        isSupabaseComment: !!p.isSupabasePost
+      };
+      p.comments = p.comments || [];
+      p.comments.push(newC);
+      if (!p.isSupabasePost) {
+        addNotification(p.userId, parentSnapshot ? 'reply' : 'comment', parentSnapshot ? 'replied to a comment on your post' : 'commented on your post', p.id);
+      }
+      saveState(); haptic('light'); paint(); patchPostCommentsDOM(p.id, p);
+
+      if (p.isSupabasePost) {
+        const savedRow = await sbAddCommentPersist(p, txt, parentSnapshot);
+        if (savedRow?.id) {
+          newC.id = savedRow.id;
+          newC.createdAt = new Date(savedRow.created_at).getTime();
+        }
+      }
+    });
+  };
+  paint();
+};
+
+/* ---- Intercept double-tap media, toggle-like, and open-post-modal cleanly (capture phase) ---- */
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const act = el.dataset.action;
+
+  if (act === 'open-post-modal') {
+    e.stopImmediatePropagation();
+    openSharedZoom(el.dataset.id, el.querySelector('img') || el);
+    return;
+  }
+
+  if (act === 'media-tap') {
+    e.stopImmediatePropagation();
+    const pid = el.dataset.id;
+    const now = Date.now();
+    if (now - (lastTapMap[pid] || 0) < 320) {
+      if (!requireAuth('like posts')) return;
+      const p = findAnyPost(pid);
+      const me = currentUser();
+      if (p && !p.likes.includes(me.id)) {
+        p.likes.push(me.id);
+        if (!p.isSupabasePost) addNotification(p.userId, 'like', 'liked your post', p.id);
+        saveState();
+        sbToggleLikePersist(p, true);
+      }
+      haptic('success');
+      if (p) patchPostLikeDOM(pid, p);
+      spawnCarbonHeartBurst(el, e.clientX, e.clientY);
+    }
+    lastTapMap[pid] = now;
+    return;
+  }
+
+  if (act === 'toggle-like') {
+    e.stopImmediatePropagation();
+    if (!requireAuth('like posts')) return;
+    const pid = el.dataset.id;
+    const p = findAnyPost(pid);
+    const me = currentUser();
+    if (!p || !me) return;
+    const idx = p.likes.indexOf(me.id);
+    const shouldLike = idx === -1;
+    if (shouldLike) {
+      p.likes.push(me.id);
+      if (!p.isSupabasePost) addNotification(p.userId, 'like', 'liked your post', p.id);
+      haptic('medium');
+      const wrap = document.querySelector(`#post-${pid} .post-media-wrap`);
+      if (wrap) spawnCarbonHeartBurst(wrap);
+    } else {
+      p.likes.splice(idx, 1);
+      haptic('light');
+    }
+    saveState();
+    patchPostLikeDOM(pid, p);
+    if (p.isSupabasePost) sbToggleLikePersist(p, shouldLike);
+    return;
+  }
+}, true);
+
+/* ---- Real-time sync for Likes, Comments & Posts so everyone sees updates live ---- */
+let _sbSocialChannel = null;
+const _origSbStartRealtime = typeof sbStartRealtime === 'function' ? sbStartRealtime : null;
+const _origSbStopRealtime = typeof sbStopRealtime === 'function' ? sbStopRealtime : null;
+
+if (_origSbStopRealtime) {
+  sbStopRealtime = function() {
+    const sb = getSupabaseClient();
+    try { if (_sbSocialChannel && sb) sb.removeChannel(_sbSocialChannel); } catch (_) {}
+    _sbSocialChannel = null;
+    return _origSbStopRealtime.apply(this, arguments);
+  };
+}
+
+if (_origSbStartRealtime) {
+  sbStartRealtime = function(myUserId) {
+    _origSbStartRealtime.apply(this, arguments);
+    const sb = getSupabaseClient();
+    if (!sb || !myUserId) return;
+    try {
+      _sbSocialChannel = sb
+        .channel('carbon-realtime-social')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'likes' }, (payload) => {
+          const row = payload.new;
+          if (!row) return;
+          const p = sbPosts.find(x => x.id === row.post_id);
+          if (p && !p.likes.includes(row.user_id)) {
+            p.likes.push(row.user_id);
+            patchPostLikeDOM(p.id, p);
+          }
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'likes' }, (payload) => {
+          const row = payload.old;
+          if (!row) return;
+          const p = sbPosts.find(x => x.id === row.post_id);
+          if (p) {
+            p.likes = p.likes.filter(uid => uid !== row.user_id);
+            patchPostLikeDOM(p.id, p);
+          }
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments' }, (payload) => {
+          const row = payload.new;
+          if (!row) return;
+          const p = sbPosts.find(x => x.id === row.post_id);
+          if (!p) return;
+          if (row.user_id && !state.users.some(u => u.id === row.user_id)) {
+            state.users.push({
+              id: row.user_id,
+              username: row.author_username || 'user',
+              displayName: row.author_name || row.author_username || 'User',
+              isVerified: false,
+              avatarUrl: '',
+              isPrivate: false,
+              isOnline: false
+            });
+          }
+          p.comments = p.comments || [];
+          const exists = p.comments.some(c =>
+            c.id === row.id ||
+            (c.userId === row.user_id && c.content === row.content && Math.abs(c.createdAt - new Date(row.created_at).getTime()) < 5000)
+          );
+          if (!exists) {
+            p.comments.push({
+              id: row.id,
+              userId: row.user_id,
+              parentId: row.parent_id || null,
+              content: row.content || '',
+              authorUsername: row.author_username || '',
+              authorName: row.author_name || '',
+              createdAt: new Date(row.created_at).getTime(),
+              isSupabaseComment: true
+            });
+            patchPostCommentsDOM(p.id, p);
+          }
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'comments' }, (payload) => {
+          const row = payload.old;
+          if (!row) return;
+          const p = sbPosts.find(x => x.id === row.post_id);
+          if (!p || !p.comments) return;
+          p.comments = p.comments.filter(c => c.id !== row.id);
+          patchPostCommentsDOM(p.id, p);
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, () => {
+          if (typeof sbFetchPosts === 'function') sbFetchPosts(true);
+        })
+        .subscribe();
+    } catch (_) {}
+  };
+}
+
+/* ---- Long-Press / Hold Chat Options (Pin, Mute, Mark Unread/Read, Delete) ---- */
+function ensureChatMetaState() {
+  if (!Array.isArray(state.pinnedChatIds)) state.pinnedChatIds = [];
+  if (!Array.isArray(state.mutedChatIds)) state.mutedChatIds = [];
+  if (!Array.isArray(state.deletedChatIds)) state.deletedChatIds = [];
+}
+
+function openChatHoldMenu(convId) {
+  ensureChatMetaState();
+  const conv = state.conversations.find(c => c.id === convId);
+  if (!conv) return;
+  const me = currentUser();
+  const otherId = conv.isGroup ? null : (conv.members || []).find(id => id !== me?.id);
+  const other = otherId ? getUser(otherId) : null;
+  const title = conv.isGroup ? (conv.groupName || 'Group Chat') : (other?.displayName || 'Chat');
+  const isPinned = state.pinnedChatIds.includes(convId);
+  const isMuted = state.mutedChatIds.includes(convId);
+  const hasUnread = state.messages.some(m => m.conversationId === convId && m.senderId !== me?.id && !m.readAt);
+
+  haptic('medium');
+  document.querySelector('.chat-action-backdrop')?.remove();
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'chat-action-backdrop';
+  backdrop.innerHTML = `
+    <div id="carbon-chat-sheet" role="dialog" aria-label="Chat options">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 12px 12px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:6px;">
+        ${other ? avatarHtml(other, 38) : `<div style="width:38px;height:38px;border-radius:999px;background:rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center;font-weight:700;">${esc((title[0]||'C').toUpperCase())}</div>`}
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(title)}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${isPinned ? 'Pinned chat' : (isMuted ? 'Muted' : 'Chat options')}</div>
+        </div>
+      </div>
+      <button class="chat-action-btn" data-sheet-act="pin">
+        <span style="width:20px;text-align:center;">📌</span>
+        <span>${isPinned ? 'Unpin chat' : 'Pin chat'}</span>
+      </button>
+      <button class="chat-action-btn" data-sheet-act="unread">
+        <span style="width:20px;text-align:center;">${hasUnread ? '✓' : '●'}</span>
+        <span>${hasUnread ? 'Mark as read' : 'Mark as unread'}</span>
+      </button>
+      <button class="chat-action-btn" data-sheet-act="mute">
+        <span style="width:20px;text-align:center;">${isMuted ? '🔔' : '🔕'}</span>
+        <span>${isMuted ? 'Unmute notifications' : 'Mute notifications'}</span>
+      </button>
+      <button class="chat-action-btn danger" data-sheet-act="delete">
+        <span style="width:20px;text-align:center;">🗑</span>
+        <span>Delete chat</span>
+      </button>
+      <button class="chat-action-btn" data-sheet-act="cancel" style="justify-content:center;color:var(--text-secondary);margin-top:4px;border-top:1px solid rgba(255,255,255,0.08);border-radius:0 0 14px 14px;">
+        Cancel
+      </button>
+    </div>`;
+
+  document.body.appendChild(backdrop);
+  requestAnimationFrame(() => backdrop.classList.add('open'));
+
+  const closeSheet = () => {
+    backdrop.classList.remove('open');
+    setTimeout(() => backdrop.remove(), 220);
+  };
+
+  backdrop.addEventListener('click', async (e) => {
+    if (e.target === backdrop) { closeSheet(); return; }
+    const btn = e.target.closest('[data-sheet-act]');
+    if (!btn) return;
+    const act = btn.dataset.sheetAct;
+    if (act === 'cancel') { closeSheet(); return; }
+
+    if (act === 'pin') {
+      if (isPinned) {
+        state.pinnedChatIds = state.pinnedChatIds.filter(id => id !== convId);
+        toast('Chat unpinned', 'info');
+      } else {
+        state.pinnedChatIds.unshift(convId);
+        toast('Chat pinned to top', 'success');
+      }
+    } else if (act === 'mute') {
+      if (isMuted) {
+        state.mutedChatIds = state.mutedChatIds.filter(id => id !== convId);
+        toast('Notifications unmuted', 'info');
+      } else {
+        state.mutedChatIds.push(convId);
+        toast('Chat muted', 'info');
+      }
+    } else if (act === 'unread') {
+      if (hasUnread) {
+        state.messages.forEach(m => { if (m.conversationId === convId && m.senderId !== me?.id) m.readAt = Date.now(); });
+        toast('Marked as read', 'info');
+      } else {
+        const lastOther = [...state.messages].filter(m => m.conversationId === convId && m.senderId !== me?.id).sort((a,b) => b.createdAt - a.createdAt)[0];
+        if (lastOther) lastOther.readAt = null;
+        toast('Marked as unread', 'info');
+      }
+    } else if (act === 'delete') {
+      state.deletedChatIds.push(convId);
+      state.pinnedChatIds = state.pinnedChatIds.filter(id => id !== convId);
+      state.mutedChatIds = state.mutedChatIds.filter(id => id !== convId);
+      state.conversations = state.conversations.filter(c => c.id !== convId);
+      state.messages = state.messages.filter(m => m.conversationId !== convId);
+      if (state.activeChatId === convId) state.activeChatId = null;
+      const sb = getSupabaseClient();
+      if (sb && me && isUuid(convId)) {
+        try { await sb.from('messages').delete().eq('conversation_id', convId); } catch (_) {}
+        try { await sb.from('conversations').delete().eq('id', convId); } catch (_) {}
+      }
+      toast('Chat deleted', 'info');
+    }
+    saveState();
+    closeSheet();
+    if (state.route === 'messages') renderMain();
+    if (typeof renderShellChrome === 'function') renderShellChrome();
+  });
+}
+
+// Wrap renderMessages to float pinned chats to top & display pin/mute indicators
+const _v46PrevRenderMessages = typeof renderMessages === 'function' ? renderMessages : null;
+if (_v46PrevRenderMessages) {
+  renderMessages = function(stage) {
+    ensureChatMetaState();
+    // Filter out deleted chats and sort pinned chats first
+    if (state.deletedChatIds.length) {
+      state.conversations = state.conversations.filter(c => !state.deletedChatIds.includes(c.id));
+    }
+    _v46PrevRenderMessages.apply(this, arguments);
+    // Reorder chat rows with pinned chats at top and add subtle badges
+    const listWrap = stage.querySelector('.chat-list-row')?.parentElement;
+    if (listWrap && (state.pinnedChatIds.length || state.mutedChatIds.length)) {
+      const rows = Array.from(listWrap.querySelectorAll('.chat-list-row'));
+      const pinnedSet = new Set(state.pinnedChatIds);
+      rows.sort((a, b) => {
+        const ap = pinnedSet.has(a.dataset.id) ? 1 : 0;
+        const bp = pinnedSet.has(b.dataset.id) ? 1 : 0;
+        return bp - ap;
+      });
+      rows.forEach(r => {
+        const id = r.dataset.id;
+        const titleRow = r.querySelector('span[style*="justify-content:space-between"], div[style*="justify-content:space-between"]');
+        if (titleRow && pinnedSet.has(id) && !r.querySelector('.chat-pin-badge')) {
+          const pin = document.createElement('span');
+          pin.className = 'chat-pin-badge';
+          pin.title = 'Pinned';
+          pin.textContent = '📌';
+          titleRow.appendChild(pin);
+        }
+        if (titleRow && state.mutedChatIds.includes(id) && !r.querySelector('.chat-muted-badge')) {
+          const mut = document.createElement('span');
+          mut.className = 'chat-muted-badge';
+          mut.title = 'Muted';
+          mut.textContent = '🔕';
+          titleRow.appendChild(mut);
+        }
+        listWrap.appendChild(r);
+      });
+    }
+  };
+}
+
+// Long-press pointer & contextmenu listeners for .chat-list-row
+(function bindChatLongPress() {
+  let timer = null;
+  let startX = 0, startY = 0;
+  let suppressClick = false;
+
+  const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+
+  document.addEventListener('pointerdown', (e) => {
+    const row = e.target.closest('.chat-list-row');
+    if (!row || !row.dataset.id || e.button === 2) return;
+    startX = e.clientX; startY = e.clientY;
+    cancel();
+    timer = setTimeout(() => {
+      suppressClick = true;
+      openChatHoldMenu(row.dataset.id);
+      setTimeout(() => { suppressClick = false; }, 500);
+    }, 420);
+  }, { passive: true });
+
+  document.addEventListener('pointermove', (e) => {
+    if (!timer) return;
+    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) cancel();
+  }, { passive: true });
+
+  document.addEventListener('pointerup', cancel, { passive: true });
+  document.addEventListener('pointercancel', cancel, { passive: true });
+
+  document.addEventListener('click', (e) => {
+    if (suppressClick && e.target.closest('.chat-list-row')) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClick = false;
+    }
+  }, true);
+
+  document.addEventListener('contextmenu', (e) => {
+    const row = e.target.closest('.chat-list-row');
+    if (row && row.dataset.id) {
+      e.preventDefault();
+      openChatHoldMenu(row.dataset.id);
+    }
+  });
+})();
+
+// Run initial ink reveal once ready
+window.addEventListener('DOMContentLoaded', () => wireInkReveal(document));
+
+
+/* =========================================================
+   21. CARBON v4.7.0 — NO-ZOOM, NO-COPY, SAVED SOCIAL GRAPH & FUN FEATURES
+   ========================================================= */
+
+/* ---- 1. Zoom-Out Only (block ALL Zoom IN beyond 100%, allow Zoom OUT) ---- */
+(function lockZoomInOnly() {
+  document.addEventListener('gesturechange', (e) => {
+    if (typeof e.scale === 'number' && e.scale > 1.0) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('wheel', (e) => {
+    // Negative deltaY with ctrl/meta = zoom IN -> block it; positive deltaY = zoom OUT -> allow
+    if ((e.ctrlKey || e.metaKey) && e.deltaY < 0) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('keydown', (e) => {
+    // Block zoom-in keys (+, =); allow zoom-out (-) and reset (0)
+    if ((e.ctrlKey || e.metaKey) && ['+', '='].includes(e.key)) {
+      e.preventDefault();
+    }
+  });
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 280 && !e.target.closest('.post-media-wrap')) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+})();
+
+/* ---- 2. Block Copy / Cut / Paste & Text Selection outside inputs ---- */
+(function lockCopyPaste() {
+  const isEditable = (el) => {
+    if (!el || !el.closest) return false;
+    return !!el.closest('input, textarea, [contenteditable="true"]');
+  };
+  ['copy', 'cut', 'paste'].forEach(ev => {
+    document.addEventListener(ev, (e) => {
+      if (!isEditable(e.target)) {
+        e.preventDefault();
+        if (ev === 'copy' || ev === 'cut') {
+          toast('Copying is disabled in CARBON', 'info');
+        }
+      }
+    }, true);
+  });
+  document.addEventListener('contextmenu', (e) => {
+    // Keep custom chat row long-press menu working!
+    if (e.target.closest('.chat-list-row')) return;
+    if (!isEditable(e.target)) e.preventDefault();
+  });
+  document.addEventListener('selectstart', (e) => {
+    if (!isEditable(e.target)) e.preventDefault();
+  });
+})();
+
+/* ---- 3. Video URL Detection Helper for Supabase Posts ---- */
+function isVideoMediaUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  return /\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(url) || url.startsWith('data:video/');
+}
+
+/* ---- 4. Persist Follows (Followers & Following) & Saved Posts/Videos in Supabase ---- */
+async function sbSyncFollows() {
+  const sb = getSupabaseClient();
+  if (!sb) return;
+  try {
+    const { data, error } = await sb.from('follows').select('follower_id, following_id');
+    if (error || !Array.isArray(data)) return;
+    state.follows = data.map(r => ({ followerId: r.follower_id, followingId: r.following_id }));
+    saveState();
+    if (state.route === 'profile' || state.route === 'followers' || state.route === 'following') {
+      renderMain();
+    }
+  } catch (_) {}
+}
+
+async function sbSyncSavedPosts(myUserId) {
+  const sb = getSupabaseClient();
+  if (!sb || !myUserId) return;
+  try {
+    const { data, error } = await sb.from('saved_posts').select('post_id, collection_id, created_at').eq('user_id', myUserId);
+    if (error || !Array.isArray(data)) return;
+    const remote = data.map(r => ({
+      id: 'sv_' + r.post_id,
+      userId: myUserId,
+      postId: r.post_id,
+      collectionId: r.collection_id || 'col_fav',
+      createdAt: new Date(r.created_at || Date.now()).getTime()
+    }));
+    const otherUsersSaved = (state.savedPosts || []).filter(s => s.userId !== myUserId);
+    state.savedPosts = [...otherUsersSaved, ...remote];
+    saveState();
+  } catch (_) {}
+}
+
+// Intercept toggle-follow & toggle-save to persist to Supabase
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const act = el.dataset.action;
+  const sb = getSupabaseClient();
+  const me = currentUser();
+  if (!sb || !me) return;
+
+  if (act === 'toggle-follow' && el.dataset.id) {
+    const targetId = el.dataset.id;
+    setTimeout(async () => {
+      const isNowFollowing = state.follows.some(f => f.followerId === me.id && f.followingId === targetId);
+      try {
+        if (isNowFollowing) {
+          await sb.from('follows').upsert({ follower_id: me.id, following_id: targetId });
+          sb.from('notifications').insert({
+            recipient_id: targetId,
+            actor_id: me.id,
+            type: 'follow',
+            description: `${me.username} started following you`
+          }).then(() => {}).catch(() => {});
+        } else {
+          await sb.from('follows').delete().eq('follower_id', me.id).eq('following_id', targetId);
+        }
+      } catch (_) {}
+    }, 60);
+  }
+
+  if (act === 'toggle-save' && el.dataset.id) {
+    const pid = el.dataset.id;
+    setTimeout(async () => {
+      const isNowSaved = state.savedPosts.some(s => s.userId === me.id && s.postId === pid);
+      try {
+        if (isNowSaved) {
+          await sb.from('saved_posts').upsert({ user_id: me.id, post_id: pid, collection_id: 'col_fav' });
+        } else {
+          await sb.from('saved_posts').delete().eq('user_id', me.id).eq('post_id', pid);
+        }
+      } catch (_) {}
+    }, 60);
+  }
+});
+
+// Hook into session restore to always sync followers/following and saved posts
+const _v47OrigRestore = typeof sbRestoreSessionAndFeed === 'function' ? sbRestoreSessionAndFeed : null;
+if (_v47OrigRestore) {
+  sbRestoreSessionAndFeed = async function() {
+    await _v47OrigRestore.apply(this, arguments);
+    const me = currentUser();
+    if (me) {
+      Promise.allSettled([sbSyncFollows(), sbSyncSavedPosts(me.id)]).then(() => {
+        try { if (state.route === 'profile' || state.route === 'saved') renderMain(); } catch (_) {}
+      });
+    }
+  };
+}
+
+// Subscribe to live follows changes too
+const _v47OrigStartRT = typeof sbStartRealtime === 'function' ? sbStartRealtime : null;
+if (_v47OrigStartRT) {
+  sbStartRealtime = function(myUserId) {
+    _v47OrigStartRT.apply(this, arguments);
+    const sb = getSupabaseClient();
+    if (!sb || !myUserId) return;
+    try {
+      sb.channel('carbon-realtime-follows')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'follows' }, (payload) => {
+          const r = payload.new;
+          if (!r) return;
+          if (!state.follows.some(f => f.followerId === r.follower_id && f.followingId === r.following_id)) {
+            state.follows.push({ followerId: r.follower_id, followingId: r.following_id });
+            saveState();
+            if (state.route === 'profile' || state.route === 'followers' || state.route === 'following') renderMain();
+          }
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'follows' }, (payload) => {
+          const r = payload.old;
+          if (!r) return;
+          state.follows = state.follows.filter(f => !(f.followerId === r.follower_id && f.followingId === r.following_id));
+          saveState();
+          if (state.route === 'profile' || state.route === 'followers' || state.route === 'following') renderMain();
+        })
+        .subscribe();
+    } catch (_) {}
+  };
+}
+
+/* ---- 5. Interesting Social Features: Notes, Feed Filters, Quick Reactions & Polls ---- */
+function ensureSocialExtras() {
+  if (!state.userNotes || typeof state.userNotes !== 'object') state.userNotes = {};
+  if (!state.postReactions || typeof state.postReactions !== 'object') state.postReactions = {};
+  if (!Array.isArray(state.polls)) state.polls = [];
+  if (!state.feedFilter) state.feedFilter = 'all';
+}
+
+const QUICK_REACTS = ['🔥', '✨', '🖤', '👏'];
+
+function openNoteComposer() {
+  if (!requireAuth('post a note')) return;
+  ensureSocialExtras();
+  const me = currentUser();
+  const cur = state.userNotes[me.id]?.text || '';
+  openModal('Share a Note (24h)', `
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="font-size:12px;color:var(--text-secondary);">Let friends know what's on your mind right now.</div>
+      <input id="note-inp" class="field-input" maxlength="60" placeholder="Drop a quick thought (max 60 chars)..." value="${esc(cur)}" />
+      <div style="display:flex;gap:8px;">
+        <button id="note-clear" class="btn-secondary tap" style="flex:1;">Clear</button>
+        <button id="note-save" class="btn-primary tap" style="flex:2;">Post Note</button>
+      </div>
+    </div>`);
+  document.getElementById('note-save').onclick = async () => {
+    const text = document.getElementById('note-inp').value.trim();
+    if (!text) return toast('Write something first', 'error');
+    state.userNotes[me.id] = { text, createdAt: Date.now() };
+    saveState();
+    const sb = getSupabaseClient();
+    if (sb) { try { await sb.from('profiles').update({ status_note: text }).eq('id', me.id); } catch (_) {} }
+    closeModal(); toast('Note shared!', 'success'); renderMain();
+  };
+  document.getElementById('note-clear').onclick = async () => {
+    delete state.userNotes[me.id];
+    saveState();
+    const sb = getSupabaseClient();
+    if (sb) { try { await sb.from('profiles').update({ status_note: '' }).eq('id', me.id); } catch (_) {} }
+    closeModal(); toast('Note cleared', 'info'); renderMain();
+  };
+}
+
+function openPollComposer() {
+  if (!requireAuth('create a poll')) return;
+  ensureSocialExtras();
+  openModal('Create a Poll', `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <input id="poll-q" class="field-input" maxlength="120" placeholder="Ask a question..." />
+      <input id="poll-a" class="field-input" maxlength="50" placeholder="Option 1" />
+      <input id="poll-b" class="field-input" maxlength="50" placeholder="Option 2" />
+      <input id="poll-c" class="field-input" maxlength="50" placeholder="Option 3 (optional)" />
+      <button id="poll-pub" class="btn-primary tap" style="width:100%;margin-top:4px;">Publish Poll</button>
+    </div>`);
+  document.getElementById('poll-pub').onclick = () => {
+    const q = document.getElementById('poll-q').value.trim();
+    const opts = [
+      document.getElementById('poll-a').value.trim(),
+      document.getElementById('poll-b').value.trim(),
+      document.getElementById('poll-c').value.trim()
+    ].filter(Boolean);
+    if (!q || opts.length < 2) return toast('Enter a question and at least 2 options', 'error');
+    const me = currentUser();
+    state.polls.unshift({
+      id: uid('poll'),
+      userId: me.id,
+      question: q,
+      options: opts.map(t => ({ text: t, votes: [] })),
+      createdAt: Date.now()
+    });
+    saveState(); closeModal(); toast('Poll published!', 'success'); renderMain();
+  };
+}
+
+function renderPollCard(poll) {
+  const me = currentUser();
+  const author = getUser(poll.userId) || { username: 'user' };
+  const totalVotes = poll.options.reduce((s, o) => s + (o.votes?.length || 0), 0);
+  const myChoice = me ? poll.options.findIndex(o => (o.votes || []).includes(me.id)) : -1;
+  return `
+    <div class="carbon-poll-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          ${avatarHtml(author, 26)}
+          <span style="font-size:12px;font-weight:700;">${esc(author.username)}</span>
+          <span style="font-size:11px;color:var(--text-muted);">· Poll</span>
+        </div>
+        <span style="font-size:11px;color:var(--text-muted);">${totalVotes} vote${totalVotes===1?'':'s'}</span>
+      </div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">${esc(poll.question)}</div>
+      ${poll.options.map((opt, idx) => {
+        const count = (opt.votes || []).length;
+        const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+        const voted = idx === myChoice;
+        return `
+          <button class="carbon-poll-opt tap ${voted?'voted':''}" data-poll-vote="${poll.id}" data-opt-idx="${idx}">
+            <span class="carbon-poll-fill" style="width:${myChoice >= 0 ? pct : 0}%;"></span>
+            <span style="position:relative;z-index:1;">${esc(opt.text)}</span>
+            <span style="position:relative;z-index:1;font-size:12px;opacity:0.85;">${myChoice >= 0 ? pct + '%' : ''}</span>
+          </button>`;
+      }).join('')}
+    </div>`;
+}
+
+// Enhance renderHome with Notes strip, Feed filter chips, Polls, and Quick Reactions
+const _v47OrigRenderHome = typeof renderHome === 'function' ? renderHome : null;
+if (_v47OrigRenderHome) {
+  renderHome = function(stage) {
+    ensureSocialExtras();
+    _v47OrigRenderHome.apply(this, arguments);
+    const stream = document.getElementById('feed-stream');
+    if (!stream) return;
+
+    const me = currentUser();
+    const filter = state.feedFilter || 'all';
+
+    // Insert Feed Filter Chips + Notes strip right before #feed-stream
+    const storyRow = stage.querySelector('.story-row');
+    if (storyRow && !stage.querySelector('.feed-filter-strip')) {
+      // Inject Notes trigger bar above stories for signed-in users
+      if (me) {
+        const noteUsers = [me, ...state.users.filter(u => u.id !== me.id && state.userNotes[u.id]?.text)].slice(0, 8);
+        const notesEl = document.createElement('div');
+        notesEl.className = 'notes-strip no-scrollbar';
+        notesEl.innerHTML = noteUsers.map(u => {
+          const isMe = u.id === me.id;
+          const noteText = state.userNotes[u.id]?.text;
+          return `
+            <div class="note-item tap" ${isMe ? 'data-action="open-note-composer"' : `data-action="open-profile" data-id="${u.id}"`}>
+              <div class="note-bubble ${!noteText ? 'empty' : ''}">${esc(noteText || (isMe ? 'Note...' : ''))}</div>
+              ${avatarHtml(u, 42)}
+              <span style="font-size:10px;color:var(--text-muted);margin-top:3px;max-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${isMe ? 'Your note' : esc((u.username || '').split('.')[0])}</span>
+            </div>`;
+        }).join('');
+        storyRow.parentNode.insertBefore(notesEl, storyRow);
+      }
+
+      // Feed filter chips + Poll shortcut
+      const strip = document.createElement('div');
+      strip.className = 'feed-filter-strip no-scrollbar';
+      strip.innerHTML = [
+        ['all', 'All'],
+        ['following', 'Following'],
+        ['photos', 'Photos'],
+        ['videos', 'Videos'],
+        ['popular', 'Popular']
+      ].map(([k, lbl]) => `<button class="feed-filter-chip tap ${filter===k?'active':''}" data-feed-filter="${k}">${lbl}</button>`).join('')
+      + `<button class="feed-filter-chip tap" data-action="open-poll-composer" style="margin-left:auto;border-color:rgba(255,255,255,0.22);color:#FFF;">+ Poll</button>`;
+      storyRow.parentNode.insertBefore(strip, storyRow.nextSibling);
+    }
+
+    // Apply active feed filter cleanly to rendered cards
+    if (filter !== 'all') {
+      const followIds = new Set(me ? state.follows.filter(f => f.followerId === me.id).map(f => f.followingId) : []);
+      const cards = Array.from(stream.querySelectorAll('.post-card'));
+      cards.forEach(card => {
+        const pid = card.id.replace('post-', '');
+        const p = findAnyPost(pid);
+        if (!p) return;
+        const hasVid = (p.media || []).some(m => m.type === 'video' || isVideoMediaUrl(m.url));
+        const hasImg = (p.media || []).some(m => m.type === 'image' && !isVideoMediaUrl(m.url));
+        let keep = true;
+        if (filter === 'following') keep = me && (p.userId === me.id || followIds.has(p.userId));
+        if (filter === 'photos') keep = hasImg;
+        if (filter === 'videos') keep = hasVid;
+        if (filter === 'popular') keep = (p.likes || []).length >= 1;
+        card.style.display = keep ? '' : 'none';
+      });
+    }
+
+    // Add interactive polls at top of feed
+    if (state.polls.length && !stream.querySelector('.carbon-poll-card')) {
+      const pollWrap = document.createElement('div');
+      pollWrap.innerHTML = state.polls.slice(0, 3).map(renderPollCard).join('');
+      stream.prepend(pollWrap);
+    }
+
+    // Attach quick emoji reactions bar on each post card
+    stream.querySelectorAll('.post-card').forEach(card => {
+      if (card.querySelector('.post-react-row')) return;
+      const pid = card.id.replace('post-', '');
+      const rx = state.postReactions[pid] || {};
+      const row = document.createElement('div');
+      row.className = 'post-react-row';
+      row.innerHTML = QUICK_REACTS.map(emo => {
+        const list = rx[emo] || [];
+        const mine = me && list.includes(me.id);
+        return `<button class="post-react-chip tap ${mine?'mine':''}" data-post-react="${pid}" data-emoji="${emo}">${emo}${list.length ? ` <span>${list.length}</span>` : ''}</button>`;
+      }).join('');
+      card.appendChild(row);
+    });
+  };
+}
+
+// Click handlers for Notes, Polls, Feed Filters & Quick Reactions
+document.addEventListener('click', (e) => {
+  const noteBtn = e.target.closest('[data-action="open-note-composer"]');
+  if (noteBtn) { openNoteComposer(); return; }
+
+  const pollBtn = e.target.closest('[data-action="open-poll-composer"]');
+  if (pollBtn) { openPollComposer(); return; }
+
+  const filterBtn = e.target.closest('[data-feed-filter]');
+  if (filterBtn) {
+    ensureSocialExtras();
+    state.feedFilter = filterBtn.dataset.feedFilter;
+    haptic('light');
+    renderMain();
+    return;
+  }
+
+  const voteBtn = e.target.closest('[data-poll-vote]');
+  if (voteBtn) {
+    if (!requireAuth('vote in polls')) return;
+    ensureSocialExtras();
+    const poll = state.polls.find(p => p.id === voteBtn.dataset.pollVote);
+    const idx = Number(voteBtn.dataset.optIdx);
+    const me = currentUser();
+    if (poll && poll.options[idx]) {
+      poll.options.forEach(o => { o.votes = (o.votes || []).filter(u => u !== me.id); });
+      poll.options[idx].votes.push(me.id);
+      saveState(); haptic('medium'); renderMain();
+    }
+    return;
+  }
+
+  const rxBtn = e.target.closest('[data-post-react]');
+  if (rxBtn) {
+    if (!requireAuth('react to posts')) return;
+    ensureSocialExtras();
+    const pid = rxBtn.dataset.postReact;
+    const emo = rxBtn.dataset.emoji;
+    const me = currentUser();
+    state.postReactions[pid] = state.postReactions[pid] || {};
+    const list = state.postReactions[pid][emo] || [];
+    const idx = list.indexOf(me.id);
+    if (idx === -1) list.push(me.id);
+    else list.splice(idx, 1);
+    state.postReactions[pid][emo] = list;
+    saveState(); haptic('light');
+    const mine = list.includes(me.id);
+    rxBtn.classList.toggle('mine', mine);
+    rxBtn.innerHTML = `${emo}${list.length ? ` <span>${list.length}</span>` : ''}`;
+    return;
+  }
+});
+
+/* ---- 6. Smooth Pull-to-Refresh on Home Feed ---- */
+(function setupPullToRefresh() {
+  let ptr = document.getElementById('carbon-ptr');
+  if (!ptr) {
+    ptr = document.createElement('div');
+    ptr.id = 'carbon-ptr';
+    ptr.innerHTML = '<span>↓</span><span>Pull to refresh</span>';
+    document.body.appendChild(ptr);
+  }
+  let startY = 0;
+  let pulling = false;
+  let dist = 0;
+
+  document.addEventListener('touchstart', (e) => {
+    if (state.route !== 'home' || (window.scrollY || 0) > 4) return;
+    startY = e.touches[0].clientY;
+    pulling = true;
+    dist = 0;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!pulling) return;
+    const y = e.touches[0].clientY;
+    dist = Math.max(0, y - startY);
+    if (dist > 18 && (window.scrollY || 0) <= 4) {
+      const clamp = Math.min(82, dist * 0.55);
+      ptr.style.transform = `translate(-50%, ${clamp - 36}px)`;
+      ptr.classList.add('visible');
+      ptr.innerHTML = dist > 90 ? '<span>↻</span><span>Release to refresh</span>' : '<span>↓</span><span>Pull to refresh</span>';
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', async () => {
+    if (!pulling) return;
+    pulling = false;
+    if (dist > 90 && state.route === 'home') {
+      ptr.innerHTML = '<span>↻</span><span>Refreshing...</span>';
+      ptr.style.transform = 'translate(-50%, 14px)';
+      haptic('medium');
+      try {
+        const jobs = [];
+        if (typeof sbFetchPosts === 'function') jobs.push(sbFetchPosts(true));
+        if (typeof sbSyncFollows === 'function') jobs.push(sbSyncFollows());
+        await Promise.allSettled(jobs);
+        toast('Feed refreshed', 'success');
+      } catch (_) {}
+    }
+    setTimeout(() => {
+      ptr.style.transform = 'translate(-50%, -60px)';
+      ptr.classList.remove('visible');
+    }, 320);
+    dist = 0;
+  }, { passive: true });
+})();
+
+
+/* =========================================================
+   22. CARBON v4.8.0 — BOTTOM NAV LIQUID WAVE & FULL PROFILE/FOLLOW SYNC
+   ========================================================= */
+
+/* ---- Bottom Nav Liquid Wave Ripple on tap ---- */
+function spawnNavWaveRipple(hostEl, clientX, clientY) {
+  if (!hostEl) return;
+  const r = hostEl.getBoundingClientRect();
+  const x = (typeof clientX === 'number' && clientX > 0) ? (clientX - r.left) : r.width / 2;
+  const y = (typeof clientY === 'number' && clientY > 0) ? (clientY - r.top) : r.height / 2;
+  const wave = document.createElement('span');
+  wave.className = 'nav-wave-ripple';
+  wave.style.left = `${x}px`;
+  wave.style.top = `${y}px`;
+  hostEl.appendChild(wave);
+  setTimeout(() => wave.remove(), 720);
+}
+
+document.addEventListener('pointerdown', (e) => {
+  const pillBtn = e.target.closest('#bottom-nav .nav-pill-btn');
+  if (pillBtn) {
+    const group = pillBtn.closest('.nav-pill-group');
+    spawnNavWaveRipple(group, e.clientX, e.clientY);
+    return;
+  }
+  const fab = e.target.closest('#bottom-nav .nav-fab-plus');
+  if (fab) {
+    spawnNavWaveRipple(fab, e.clientX, e.clientY);
+  }
+}, { passive: true });
+
+/* ---- Save EVERY user profile field & EVERY follow relationship reliably ---- */
+async function sbSyncAllUserData() {
+  const sb = getSupabaseClient();
+  const me = currentUser();
+  if (!sb || !me) return;
+  try {
+    const [profRes, followRes] = await Promise.allSettled([
+      sb.from('profiles').select('id, username, display_name, bio, avatar_url, banner_url, website, location, status_note, is_verified, is_online, updated_at'),
+      sb.from('follows').select('follower_id, following_id, created_at')
+    ]);
+    if (profRes.status === 'fulfilled' && !profRes.value.error && Array.isArray(profRes.value.data) && profRes.value.data.length) {
+      profRes.value.data.forEach(p => {
+        let u = state.users.find(x => x.id === p.id);
+        if (!u) {
+          u = {
+            id: p.id,
+            username: p.username || 'user',
+            displayName: p.display_name || p.username || 'User',
+            bio: p.bio || '',
+            avatarUrl: p.avatar_url || '',
+            bannerUrl: p.banner_url || '',
+            website: p.website || '',
+            location: p.location || '',
+            isVerified: !!p.is_verified,
+            isOnline: !!p.is_online,
+            isPrivate: false,
+            joinedAt: new Date(p.updated_at || Date.now()).getTime()
+          };
+          state.users.push(u);
+        } else {
+          if (p.username) u.username = p.username;
+          if (p.display_name) u.displayName = p.display_name;
+          if (typeof p.bio === 'string' && p.bio) u.bio = p.bio;
+          if (p.avatar_url) u.avatarUrl = p.avatar_url;
+          if (p.banner_url) u.bannerUrl = p.banner_url;
+          if (typeof p.website === 'string' && p.website) u.website = p.website;
+          if (typeof p.location === 'string' && p.location) u.location = p.location;
+          u.isVerified = !!p.is_verified;
+          u.isOnline = !!p.is_online;
+        }
+        if (p.status_note) {
+          state.userNotes = state.userNotes || {};
+          state.userNotes[p.id] = { text: p.status_note, createdAt: Date.now() };
+        }
+      });
+    }
+    if (followRes.status === 'fulfilled' && !followRes.value.error && Array.isArray(followRes.value.data)) {
+      state.follows = followRes.value.data.map(r => ({
+        followerId: r.follower_id,
+        followingId: r.following_id,
+        createdAt: r.created_at ? new Date(r.created_at).getTime() : Date.now()
+      }));
+    }
+    saveState();
+  } catch (_) {}
+}
+
+// Keep every user's profile info & followings fresh on tab visibility return
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    sbSyncAllUserData();
+    if (typeof sbFetchPosts === 'function') sbFetchPosts(true);
+  }
+});
+
+// Run full sync on startup shortly after session restore
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    if (currentUser()) sbSyncAllUserData();
+  }, 600);
+});
 
 </script>
 </body>
