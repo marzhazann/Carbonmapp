@@ -12,10 +12,18 @@ create table if not exists public.profiles (
   display_name text default '',
   bio text default '',
   avatar_url text default '',
+  banner_url text default '',
+  website text default '',
+  location text default '',
   is_verified boolean default false,
   is_online boolean default false,
   updated_at timestamptz not null default now()
 );
+alter table public.profiles add column if not exists banner_url text default '';
+alter table public.profiles add column if not exists bio text default '';
+alter table public.profiles add column if not exists avatar_url text default '';
+alter table public.profiles add column if not exists website text default '';
+alter table public.profiles add column if not exists location text default '';
 alter table public.profiles enable row level security;
 drop policy if exists "Signed-in users view profiles" on public.profiles;
 drop policy if exists "Users insert own profile" on public.profiles;
@@ -56,7 +64,7 @@ drop policy if exists "Signed-in users can view post images" on storage.objects;
 drop policy if exists "Users can upload own post images" on storage.objects;
 drop policy if exists "Users can update own post images" on storage.objects;
 drop policy if exists "Users can delete own post images" on storage.objects;
-create policy "Signed-in users can view post images" on storage.objects for select to authenticated using (bucket_id = 'post-images');
+create policy "Signed-in users can view post images" on storage.objects for select to public using (bucket_id = 'post-images');
 create policy "Users can upload own post images" on storage.objects for insert to authenticated with check (bucket_id = 'post-images' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "Users can update own post images" on storage.objects for update to authenticated using (bucket_id = 'post-images' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "Users can delete own post images" on storage.objects for delete to authenticated using (bucket_id = 'post-images' and (storage.foldername(name))[1] = auth.uid()::text);
@@ -70,8 +78,10 @@ create table if not exists public.conversations (
 alter table public.conversations enable row level security;
 drop policy if exists "Members view own conversations" on public.conversations;
 drop policy if exists "Members create conversations" on public.conversations;
+drop policy if exists "Members update own conversations" on public.conversations;
 create policy "Members view own conversations" on public.conversations for select to authenticated using (auth.uid() = any(member_ids));
 create policy "Members create conversations" on public.conversations for insert to authenticated with check (auth.uid() = any(member_ids));
+create policy "Members update own conversations" on public.conversations for update to authenticated using (auth.uid() = any(member_ids)) with check (auth.uid() = any(member_ids));
 
 create table if not exists public.messages (
   id uuid primary key default gen_random_uuid(),
@@ -181,3 +191,18 @@ begin
   alter publication supabase_realtime add table public.notifications;
 exception when duplicate_object then null;
 end $$;
+
+-- 9. LOGIN WITH USERNAME OR EMAIL (safe lookup returning only email for auth sign-in)
+create or replace function public.get_email_by_username(p_username text)
+returns text
+language sql
+security definer
+set search_path = public, auth
+as $$
+  select u.email
+  from public.profiles p
+  join auth.users u on u.id = p.id
+  where lower(p.username) = lower(trim(regexp_replace(p_username, '^@', '')))
+  limit 1;
+$$;
+grant execute on function public.get_email_by_username(text) to anon, authenticated;

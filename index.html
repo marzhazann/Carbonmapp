@@ -1100,14 +1100,19 @@ body {
 }
 .chat-bubble-ref {
   max-width: 78%;
-  padding: 11px 16px;
+  width: fit-content;
+  min-width: 0;
+  min-height: 0;
+  padding: 9px 14px;
   font-size: 14px;
-  line-height: 1.42;
+  line-height: 1.38;
   position: relative;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: break-word;
+  white-space: normal;
   cursor: pointer;
 }
-.chat-bubble-ref.style-pill { border-radius: 24px; }
+.chat-bubble-ref.style-pill { border-radius: 20px; }
 .chat-bubble-ref.style-rounded { border-radius: 16px; }
 .chat-bubble-ref.style-square { border-radius: 8px; }
 .chat-bubble-ref.style-outline { border-radius: 20px; background: rgba(255,255,255,0.03) !important; border: 1.5px solid var(--chat-accent, rgba(255,255,255,0.35)) !important; color: #FFFFFF !important; }
@@ -1244,6 +1249,265 @@ body.in-chat-thread .main-stage { padding-bottom: 0 !important; }
   flex-direction: column;
   align-items: center;
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+}
+
+
+/* === Smoothness, Micro-Interactions & One-Click Update Banner === */
+html, body {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+#chat-scroll, .feed-col, .wide-col {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+@keyframes carbonMsgIn {
+  0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes carbonOnlinePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
+  50% { box-shadow: 0 0 0 5px rgba(74, 222, 128, 0); }
+}
+@keyframes carbonReactPop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes carbonUpdateSlide {
+  0% { opacity: 0; transform: translate(-50%, -22px) scale(0.96); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes carbonUpdateGlow {
+  0%, 100% { box-shadow: 0 12px 36px rgba(0,0,0,0.55), 0 0 0 1px rgba(59,130,246,0.35); }
+  50% { box-shadow: 0 14px 40px rgba(0,0,0,0.6), 0 0 18px 2px rgba(59,130,246,0.32); }
+}
+@keyframes carbonRouteIn {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.anim-fade {
+  animation: carbonRouteIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+.chat-bubble-ref {
+  animation: carbonMsgIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.chat-bubble-ref:active {
+  transform: scale(0.985);
+}
+.online-green-dot {
+  animation: carbonOnlinePulse 2.4s ease-in-out infinite;
+}
+.chat-react-pill {
+  animation: carbonReactPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.tap {
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+.tap:active {
+  transform: scale(0.95);
+  opacity: 0.88;
+}
+.btn-primary, .btn-secondary {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+.btn-primary:hover, .btn-secondary:hover {
+  filter: brightness(1.06);
+}
+.chat-list-row {
+  transition: background-color 0.18s ease, transform 0.14s ease;
+}
+.chat-list-row:active {
+  transform: scale(0.988);
+}
+.post-card, .glass {
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+#carbon-update-banner {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99999;
+  width: min(92vw, 420px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px 11px 14px;
+  border-radius: 16px;
+  background: rgba(16, 18, 24, 0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  color: #FFFFFF;
+  border: 1px solid rgba(59, 130, 246, 0.42);
+  animation: carbonUpdateSlide 0.38s cubic-bezier(0.22, 1, 0.36, 1) both, carbonUpdateGlow 3s ease-in-out infinite;
+}
+#carbon-update-banner .upd-btn {
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#carbon-update-banner .upd-btn:active { transform: scale(0.95); }
+#carbon-update-banner .upd-close {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.6);
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade, .chat-bubble-ref, .online-green-dot, .chat-react-pill, #carbon-update-banner {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* === v4.2.0 Signature Monochrome ("One Splash of Color") + OWNER Watermark === */
+:root {
+  --splash-like: #FF2D55;
+  --splash-msg: #38BDF8;
+}
+/* Calm monochrome defaults for online dots & timestamps so ONLY likes & new messages pop with color */
+.online-green-dot {
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45) !important;
+  animation: carbonMonoOnlinePulse 2.8s ease-in-out infinite !important;
+}
+@keyframes carbonMonoOnlinePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.42); }
+  50% { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0); }
+}
+.chat-time-divider {
+  color: rgba(255, 255, 255, 0.45) !important;
+  font-weight: 500 !important;
+}
+/* Signature splash #1: Likes (#FF2D55) */
+[data-action="toggle-like"].liked,
+[data-action="toggle-like"].is-liked,
+.liked-heart {
+  color: var(--splash-like) !important;
+}
+@keyframes carbonHeartSplash {
+  0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0; filter: drop-shadow(0 0 0 rgba(255,45,85,0)); }
+  28% { transform: translate(-50%, -50%) scale(1.22); opacity: 1; filter: drop-shadow(0 0 28px rgba(255,45,85,0.8)); }
+  55% { transform: translate(-50%, -50%) scale(0.96); opacity: 1; filter: drop-shadow(0 0 18px rgba(255,45,85,0.55)); }
+  100% { transform: translate(-50%, -50%) scale(1.18); opacity: 0; filter: drop-shadow(0 0 0 rgba(255,45,85,0)); }
+}
+.heart-burst-icon {
+  color: var(--splash-like) !important;
+  animation: carbonHeartSplash 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+@keyframes carbonLikeBtnPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.32); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.like-pop {
+  animation: carbonLikeBtnPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* Signature splash #2: New / unread messages (#38BDF8) */
+.chat-unread-pill {
+  background: var(--splash-msg) !important;
+  color: #05070A !important;
+  font-weight: 800 !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.52);
+  animation: carbonNewMsgPulse 2s ease-in-out infinite;
+}
+@keyframes carbonNewMsgPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(56, 189, 248, 0.42); }
+  50% { box-shadow: 0 0 18px rgba(56, 189, 248, 0.75); }
+}
+/* Subtle OWNER watermark on profile banner & monochrome OWNER pill */
+.owner-banner-watermark {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.86);
+  background: rgba(10, 10, 14, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  padding: 5px 12px 5px 15px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 3;
+}
+.owner-banner-ghost-wm {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52px;
+  font-weight: 900;
+  letter-spacing: 0.28em;
+  color: rgba(255, 255, 255, 0.08);
+  transform: rotate(-8deg);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+.owner-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #09090B;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  line-height: 1.3;
+  vertical-align: middle;
+}
+@keyframes carbonBubbleGlowIn {
+  0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.chat-bubble-ref {
+  animation: carbonBubbleGlowIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+/* Even smoother scrolling & GPU compositing */
+#main-stage, #chat-scroll, .post-card, .chat-bubble-ref {
+  -webkit-font-smoothing: antialiased;
+  backface-visibility: hidden;
+}
+
+
+/* === v4.4.0 Hide all scrollbars globally while keeping smooth scrolling === */
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+html, body {
+  overscroll-behavior: none !important;
 }
 
 </style>
@@ -1489,7 +1753,7 @@ function createSeedState() {
       supabaseUrl: 'https://smnkeirtheqgmrnthkiz.supabase.co',
       supabaseAnonKey: 'sb_publishable_QEcel91taErX9txH3FsO8A_dHU3QY-U',
       rememberLogin: true,
-      globalChatTheme: { preset: 'obsidian', bg: 'gradient', accent: '#3B82F6', bubbleStyle: 'pill' }
+      globalChatTheme: { preset: 'obsidian', bg: 'gradient', accent: '#FFFFFF', bubbleStyle: 'pill' }
     },
     innerCircles: [],
     drafts: [],
@@ -1526,6 +1790,70 @@ let typingTimeout = null;
 let carouselIndices = {};
 let lastTapMap = {};
 
+const CARBON_IDB_NAME = 'carbon_app_db_v1';
+const CARBON_IDB_STORE = 'state_store';
+const CARBON_IDB_KEY = 'full_state';
+let _idbSaveTimer = null;
+
+function _openCarbonIDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+    try {
+      const req = indexedDB.open(CARBON_IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(CARBON_IDB_STORE)) {
+          db.createObjectStore(CARBON_IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
+async function _idbSaveFullState(snapshot) {
+  try {
+    const db = await _openCarbonIDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(CARBON_IDB_STORE, 'readwrite');
+      tx.objectStore(CARBON_IDB_STORE).put(snapshot, CARBON_IDB_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (_) {}
+}
+
+async function _idbLoadFullState() {
+  try {
+    const db = await _openCarbonIDB();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(CARBON_IDB_STORE, 'readonly');
+      const req = tx.objectStore(CARBON_IDB_STORE).get(CARBON_IDB_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  } catch (_) {
+    return null;
+  }
+}
+
+function _stripHugeDataUrls(obj) {
+  // Keeps every message text, profile field, and http URL when localStorage hits 5MB
+  try {
+    return JSON.parse(JSON.stringify(obj, (k, v) => {
+      if (typeof v === 'string' && v.startsWith('data:') && v.length > 60000) {
+        return '';
+      }
+      return v;
+    }));
+  } catch (_) {
+    return obj;
+  }
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -1540,12 +1868,38 @@ function loadState() {
 }
 
 function saveState() {
+  state._savedAt = Date.now();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (_) {
-    // Quota fallback: skip oversized data URLs silently if storage full
+    // localStorage quota hit (e.g., many base64 photos) -> save lightweight metadata copy synchronously
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(_stripHugeDataUrls(state)));
+    } catch (_) {}
   }
+  // Always persist FULL unmodified state (messages, avatars, banners, photos, voice notes) to IndexedDB
+  clearTimeout(_idbSaveTimer);
+  _idbSaveTimer = setTimeout(() => {
+    _idbSaveFullState(state);
+  }, 60);
 }
+
+// Hydrate any richer/newer full state stored in IndexedDB immediately on load
+window.addEventListener('DOMContentLoaded', async () => {
+  const full = await _idbLoadFullState();
+  if (full && Array.isArray(full.users) && Array.isArray(full.messages)) {
+    const localAt = state._savedAt || 0;
+    const idbAt = full._savedAt || 0;
+    if (idbAt >= localAt || (full.messages.length > (state.messages?.length || 0))) {
+      // Preserve active Supabase session user if already restored
+      const activeId = state.sessionUserId;
+      state = Object.assign(createSeedState(), full);
+      if (activeId && !state.sessionUserId) state.sessionUserId = activeId;
+      try { renderShellChrome(); } catch (_) {}
+      try { renderMain(); } catch (_) {}
+    }
+  }
+});
 
 function currentUser() {
   return state.users.find(u => u.id === state.sessionUserId) || null;
@@ -1899,7 +2253,7 @@ function renderAuth() {
           })()}
           <div>
             <label class="field-label" for="login-id">Email or username</label>
-            <input id="login-id" name="email" class="field-input" type="email" inputmode="email" placeholder="you@domain.com" required autocomplete="username email" value="${esc((() => { try { return JSON.parse(localStorage.getItem('carbon_remembered_login') || '{}').ident || ''; } catch(_) { return ''; } })())}" />
+            <input id="login-id" name="email" class="field-input" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email or username" required autocomplete="username" value="${esc((() => { try { return JSON.parse(localStorage.getItem('carbon_remembered_login') || '{}').ident || ''; } catch(_) { return ''; } })())}" />
           </div>
           <div>
             <label class="field-label" for="login-pw">Password</label>
@@ -1928,13 +2282,25 @@ function renderAuth() {
       errEl.style.display = 'none';
       const sb = getSupabaseClient();
       if (sb) {
-        if (!ident.includes('@')) {
-          errEl.textContent = 'Please enter your email address to sign in with Supabase.';
-          errEl.style.display = 'block'; haptic('error'); return;
-        }
         if (loginBtn) { loginBtn.disabled = true; loginBtn.textContent = 'Signing in...'; }
         try {
-          const { data, error } = await sb.auth.signInWithPassword({ email: ident, password: pw });
+          let emailToUse = ident;
+          if (!ident.includes('@')) {
+            const cleanUn = ident.replace(/^@+/, '').trim().toLowerCase();
+            const { data: resolvedEmail, error: rpcErr } = await sb.rpc('get_email_by_username', { p_username: cleanUn });
+            if (rpcErr) {
+              if (loginBtn) { loginBtn.disabled = false; loginBtn.textContent = 'Sign in'; }
+              errEl.textContent = 'Username login requires running the latest supabase-setup.sql, or sign in with your email.';
+              errEl.style.display = 'block'; haptic('error'); return;
+            }
+            if (!resolvedEmail) {
+              if (loginBtn) { loginBtn.disabled = false; loginBtn.textContent = 'Sign in'; }
+              errEl.textContent = 'No account found with username @' + cleanUn + '.';
+              errEl.style.display = 'block'; haptic('error'); return;
+            }
+            emailToUse = String(resolvedEmail).toLowerCase();
+          }
+          const { data, error } = await sb.auth.signInWithPassword({ email: emailToUse, password: pw });
           if (error) {
             if (loginBtn) { loginBtn.disabled = false; loginBtn.textContent = 'Sign in'; }
             errEl.textContent = error.message || 'Invalid email or password.';
@@ -1943,7 +2309,7 @@ function renderAuth() {
           const synced = ensureLocalUserFromSupabase(data.user);
           const remember = document.getElementById('login-remember')?.checked !== false;
           try {
-            if (remember) localStorage.setItem('carbon_remembered_login', JSON.stringify({ ident: data.user.email, username: synced.username, displayName: synced.displayName, userId: synced.id }));
+            if (remember) localStorage.setItem('carbon_remembered_login', JSON.stringify({ ident: ident, username: synced.username, displayName: synced.displayName, userId: synced.id }));
             else localStorage.removeItem('carbon_remembered_login');
           } catch (_) {}
           state.settings.rememberLogin = remember;
@@ -2572,7 +2938,8 @@ function renderProfile(stage, targetId) {
 
       <!-- Custom Profile Banner -->
       <div style="position:relative;height:168px;background:var(--bg-card);overflow:hidden;border-bottom:1px solid var(--border-subtle);">
-        ${user.bannerUrl ? `<img src="${user.bannerUrl}" alt="" style="width:100%;height:100%;object-fit:cover;" />` : `<div style="width:100%;height:100%;background:radial-gradient(circle at 25% 20%, var(--bg-elevated), var(--bg-primary));"></div>`}
+        ${user.bannerUrl ? `<img src="${user.bannerUrl}" alt="" loading="eager" decoding="async" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;" />` : `<div style="width:100%;height:100%;background:radial-gradient(circle at 25% 20%, var(--bg-elevated), var(--bg-primary));"></div>`}
+        ${isOwnerUser(user) ? `<div class="owner-banner-ghost-wm">OWNER</div><div class="owner-banner-watermark">OWNER</div>` : ''}
       </div>
 
       <div style="padding:0 18px 18px;">
@@ -2595,9 +2962,9 @@ function renderProfile(stage, targetId) {
           </div>
         </div>
 
-        <div style="font-size:20px;font-weight:700;letter-spacing:-0.02em;display:flex;align-items:center;gap:6px;">
+        <div style="font-size:20px;font-weight:700;letter-spacing:-0.02em;display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
           <span>${esc(user.displayName)}</span>
-          ${user.isVerified ? I.verified() : ''}
+          ${isOwnerUser(user) ? `${I.verified()}<span class="owner-pill-badge">OWNER</span>` : ''}
         </div>
         <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">@${esc(user.username)}</div>
         ${user.bio ? `<p style="font-size:14px;line-height:1.5;margin:0 0 10px;max-width:560px;">${esc(user.bio)}</p>` : ''}
@@ -2652,6 +3019,139 @@ function renderProfile(stage, targetId) {
     </div>`;
 }
 
+
+function openImageCropper(src, opts, onApply) {
+  const mode = opts?.mode || 'avatar'; // 'avatar' | 'banner'
+  const outW = mode === 'banner' ? 1200 : 420;
+  const outH = mode === 'banner' ? 400 : 420;
+  const title = mode === 'banner' ? 'Crop banner' : 'Crop profile photo';
+  const viewW = mode === 'banner' ? 320 : 256;
+  const viewH = mode === 'banner' ? 107 : 256; // exact 3:1 or 1:1
+
+  const im = new Image();
+  im.crossOrigin = 'anonymous';
+  im.onload = () => {
+    // Base scale so image always covers the crop viewport
+    const coverScale = Math.max(viewW / im.naturalWidth, viewH / im.naturalHeight);
+    let zoom = 1;
+    let panX = 0;
+    let panY = 0;
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let basePanX = 0;
+    let basePanY = 0;
+
+    openModal(title, `
+      <div style="display:flex;flex-direction:column;gap:14px;align-items:center;">
+        <div style="font-size:12px;color:var(--text-secondary);text-align:center;">Drag to reposition and use the slider to zoom.</div>
+        <div id="crop-stage" style="position:relative;width:${viewW}px;max-width:100%;height:${viewH}px;overflow:hidden;border-radius:${mode==='banner'?'14px':'20px'};background:#0B0B0D;border:1px solid var(--border);touch-action:none;cursor:grab;user-select:none;">
+          <img id="crop-img" src="${src}" draggable="false" style="position:absolute;left:50%;top:50%;transform-origin:center center;max-width:none;max-height:none;pointer-events:none;will-change:transform;" />
+          <div style="position:absolute;inset:0;pointer-events:none;${mode==='avatar'
+            ? 'box-shadow:0 0 0 999px rgba(0,0,0,0.52);border-radius:999px;border:2px solid rgba(255,255,255,0.85);'
+            : 'border:2px solid rgba(255,255,255,0.75);border-radius:14px;'
+          }"></div>
+        </div>
+        <div style="width:100%;max-width:${viewW}px;display:flex;align-items:center;gap:10px;">
+          <span style="font-size:12px;color:var(--text-muted);width:36px;">Zoom</span>
+          <input id="crop-zoom" type="range" min="1" max="3.5" step="0.02" value="1" style="flex:1;accent-color:var(--accent,#3B82F6);" />
+          <button type="button" id="crop-reset" class="btn-ghost tap" style="font-size:12px;padding:4px 8px;">Reset</button>
+        </div>
+        <div style="display:flex;gap:8px;width:100%;">
+          <button type="button" id="crop-cancel" class="btn-secondary tap" style="flex:1;">Cancel</button>
+          <button type="button" id="crop-apply" class="btn-primary tap" style="flex:1;">Apply crop</button>
+        </div>
+      </div>
+    `);
+
+    const stageEl = document.getElementById('crop-stage');
+    const imgEl = document.getElementById('crop-img');
+    const zoomEl = document.getElementById('crop-zoom');
+    if (!stageEl || !imgEl || !zoomEl) return;
+
+    const getStageRect = () => {
+      const r = stageEl.getBoundingClientRect();
+      return { w: r.width || viewW, h: r.height || viewH };
+    };
+
+    const clampAndRender = () => {
+      const { w: sw, h: sh } = getStageRect();
+      const s = coverScale * zoom * (sw / viewW);
+      const dispW = im.naturalWidth * s;
+      const dispH = im.naturalHeight * s;
+      const maxX = Math.max(0, (dispW - sw) / 2);
+      const maxY = Math.max(0, (dispH - sh) / 2);
+      panX = Math.max(-maxX, Math.min(maxX, panX));
+      panY = Math.max(-maxY, Math.min(maxY, panY));
+      imgEl.style.width = dispW + 'px';
+      imgEl.style.height = dispH + 'px';
+      imgEl.style.transform = `translate(calc(-50% + ${panX}px), calc(-50% + ${panY}px))`;
+    };
+
+    clampAndRender();
+
+    stageEl.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      stageEl.setPointerCapture(e.pointerId);
+      stageEl.style.cursor = 'grabbing';
+      startX = e.clientX;
+      startY = e.clientY;
+      basePanX = panX;
+      basePanY = panY;
+    });
+    stageEl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      panX = basePanX + (e.clientX - startX);
+      panY = basePanY + (e.clientY - startY);
+      clampAndRender();
+    });
+    const endDrag = () => { dragging = false; stageEl.style.cursor = 'grab'; };
+    stageEl.addEventListener('pointerup', endDrag);
+    stageEl.addEventListener('pointercancel', endDrag);
+
+    zoomEl.addEventListener('input', () => {
+      zoom = parseFloat(zoomEl.value) || 1;
+      clampAndRender();
+    });
+    document.getElementById('crop-reset')?.addEventListener('click', () => {
+      zoom = 1; panX = 0; panY = 0;
+      zoomEl.value = '1';
+      clampAndRender();
+    });
+    document.getElementById('crop-cancel')?.addEventListener('click', () => closeModal());
+    document.getElementById('crop-apply')?.addEventListener('click', () => {
+      try {
+        const { w: sw, h: sh } = getStageRect();
+        const s = coverScale * zoom * (sw / viewW);
+        const srcW = sw / s;
+        const srcH = sh / s;
+        const srcX = (im.naturalWidth - srcW) / 2 - (panX / s);
+        const srcY = (im.naturalHeight - srcH) / 2 - (panY / s);
+        const cv = document.createElement('canvas');
+        cv.width = outW;
+        cv.height = outH;
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(
+          im,
+          Math.max(0, Math.min(im.naturalWidth - srcW, srcX)),
+          Math.max(0, Math.min(im.naturalHeight - srcH, srcY)),
+          Math.min(im.naturalWidth, srcW),
+          Math.min(im.naturalHeight, srcH),
+          0, 0, outW, outH
+        );
+        const dataUrl = cv.toDataURL('image/jpeg', 0.86);
+        closeModal();
+        onApply(dataUrl);
+      } catch (err) {
+        toast('Could not crop this image. Try uploading a new copy.', 'error');
+        closeModal();
+      }
+    });
+  };
+  im.onerror = () => toast('Could not load image for cropping.', 'error');
+  im.src = src;
+}
+
 function renderEditProfile(stage) {
   const me = currentUser();
   if (!me) { requireAuth('edit your profile'); return; }
@@ -2671,8 +3171,9 @@ function renderEditProfile(stage) {
           <div id="ep-banner-box" style="height:130px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--bg-card);position:relative;display:flex;align-items:center;justify-content:center;">
             ${draftBanner ? `<img src="${draftBanner}" style="width:100%;height:100%;object-fit:cover;" />` : `<span style="font-size:12px;color:var(--text-muted);">No banner image</span>`}
           </div>
-          <div style="display:flex;gap:8px;margin-top:8px;">
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
             <label class="btn-secondary tap" style="font-size:12px;padding:8px 12px;cursor:pointer;">Upload banner<input id="ep-banner-input" type="file" accept="image/*" style="display:none;" /></label>
+            <button type="button" id="ep-banner-crop" class="btn-secondary tap" style="font-size:12px;padding:8px 12px;${draftBanner?'':'display:none;'}">Crop</button>
             <button type="button" id="ep-banner-remove" class="btn-ghost tap" style="font-size:12px;">Remove</button>
           </div>
         </div>
@@ -2682,8 +3183,9 @@ function renderEditProfile(stage) {
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <label class="btn-secondary tap" style="font-size:12px;padding:8px 12px;cursor:pointer;">Gallery photo<input id="ep-avatar-input" type="file" accept="image/*" style="display:none;" /></label>
               <label class="btn-secondary tap" style="font-size:12px;padding:8px 12px;cursor:pointer;">${I.camera()} Camera<input id="ep-avatar-cam" type="file" accept="image/*" capture="user" style="display:none;" /></label>
+              <button type="button" id="ep-avatar-crop" class="btn-secondary tap" style="font-size:12px;padding:8px 12px;${draftAvatar?'':'display:none;'}">Crop</button>
             </div>
-            <span style="font-size:11px;color:var(--text-muted);">Automatically cropped square for sharp avatars.</span>
+            <span style="font-size:11px;color:var(--text-muted);">Drag & zoom to crop your profile photo and banner.</span>
           </div>
         </div>
         <div>
@@ -2714,15 +3216,27 @@ function renderEditProfile(stage) {
   const setBanner = (url) => {
     draftBanner = url;
     document.getElementById('ep-banner-box').innerHTML = url ? `<img src="${url}" style="width:100%;height:100%;object-fit:cover;" />` : `<span style="font-size:12px;color:var(--text-muted);">No banner image</span>`;
+    const bc = document.getElementById('ep-banner-crop');
+    if (bc) bc.style.display = url ? '' : 'none';
   };
   const setAvatar = (url) => {
     draftAvatar = url;
     document.getElementById('ep-avatar-box').innerHTML = avatarHtml({ ...me, avatarUrl: url }, 74);
+    const ac = document.getElementById('ep-avatar-crop');
+    if (ac) ac.style.display = url ? '' : 'none';
   };
-  document.getElementById('ep-banner-input')?.addEventListener('change', (e) => { if (e.target.files?.[0]) readImageFile(e.target.files[0], 1200, setBanner); });
+  const readRawAndCrop = (file, mode, applyFn, inputEl) => {
+    const reader = new FileReader();
+    reader.onload = () => openImageCropper(reader.result, { mode }, applyFn);
+    reader.readAsDataURL(file);
+    if (inputEl) inputEl.value = '';
+  };
+  document.getElementById('ep-banner-input')?.addEventListener('change', (e) => { if (e.target.files?.[0]) readRawAndCrop(e.target.files[0], 'banner', setBanner, e.target); });
+  document.getElementById('ep-banner-crop')?.addEventListener('click', () => { if (draftBanner) openImageCropper(draftBanner, { mode: 'banner' }, setBanner); });
   document.getElementById('ep-banner-remove')?.addEventListener('click', () => setBanner(''));
-  document.getElementById('ep-avatar-input')?.addEventListener('change', (e) => { if (e.target.files?.[0]) readImageFile(e.target.files[0], 420, setAvatar, true); });
-  document.getElementById('ep-avatar-cam')?.addEventListener('change', (e) => { if (e.target.files?.[0]) readImageFile(e.target.files[0], 420, setAvatar, true); });
+  document.getElementById('ep-avatar-input')?.addEventListener('change', (e) => { if (e.target.files?.[0]) readRawAndCrop(e.target.files[0], 'avatar', setAvatar, e.target); });
+  document.getElementById('ep-avatar-cam')?.addEventListener('change', (e) => { if (e.target.files?.[0]) readRawAndCrop(e.target.files[0], 'avatar', setAvatar, e.target); });
+  document.getElementById('ep-avatar-crop')?.addEventListener('click', () => { if (draftAvatar) openImageCropper(draftAvatar, { mode: 'avatar' }, setAvatar); });
 
   document.getElementById('ep-preview-btn')?.addEventListener('click', () => {
     openModal('Profile preview', `
@@ -2737,23 +3251,49 @@ function renderEditProfile(stage) {
       </div>`);
   });
 
-  document.getElementById('form-edit-profile')?.addEventListener('submit', (e) => {
+  document.getElementById('form-edit-profile')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const newUn = document.getElementById('ep-username').value.trim().toLowerCase();
     if (!/^[a-z0-9._]{3,30}$/.test(newUn)) return toast('Invalid username format', 'error');
     if (state.users.some(u => u.id !== me.id && u.username.toLowerCase() === newUn)) return toast('Username already taken', 'error');
-    me.displayName = document.getElementById('ep-name').value.trim() || me.displayName;
-    me.username = newUn;
-    me.bio = document.getElementById('ep-bio').value.trim();
-    me.website = document.getElementById('ep-website').value.trim();
-    me.location = document.getElementById('ep-location').value.trim();
-    me.avatarUrl = draftAvatar;
-    me.bannerUrl = draftBanner;
-    saveState();
-    toast('Profile updated', 'success');
-    state.route = 'profile';
-    state.activeProfileId = me.id;
-    renderApp();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving...'; }
+    try {
+      let finalAvatar = draftAvatar;
+      let finalBanner = draftBanner;
+      if (typeof sbUploadProfileMedia === 'function') {
+        if (draftAvatar && draftAvatar.startsWith('data:image/')) {
+          const uploadedAv = await sbUploadProfileMedia(me.id, 'avatar', draftAvatar);
+          if (uploadedAv) finalAvatar = uploadedAv;
+        }
+        if (draftBanner && draftBanner.startsWith('data:image/')) {
+          const uploadedBn = await sbUploadProfileMedia(me.id, 'banner', draftBanner);
+          if (uploadedBn) finalBanner = uploadedBn;
+        }
+      }
+      me.displayName = document.getElementById('ep-name').value.trim() || me.displayName;
+      me.username = newUn;
+      me.bio = document.getElementById('ep-bio').value.trim();
+      me.website = document.getElementById('ep-website').value.trim();
+      me.location = document.getElementById('ep-location').value.trim();
+      me.avatarUrl = finalAvatar;
+      me.bannerUrl = finalBanner;
+      saveState();
+      if (typeof sbUpsertProfile === 'function') {
+        const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+        if (sb) {
+          await sbUpsertProfile({ id: me.id }, me, true);
+        }
+      }
+      toast('Profile updated', 'success');
+      state.route = 'profile';
+      state.activeProfileId = me.id;
+      renderApp();
+    } catch (err) {
+      toast('Could not save profile: ' + (err?.message || 'Error'), 'error');
+    } finally {
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Save changes'; }
+    }
   });
 }
 
@@ -2953,7 +3493,7 @@ function renderMessageBubble(m, myId) {
         <span style="font-size:11px;font-variant-numeric:tabular-nums;opacity:0.8;">${formatDuration(m.duration || 0)}</span>
       </div>`;
   } else {
-    inner = `<div>${esc(m.content)}</div>`;
+    inner = `<span style="display:block;white-space:pre-wrap;margin:0;padding:0;">${esc((m.content || '').trim())}</span>`;
   }
 
   return `
@@ -3896,12 +4436,83 @@ function closeStory() {
   if (state.route === 'home') renderHome(document.getElementById('main-stage'));
 }
 
+function isUuid(str) {
+  return typeof str === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
+}
+
+// Pure-JS deterministic UUID (valid RFC-4122 format) so BOTH users get the exact same
+// conversation ID AND it works whether Supabase's conversation_id column is uuid or text!
+function makeDmConvId(idA, idB) {
+  const seed = 'carbon_dm_v1:' + [String(idA || ''), String(idB || '')].sort().join(':');
+  // 4 independent 32-bit FNV-1a/Murmur-style hashes to build 128 bits
+  const mix = (str, hInit) => {
+    let h = hInit >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b) >>> 0;
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35) >>> 0;
+    h ^= h >>> 16;
+    return h >>> 0;
+  };
+  const h1 = mix(seed + ':1', 0x811c9dc5).toString(16).padStart(8, '0');
+  const h2 = mix(seed + ':2', 0x9e3779b9).toString(16).padStart(8, '0');
+  const h3 = mix(seed + ':3', 0x7f4a7c15).toString(16).padStart(8, '0');
+  const h4 = mix(seed + ':4', 0x517cc1b7).toString(16).padStart(8, '0');
+  const hex = (h1 + h2 + h3 + h4).slice(0, 32).split('');
+  hex[12] = '5'; // version 5 marker
+  hex[16] = ['8', '9', 'a', 'b'][parseInt(hex[16], 16) % 4]; // RFC-4122 variant
+  const s = hex.join('');
+  return `${s.slice(0,8)}-${s.slice(8,12)}-${s.slice(12,16)}-${s.slice(16,20)}-${s.slice(20,32)}`;
+}
+
+// Auto-upgrade any old non-UUID DM conversation IDs (e.g., "dm_..." or "conv_...") in local state
+function migrateNonUuidConversations() {
+  if (!Array.isArray(state.conversations)) return false;
+  let changed = false;
+  state.conversations.forEach(c => {
+    if (!c.isGroup && Array.isArray(c.members) && c.members.length === 2 && !isUuid(c.id)) {
+      const oldId = c.id;
+      const newId = makeDmConvId(c.members[0], c.members[1]);
+      // If a valid conversation with newId already exists, merge messages into it
+      const existingNew = state.conversations.find(x => x !== c && x.id === newId);
+      if (Array.isArray(state.messages)) {
+        state.messages.forEach(m => {
+          if (m.conversationId === oldId) m.conversationId = newId;
+        });
+      }
+      if (state.activeChatId === oldId) state.activeChatId = newId;
+      if (existingNew) {
+        c._drop = true;
+      } else {
+        c.id = newId;
+      }
+      changed = true;
+    }
+  });
+  if (changed) {
+    state.conversations = state.conversations.filter(c => !c._drop);
+    try { saveState(); } catch (_) {}
+  }
+  return changed;
+}
+
 function getOrCreateConv(otherId) {
   const me = currentUser();
-  let conv = state.conversations.find(c => c.members.includes(me.id) && c.members.includes(otherId));
+  migrateNonUuidConversations();
+  const targetId = makeDmConvId(me.id, otherId);
+  let conv = state.conversations.find(c => c.id === targetId || (!c.isGroup && c.members.includes(me.id) && c.members.includes(otherId)));
   if (!conv) {
-    conv = { id: uid('conv'), members: [me.id, otherId], updatedAt: Date.now() };
+    conv = { id: targetId, isGroup: false, members: [me.id, otherId].sort(), updatedAt: Date.now() };
     state.conversations.unshift(conv);
+    saveState();
+  } else if (!conv.isGroup && !isUuid(conv.id)) {
+    const oldId = conv.id;
+    conv.id = targetId;
+    state.messages.forEach(m => { if (m.conversationId === oldId) m.conversationId = targetId; });
     saveState();
   }
   return conv;
@@ -3993,7 +4604,7 @@ document.addEventListener('click', (e) => {
   if (act === 'media-tap') {
     const pid = el.dataset.id;
     const now = Date.now();
-    if (now - (lastTapMap[pid] || 0) < 280) {
+    if (now - (lastTapMap[pid] || 0) < 320) {
       if (!requireAuth('like posts')) return;
       const p = state.posts.find(x => x.id === pid);
       const me = currentUser();
@@ -4002,16 +4613,21 @@ document.addEventListener('click', (e) => {
         addNotification(p.userId, 'like', 'liked your post', p.id);
         saveState();
       }
-      haptic('medium');
+      haptic('success');
       renderMain();
       const wrap = document.querySelector(`#post-${pid} .post-media-wrap`);
       if (wrap) {
         const burst = document.createElement('div');
         burst.className = 'heart-burst-icon';
-        burst.style.color = '#FFFFFF';
-        burst.innerHTML = I.heart(true, 88);
+        burst.style.color = '#FF2D55';
+        burst.innerHTML = I.heart(true, 92);
         wrap.appendChild(burst);
-        setTimeout(() => burst.remove(), 760);
+        setTimeout(() => burst.remove(), 800);
+      }
+      const likeBtn = document.querySelector(`#post-${pid} [data-action="toggle-like"]`);
+      if (likeBtn) {
+        likeBtn.classList.add('liked', 'like-pop');
+        likeBtn.style.color = '#FF2D55';
       }
     }
     lastTapMap[pid] = now;
@@ -4404,7 +5020,7 @@ const CHAT_THEME_PRESETS = {
 
 function getChatTheme(convId) {
   const saved = (state.chatThemes && state.chatThemes[convId]) || state.settings?.globalChatTheme || { preset: 'obsidian', bg: 'gradient', accent: '#38BDF8', bubbleStyle: 'pill' };
-  return Object.assign({ preset: 'obsidian', bg: 'gradient', accent: '#38BDF8', bubbleStyle: 'pill' }, saved);
+  return Object.assign({ preset: 'obsidian', bg: 'gradient', accent: '#FFFFFF', bubbleStyle: 'pill' }, saved);
 }
 
 // Track voice message playback speed & simulated player state
@@ -4694,12 +5310,9 @@ renderMessageBubble = function(m, myId, conv, th, preset) {
 
   return `
     <div style="display:flex;flex-direction:column;align-items:${mine?'flex-end':'flex-start'};">
-      <div style="display:flex;align-items:flex-end;gap:8px;max-width:100%;${mine?'flex-direction:row-reverse;':''}">
+      <div style="display:flex;align-items:flex-end;gap:8px;width:100%;${mine?'flex-direction:row-reverse;':''}">
         ${!mine && conv?.isGroup ? avatarHtml(sender, 26) : ''}
-        <div class="${isRawMedia ? '' : `chat-bubble-ref ${styleCls}`}" ${isRawMedia ? '' : `style="background:${bgColor};color:${txtColor};border:1px solid rgba(255,255,255,0.08);"`} data-action="msg-options" data-id="${m.id}">
-          ${showSenderName ? `<div style="font-size:11px;font-weight:700;opacity:0.78;margin-bottom:2px;">${esc(sender.displayName)}</div>` : ''}
-          ${inner}
-        </div>
+        <div class="${isRawMedia ? '' : `chat-bubble-ref ${styleCls}`}" ${isRawMedia ? '' : `style="background:${bgColor};color:${txtColor};border:1px solid rgba(255,255,255,0.08);"`} data-action="msg-options" data-id="${m.id}">${showSenderName ? `<div style="font-size:11px;font-weight:700;opacity:0.78;margin-bottom:2px;">${esc(sender.displayName)}</div>` : ''}${inner}</div>
       </div>
       ${reactions.length ? `<div style="display:flex;gap:6px;margin-top:4px;${!mine && conv?.isGroup?'margin-left:34px;':''}">${reactions.map(([em, cnt]) => `<span class="chat-react-pill">${em} ${String(cnt).padStart(2,'0')}</span>`).join('')}</div>` : ''}
     </div>`;
@@ -4977,57 +5590,53 @@ function openDraftsModal() {
 }
 
 // ---------- INSTAGRAM-STYLE VERIFICATION CENTER ----------
+
+// === OWNER-ONLY VERIFICATION & WATERMARK ===
+// To lock ownership strictly to your account in code, add your email, username, or Supabase UUID below.
+// When left empty, ONLY accounts marked is_verified = true directly in Supabase's `profiles` table
+// display the verified badge and OWNER watermark (no one can self-verify inside the app).
+const CARBON_OWNER_IDS = [];
+const CARBON_OWNER_USERNAMES = [];
+const CARBON_OWNER_EMAILS = ['marzhazann@gmail.com'];
+
+function isOwnerUser(u) {
+  if (!u) return false;
+  const id = String(u.id || '').toLowerCase();
+  const un = String(u.username || '').toLowerCase().replace(/^@/, '');
+  const em = String(u.email || '').toLowerCase();
+  if (CARBON_OWNER_IDS.map(x => x.toLowerCase()).includes(id)) return true;
+  if (CARBON_OWNER_USERNAMES.map(x => x.toLowerCase().replace(/^@/, '')).includes(un)) return true;
+  if (CARBON_OWNER_EMAILS.map(x => x.toLowerCase()).includes(em)) return true;
+  // When viewing another user's profile (email is private/empty), trust Supabase's is_verified flag
+  if (!em && !!u.isVerified) return true;
+  return false;
+}
+
 function openVerificationModal() {
-  if (!requireAuth('request verification')) return;
+  if (!requireAuth('view verification status')) return;
   const me = currentUser();
+  const owner = isOwnerUser(me);
   openModal('CARBON Verification', `
     <div style="display:flex;flex-direction:column;gap:14px;">
-      <div style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:rgba(0,149,246,0.1);border:1px solid rgba(0,149,246,0.3);">
-        ${I.verified(34)}
+      <div style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.16);">
+        ${owner ? I.verified(34) : I.lock(28)}
         <div>
-          <div style="font-size:15px;font-weight:700;">${me.isVerified ? 'You are Verified!' : 'Get the Blue Verified Badge'}</div>
-          <div style="font-size:12px;color:var(--text-secondary);">Authentic creator badge displayed across profiles, feed, stories, search, and chats.</div>
+          <div style="font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;">
+            <span>${owner ? 'Verified Owner Account' : 'Owner-Only Badge'}</span>
+            ${owner ? `<span class="owner-pill-badge">OWNER</span>` : ''}
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">
+            ${owner
+              ? 'Your account carries the exclusive CARBON verified badge and OWNER profile watermark.'
+              : 'The verified badge and OWNER watermark are reserved exclusively for the creator of CARBON.'}
+          </div>
         </div>
       </div>
-      <div>
-        <label class="field-label">Full Name</label>
-        <input id="ver-name" class="field-input" value="${esc(me.displayName)}" />
-      </div>
-      <div>
-        <label class="field-label">Category</label>
-        <select id="ver-cat" class="field-input">
-          <option>Creator / Public Figure</option>
-          <option>Brand / Business</option>
-          <option>Artist / Designer</option>
-          <option>Developer / Tech</option>
-          <option>Media / Entertainment</option>
-        </select>
-      </div>
-      <div>
-        <label class="field-label">Notable Link / Proof (optional)</label>
-        <input id="ver-link" class="field-input" placeholder="https://..." />
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button id="ver-submit" class="btn-primary tap" style="flex:1;background:#0095F6;color:#FFF;">${me.isVerified ? 'Badge Active ✓' : 'Apply & Activate Badge'}</button>
-        ${me.isVerified ? `<button id="ver-remove" class="btn-secondary tap" style="font-size:12px;">Remove</button>` : ''}
-      </div>
+      <button type="button" id="ver-close-btn" class="btn-primary tap" style="width:100%;">Done</button>
     </div>`);
-
-  document.getElementById('ver-submit').onclick = () => {
-    me.isVerified = true;
-    if (!Array.isArray(state.verificationRequests)) state.verificationRequests = [];
-    state.verificationRequests.push({
-      userId: me.id,
-      fullName: document.getElementById('ver-name').value.trim(),
-      category: document.getElementById('ver-cat').value,
-      link: document.getElementById('ver-link').value.trim(),
-      status: 'approved',
-      createdAt: Date.now()
-    });
-    saveState(); closeModal(); renderApp(); toast('Blue verified badge activated!', 'success');
-  };
-  document.getElementById('ver-remove')?.addEventListener('click', () => {
-    me.isVerified = false; saveState(); closeModal(); renderApp(); toast('Verified badge removed', 'info');
+  document.getElementById('ver-close-btn')?.addEventListener('click', () => {
+    haptic('light');
+    closeModal();
   });
 }
 
@@ -5488,7 +6097,7 @@ async function sbRestoreSessionAndFeed() {
 
 window.addEventListener('DOMContentLoaded', () => {
   if (isSupabaseConfigured()) {
-    setTimeout(() => sbRestoreSessionAndFeed(), 250);
+    setTimeout(() => sbRestoreSessionAndFeed(), 20);
   }
 });
 
@@ -5542,19 +6151,58 @@ function sbBindAuthStateListener(sb) {
   });
 }
 
-async function sbUpsertProfile(authUser, localUser) {
+async function sbUploadProfileMedia(userId, kind, dataUrl) {
+  const sb = getSupabaseClient();
+  if (!sb || !userId || !dataUrl || !dataUrl.startsWith('data:image/')) return null;
+  try {
+    const res = await fetch(dataUrl);
+    const blob = await res.blob();
+    const path = `${userId}/${kind}_${Date.now()}.jpg`;
+    const { error: upErr } = await sb.storage
+      .from('post-images')
+      .upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: true });
+    if (upErr) {
+      console.warn('Profile media upload failed:', upErr.message);
+      return null;
+    }
+    const { data: pub } = sb.storage.from('post-images').getPublicUrl(path);
+    return pub?.publicUrl || null;
+  } catch (err) {
+    console.warn('Profile media upload exception:', err);
+    return null;
+  }
+}
+
+async function sbUpsertProfile(authUser, localUser, explicitSave = false) {
   const sb = getSupabaseClient();
   if (!sb || !authUser) return;
   try {
-    await sb.from('profiles').upsert({
+    const payload = {
       id: authUser.id,
       username: localUser.username,
       display_name: localUser.displayName,
-      is_verified: !!localUser.isVerified,
+      ...(CARBON_OWNER_IDS.length || CARBON_OWNER_USERNAMES.length || CARBON_OWNER_EMAILS.length ? { is_verified: isOwnerUser(localUser) } : {}),
       is_online: true,
       updated_at: new Date().toISOString()
-    });
-  } catch (_) {}
+    };
+    if (explicitSave) {
+      payload.bio = localUser.bio || '';
+      payload.avatar_url = localUser.avatarUrl || '';
+      payload.banner_url = localUser.bannerUrl || '';
+      payload.website = localUser.website || '';
+      payload.location = localUser.location || '';
+    } else {
+      if (localUser.bio) payload.bio = localUser.bio;
+      if (localUser.avatarUrl) payload.avatar_url = localUser.avatarUrl;
+      if (localUser.bannerUrl) payload.banner_url = localUser.bannerUrl;
+      if (localUser.website) payload.website = localUser.website;
+      if (localUser.location) payload.location = localUser.location;
+    }
+    const { error } = await sb.from('profiles').upsert(payload);
+    if (error) console.warn('Profile upsert error:', error.message);
+  } catch (err) {
+    console.warn('Profile upsert exception:', err);
+  }
 }
 
 function sbStopRealtime() {
@@ -5579,6 +6227,27 @@ function sbStartRealtime(myUserId) {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
         const row = payload.new;
         if (!row) return;
+        const isMine = row.sender_id === myUserId;
+        const isForMe = row.recipient_id === myUserId;
+        if (!isMine && !isForMe) {
+          const conv = state.conversations.find(c => c.id === row.conversation_id);
+          if (!conv || !conv.members.includes(myUserId)) return;
+        }
+        const otherId = isMine ? row.recipient_id : row.sender_id;
+        if (row.conversation_id && !state.conversations.some(c => c.id === row.conversation_id)) {
+          state.conversations.unshift({
+            id: row.conversation_id,
+            isGroup: false,
+            members: [myUserId, otherId].filter(Boolean).sort(),
+            updatedAt: new Date(row.created_at || Date.now()).getTime()
+          });
+        } else {
+          const existingConv = state.conversations.find(c => c.id === row.conversation_id);
+          if (existingConv) existingConv.updatedAt = Math.max(existingConv.updatedAt || 0, new Date(row.created_at || Date.now()).getTime());
+        }
+        if (otherId && !state.users.some(u => u.id === otherId) && typeof sbSyncProfiles === 'function') {
+          sbSyncProfiles();
+        }
         const already = state.messages.some(m => m.id === row.id);
         if (!already) {
           state.messages.push({
@@ -5595,7 +6264,7 @@ function sbStartRealtime(myUserId) {
           });
           saveState();
           if (state.route === 'messages') renderMain();
-          if (row.sender_id !== myUserId) {
+          if (!isMine) {
             toast('New message received', 'info');
             if (state.route === 'messages' && state.activeChatId === row.conversation_id) {
               sbMarkMessagesRead(row.conversation_id, myUserId);
@@ -5646,7 +6315,7 @@ function sbStartRealtime(myUserId) {
 
 async function sbMarkMessagesRead(conversationId, myUserId) {
   const sb = getSupabaseClient();
-  if (!sb || !conversationId || !myUserId) return;
+  if (!sb || !conversationId || !myUserId || !isUuid(conversationId)) return;
   try {
     await sb.from('messages')
       .update({ read_at: new Date().toISOString() })
@@ -5656,24 +6325,7 @@ async function sbMarkMessagesRead(conversationId, myUserId) {
   } catch (_) {}
 }
 
-// Wrap pushMessage so new messages also save to Supabase in real time when connected
 const _origPushMessage = pushMessage;
-pushMessage = function(convId, payload) {
-  _origPushMessage(convId, payload);
-  const sb = getSupabaseClient();
-  const me = currentUser();
-  if (!sb || !me) return;
-  const last = state.messages[state.messages.length - 1];
-  if (!last || last.conversationId !== convId) return;
-  sb.from('messages').insert({
-    conversation_id: convId,
-    sender_id: me.id,
-    type: payload.type || 'text',
-    content: payload.content || '',
-    media_url: payload.mediaUrl || null,
-    duration: payload.duration || 0
-  }).then(() => {}).catch(() => {});
-};
 
 // Sync Block & Report actions to Supabase safely
 document.addEventListener('click', (e) => {
@@ -5710,10 +6362,17 @@ sbRestoreSessionAndFeed = async function() {
       state.guestMode = false;
       state.route = 'home';
       saveState();
-      await sbUpsertProfile(data.session.user, synced);
-      sbStartRealtime(data.session.user.id);
-      await sbFetchPosts(false);
+      // Instant paint from local cache first, then sync profiles, posts, DMs & upsert in parallel!
       renderAuth();
+      sbStartRealtime(data.session.user.id);
+      Promise.allSettled([
+        typeof sbSyncProfiles === 'function' ? sbSyncProfiles().then(() => sbUpsertProfile(data.session.user, synced, false)) : sbUpsertProfile(data.session.user, synced, false),
+        sbFetchPosts(false),
+        typeof sbSyncDMs === 'function' ? sbSyncDMs(data.session.user.id) : Promise.resolve()
+      ]).then(() => {
+        try { renderShellChrome(); } catch (_) {}
+        try { renderMain(); } catch (_) {}
+      });
     } else {
       state.sessionUserId = null;
       state.guestMode = false;
@@ -5732,17 +6391,28 @@ async function sbSyncProfiles() {
   const sb = getSupabaseClient();
   if (!sb) return;
   try {
-    const { data, error } = await sb
+    let { data, error } = await sb
       .from('profiles')
-      .select('id, username, display_name, bio, avatar_url, is_verified, is_online');
+      .select('id, username, display_name, bio, avatar_url, banner_url, website, location, is_verified, is_online');
+    if (error) {
+      // Fallback if banner_url migration has not been run in Supabase yet
+      const fb = await sb
+        .from('profiles')
+        .select('id, username, display_name, bio, avatar_url, is_verified, is_online');
+      data = fb.data;
+      error = fb.error;
+    }
     if (error || !Array.isArray(data)) return;
     data.forEach(p => {
       const existing = state.users.find(u => u.id === p.id);
       if (existing) {
         existing.username = p.username || existing.username;
         existing.displayName = p.display_name || existing.displayName;
-        if (p.bio) existing.bio = p.bio;
-        if (p.avatar_url) existing.avatarUrl = p.avatar_url;
+        if (typeof p.bio === 'string' && p.bio !== '') existing.bio = p.bio;
+        if (typeof p.avatar_url === 'string' && p.avatar_url !== '') existing.avatarUrl = p.avatar_url;
+        if (typeof p.banner_url === 'string' && p.banner_url !== '') existing.bannerUrl = p.banner_url;
+        if (typeof p.website === 'string' && p.website !== '') existing.website = p.website;
+        if (typeof p.location === 'string' && p.location !== '') existing.location = p.location;
         existing.isVerified = !!p.is_verified;
         existing.isOnline = !!p.is_online;
       } else {
@@ -5754,7 +6424,7 @@ async function sbSyncProfiles() {
           displayName: p.display_name || p.username || 'User',
           bio: p.bio || '',
           avatarUrl: p.avatar_url || '',
-          bannerUrl: '',
+          bannerUrl: p.banner_url || '',
           website: '',
           location: '',
           isPrivate: false,
@@ -5767,10 +6437,27 @@ async function sbSyncProfiles() {
       }
     });
     saveState();
-  } catch (_) {}
+    // Background preload of every user's avatar & banner so profiles open instantaneously
+    try {
+      const seen = new Set();
+      state.users.forEach(u => {
+        [u.avatarUrl, u.bannerUrl].forEach(url => {
+          if (url && /^https?:\/\//i.test(url) && !seen.has(url)) {
+            seen.add(url);
+            const pre = new Image();
+            pre.decoding = 'async';
+            pre.src = url;
+          }
+        });
+      });
+    } catch (_) {}
+  } catch (err) {
+    console.warn('sbSyncProfiles error:', err);
+  }
 }
 
 async function sbSyncDMs(myUserId) {
+  migrateNonUuidConversations();
   const sb = getSupabaseClient();
   if (!sb || !myUserId) return;
   try {
@@ -5798,6 +6485,18 @@ async function sbSyncDMs(myUserId) {
       .order('created_at', { ascending: true });
     if (!mErr && Array.isArray(msgs)) {
       msgs.forEach(row => {
+        const otherId = row.sender_id === myUserId ? row.recipient_id : row.sender_id;
+        if (row.conversation_id && !state.conversations.some(x => x.id === row.conversation_id)) {
+          state.conversations.push({
+            id: row.conversation_id,
+            isGroup: false,
+            members: [myUserId, otherId].filter(Boolean).sort(),
+            updatedAt: new Date(row.created_at).getTime()
+          });
+        } else {
+          const exConv = state.conversations.find(x => x.id === row.conversation_id);
+          if (exConv) exConv.updatedAt = Math.max(exConv.updatedAt || 0, new Date(row.created_at).getTime());
+        }
         const ex = state.messages.find(x => x.id === row.id);
         if (ex) {
           ex.readAt = row.read_at ? new Date(row.read_at).getTime() : ex.readAt;
@@ -5822,32 +6521,102 @@ async function sbSyncDMs(myUserId) {
   } catch (_) {}
 }
 
-// Include recipient_id + ensure conversation row exists in Supabase when sending DMs
-const _prevPushMsg = pushMessage;
+// Single reliable Supabase DM sender: ensures conversation exists, sends with recipient_id, reconciles server UUID, surfaces errors
 pushMessage = function(convId, payload) {
+  migrateNonUuidConversations();
   const me = currentUser();
-  const conv = state.conversations.find(c => c.id === convId);
+  let conv = state.conversations.find(c => c.id === convId);
+  if (conv && !conv.isGroup && conv.members.length === 2 && !isUuid(conv.id)) {
+    const fixedId = makeDmConvId(conv.members[0], conv.members[1]);
+    state.messages.forEach(m => { if (m.conversationId === conv.id) m.conversationId = fixedId; });
+    conv.id = fixedId;
+    convId = fixedId;
+    if (state.activeChatId && !isUuid(state.activeChatId)) state.activeChatId = fixedId;
+  }
   const recipientId = conv ? (conv.members.find(id => id !== me?.id) || null) : null;
   _origPushMessage(convId, payload);
   const sb = getSupabaseClient();
   if (!sb || !me) return;
-  if (conv && conv.members.length === 2) {
-    sb.from('conversations').upsert({
-      id: convId,
-      member_ids: conv.members,
-      updated_at: new Date().toISOString()
-    }).then(() => {}).catch(() => {});
-  }
-  sb.from('messages').insert({
-    conversation_id: convId,
-    sender_id: me.id,
-    recipient_id: recipientId,
-    type: payload.type || 'text',
-    content: payload.content || '',
-    media_url: payload.mediaUrl || null,
-    duration: payload.duration || 0
-  }).then(() => {}).catch(() => {});
+  const optimistic = state.messages[state.messages.length - 1];
+  (async () => {
+    try {
+      if (conv && conv.members.length === 2) {
+        const { error: convErr } = await sb.from('conversations').upsert({
+          id: convId,
+          member_ids: conv.members,
+          updated_at: new Date().toISOString()
+        });
+        if (convErr) console.warn('Conversation upsert failed:', convErr.message);
+      }
+      let finalMediaUrl = payload.mediaUrl || null;
+      if (finalMediaUrl && typeof finalMediaUrl === 'string' && finalMediaUrl.startsWith('data:') && typeof sbUploadProfileMedia === 'function') {
+        const upUrl = await sbUploadProfileMedia(me.id, (payload.type === 'voice' ? 'voice' : 'chat'), finalMediaUrl);
+        if (upUrl) {
+          finalMediaUrl = upUrl;
+          if (optimistic) optimistic.mediaUrl = upUrl;
+        }
+      }
+      const { data: inserted, error: msgErr } = await sb.from('messages').insert({
+        conversation_id: convId,
+        sender_id: me.id,
+        recipient_id: recipientId,
+        type: payload.type || 'text',
+        content: payload.content || '',
+        media_url: finalMediaUrl,
+        duration: payload.duration || 0
+      }).select('id, created_at').single();
+      if (msgErr) {
+        console.error('Message send failed:', msgErr);
+        toast('Message failed to send: ' + msgErr.message, 'error');
+        return;
+      }
+      if (inserted && optimistic && optimistic.conversationId === convId && optimistic.senderId === me.id) {
+        // Avoid duplicate if realtime event already pushed the server row
+        const dupIdx = state.messages.findIndex(m => m.id === inserted.id && m !== optimistic);
+        if (dupIdx !== -1) {
+          state.messages.splice(dupIdx, 1);
+        }
+        optimistic.id = inserted.id;
+        if (inserted.created_at) optimistic.createdAt = new Date(inserted.created_at).getTime();
+        saveState();
+      }
+    } catch (err) {
+      console.error('Message send exception:', err);
+      toast('Could not send message. Check your connection.', 'error');
+    }
+  })();
 };
+
+// Re-sync profiles & DMs when navigating to messages/profile or returning to the app
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const act = el.dataset.action;
+  const me = currentUser();
+  if (!me) return;
+  if ((act === 'nav' && el.dataset.route === 'messages') || act === 'open-chat' || act === 'start-chat') {
+    Promise.all([sbSyncProfiles(), sbSyncDMs(me.id)]).then(() => {
+      renderShellChrome();
+      if (state.route === 'messages') renderMain();
+    });
+  } else if (act === 'open-profile') {
+    sbSyncProfiles().then(() => {
+      if (state.route === 'profile') renderMain();
+    });
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    const me = currentUser();
+    if (me && typeof getSupabaseClient === 'function' && getSupabaseClient()) {
+      Promise.all([sbSyncProfiles(), sbSyncDMs(me.id)]).then(() => {
+        renderShellChrome();
+        if (state.route === 'messages' || state.route === 'profile') renderMain();
+      });
+    }
+  }
+});
 
 // Also ensure starting a chat saves the conversation row to Supabase
 document.addEventListener('click', (e) => {
@@ -5887,8 +6656,142 @@ window.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
     const sp = document.getElementById('splash');
     if (sp) sp.classList.add('hidden-splash');
-  }, 1150);
+  }, 260);
 });
+
+/* =========================================================
+   19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
+   ========================================================= */
+const CARBON_APP_VERSION = '4.5.0';
+let _waitingSw = null;
+let _updateBannerDismissed = false;
+let _swReloading = false;
+
+function showCarbonUpdateBanner(newVersion, notes) {
+  if (_updateBannerDismissed && !newVersion) return;
+  if (document.getElementById('carbon-update-banner')) return;
+  const bar = document.createElement('div');
+  bar.id = 'carbon-update-banner';
+  bar.innerHTML = `
+    <div style="min-width:0;flex:1;">
+      <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">
+        <span style="width:8px;height:8px;border-radius:99px;background:#3B82F6;display:inline-block;"></span>
+        <span>Update available${newVersion ? ' (v' + esc(newVersion) + ')' : ''}</span>
+      </div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(notes || 'Tap update to get the latest version.')}</div>
+    </div>
+    <button type="button" class="upd-btn" id="carbon-apply-update-btn">Update now</button>
+    <button type="button" class="upd-close" id="carbon-dismiss-update-btn" aria-label="Dismiss">&times;</button>
+  `;
+  document.body.appendChild(bar);
+
+  document.getElementById('carbon-dismiss-update-btn')?.addEventListener('click', () => {
+    _updateBannerDismissed = true;
+    bar.remove();
+  });
+
+  document.getElementById('carbon-apply-update-btn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('carbon-apply-update-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Updating...'; }
+    try {
+      // Preserve all user data (state, IndexedDB, Supabase session); only refresh app shell caches
+      if (typeof saveState === 'function') saveState();
+      if (_waitingSw) {
+        _waitingSw.postMessage({ type: 'SKIP_WAITING' });
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update().catch(() => {})));
+      }
+      if (newVersion) {
+        try { localStorage.setItem('carbon_last_seen_version', newVersion); } catch (_) {}
+      }
+    } catch (_) {}
+    window.location.reload();
+  });
+}
+
+async function checkForCarbonUpdate(manual = false) {
+  try {
+    const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) {
+      if (manual) toast('You are on the latest version (v' + CARBON_APP_VERSION + ')', 'info');
+      return;
+    }
+    const info = await res.json();
+    if (info?.version && info.version !== CARBON_APP_VERSION) {
+      _updateBannerDismissed = false;
+      showCarbonUpdateBanner(info.version, info.notes);
+    } else if (manual) {
+      toast('You are up to date (v' + CARBON_APP_VERSION + ')', 'success');
+    }
+  } catch (_) {
+    if (manual) toast('Could not check for updates right now.', 'error');
+  }
+}
+
+function initCarbonServiceWorkerAndUpdates() {
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+      if (reg.waiting) {
+        _waitingSw = reg.waiting;
+        showCarbonUpdateBanner('', 'A new version is ready — tap to update.');
+      }
+      reg.addEventListener('updatefound', () => {
+        const installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+            _waitingSw = installing;
+            showCarbonUpdateBanner('', 'A new version is ready — tap to update.');
+          }
+        });
+      });
+      setInterval(() => reg.update().catch(() => {}), 60000);
+    }).catch(() => {});
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (_swReloading) return;
+      _swReloading = true;
+      window.location.reload();
+    });
+  }
+  // Check version.json on launch, every 60s, and whenever user returns to the app
+  checkForCarbonUpdate(false);
+  setInterval(() => checkForCarbonUpdate(false), 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForCarbonUpdate(false);
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initCarbonServiceWorkerAndUpdates();
+});
+
+// Add a "Check for updates" button inside Settings footer
+const _origRenderSettings = typeof renderSettings === 'function' ? renderSettings : null;
+if (_origRenderSettings) {
+  renderSettings = function(stage) {
+    _origRenderSettings(stage);
+    const wrap = stage.querySelector('.feed-col') || stage;
+    const card = document.createElement('div');
+    card.style.cssText = 'margin:0 18px 96px;padding:14px 16px;border-radius:16px;border:1px solid var(--border);background:var(--bg-card);display:flex;align-items:center;justify-content:space-between;gap:12px;';
+    card.innerHTML = `
+      <div>
+        <div style="font-size:13px;font-weight:700;">App version v${CARBON_APP_VERSION}</div>
+        <div style="font-size:11px;color:var(--text-muted);">One-click updates keep your messages & profile safe.</div>
+      </div>
+      <button type="button" id="carbon-manual-upd-btn" class="btn-secondary tap" style="font-size:12px;padding:8px 12px;white-space:nowrap;">Check updates</button>
+    `;
+    wrap.appendChild(card);
+    card.querySelector('#carbon-manual-upd-btn')?.addEventListener('click', () => checkForCarbonUpdate(true));
+  };
+}
+
 </script>
 </body>
 </html>
