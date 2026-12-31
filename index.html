@@ -2917,20 +2917,28 @@ function renderAuth() {
       const sb = getSupabaseClient();
       if (sb) {
         try {
+          const CARBON_REDIRECT_URL = 'https://marzhazann.github.io/carbonmapp/';
           const { data, error } = await sb.auth.signUp({
             email,
             password: pw,
-            options: { data: { username, display_name: displayName } }
+            options: {
+              emailRedirectTo: CARBON_REDIRECT_URL,
+              data: { username, display_name: displayName }
+            }
           });
           if (error) {
             btn.disabled = false; btn.textContent = 'Create account';
-            return showErr(error.message || 'Sign-up failed. Please try again.');
+            const msg = error.message || 'Sign-up failed. Please check your details and try again.';
+            return showErr(msg);
           }
           if (!data.session) {
-            btn.disabled = false; btn.textContent = 'Create account';
-            errEl.textContent = 'Account created! Check your email to confirm your address, then sign in.';
+            btn.disabled = false; btn.textContent = 'Account created — check email';
+            errEl.style.background = '#111113';
+            errEl.style.borderColor = 'rgba(255,255,255,0.45)';
+            errEl.style.color = '#FFFFFF';
+            errEl.innerHTML = '<strong>Check your email</strong> — We sent a confirmation link to <strong>' + esc(email) + '</strong>. Open it to activate your account (check spam/junk if you don\'t see it), then sign in here.';
             errEl.style.display = 'block';
-            toast('Confirmation email sent', 'success');
+            toast('Confirmation email sent — check your inbox', 'success');
             return;
           }
           const synced = ensureLocalUserFromSupabase(data.user, { displayName, username, avatarUrl: regAvatarData });
@@ -3160,7 +3168,7 @@ function renderAuth() {
         if (btn) { btn.disabled = true; btn.textContent = 'Sending reset link...'; }
         try {
           const { error } = await sb.auth.resetPasswordForEmail(email, {
-            redirectTo: window.location.origin + window.location.pathname
+            redirectTo: 'https://marzhazann.github.io/carbonmapp/'
           });
           if (btn) { btn.disabled = false; btn.textContent = 'Send reset link'; }
           if (error) {
@@ -7455,7 +7463,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '4.8.0';
+const CARBON_APP_VERSION = '4.8.1';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -9019,6 +9027,105 @@ window.addEventListener('DOMContentLoaded', () => {
     if (currentUser()) sbSyncAllUserData();
   }, 600);
 });
+
+
+/* =========================================================
+   23. SUPABASE EMAIL CONFIRMATION CALLBACK HANDLER (v4.8.1)
+   Handles users returning from the confirmation email link:
+   - Exchanges PKCE ?code=... for a session
+   - Handles hash #access_token=... sessions
+   - Shows clear messages for success or expired/invalid links
+   - Cleans the URL bar afterwards so refresh stays clean
+   ========================================================= */
+(async function handleEmailConfirmReturn() {
+  const sb = (typeof getSupabaseClient === 'function') ? getSupabaseClient() : null;
+  if (!sb) return;
+
+  const url = new URL(window.location.href);
+  const searchParams = url.searchParams;
+  const hashStr = window.location.hash ? window.location.hash.slice(1) : '';
+  const hashParams = new URLSearchParams(hashStr);
+
+  const authError = searchParams.get('error_description') || hashParams.get('error_description') || searchParams.get('error') || hashParams.get('error');
+  const code = searchParams.get('code');
+  const hasAccessToken = hashParams.has('access_token');
+  const type = hashParams.get('type') || searchParams.get('type') || '';
+
+  const cleanUrlBar = () => {
+    try {
+      const clean = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, clean);
+    } catch (_) {}
+  };
+
+  if (authError) {
+    const readable = decodeURIComponent(authError.replace(/\+/g, ' '));
+    cleanUrlBar();
+    setTimeout(() => {
+      if (typeof toast === 'function') toast('Email link error: ' + readable, 'error');
+      const errEl = document.getElementById('login-err') || document.getElementById('reg-err');
+      if (errEl) {
+        errEl.textContent = 'Confirmation link issue: ' + readable + ' — Try signing in directly or requesting a new confirmation email.';
+        errEl.style.display = 'block';
+      }
+    }, 350);
+    return;
+  }
+
+  if (code) {
+    try {
+      const { data, error } = await sb.auth.exchangeCodeForSession(code);
+      cleanUrlBar();
+      if (error) {
+        setTimeout(() => {
+          if (typeof toast === 'function') toast('Could not verify link: ' + error.message, 'error');
+        }, 350);
+        return;
+      }
+      if (data?.session?.user) {
+        const synced = ensureLocalUserFromSupabase(data.session.user);
+        state.sessionUserId = synced.id;
+        state.guestMode = false;
+        state.route = 'home';
+        saveState();
+        setTimeout(() => {
+          if (typeof toast === 'function') toast('Email confirmed! Welcome to CARBON.', 'success');
+          if (typeof sbStartRealtime === 'function') sbStartRealtime(data.session.user.id);
+          if (typeof sbFetchPosts === 'function') sbFetchPosts(true);
+          if (typeof renderAuth === 'function') renderAuth();
+        }, 120);
+      }
+    } catch (ex) {
+      cleanUrlBar();
+      setTimeout(() => {
+        if (typeof toast === 'function') toast('Verification failed: ' + (ex?.message || 'Try signing in.'), 'error');
+      }, 350);
+    }
+    return;
+  }
+
+  if (hasAccessToken && (type === 'signup' || type === 'email' || type === 'invite' || type === 'magiclink')) {
+    try {
+      const { data } = await sb.auth.getSession();
+      cleanUrlBar();
+      if (data?.session?.user) {
+        const synced = ensureLocalUserFromSupabase(data.session.user);
+        state.sessionUserId = synced.id;
+        state.guestMode = false;
+        state.route = 'home';
+        saveState();
+        setTimeout(() => {
+          if (typeof toast === 'function') toast('Email confirmed! Welcome to CARBON.', 'success');
+          if (typeof sbStartRealtime === 'function') sbStartRealtime(data.session.user.id);
+          if (typeof sbFetchPosts === 'function') sbFetchPosts(true);
+          if (typeof renderAuth === 'function') renderAuth();
+        }, 120);
+      }
+    } catch (_) {
+      cleanUrlBar();
+    }
+  }
+})();
 
 </script>
 </body>
