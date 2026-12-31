@@ -893,9 +893,10 @@ body {
     transition: transform 0.18s ease, background 0.2s ease, color 0.2s ease;
   }
   #bottom-nav .nav-pill-btn.active {
-    background: radial-gradient(circle at 30% 25%, #FFFFFF 0%, #D9ECFF 52%, #7CC4FA 100%);
-    color: #0B0B0D !important;
-    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: none !important;
   }
   #bottom-nav .nav-pill-btn .dot-badge {
     position: absolute;
@@ -929,7 +930,7 @@ body {
     justify-content: center;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.14);
   }
-  .main-stage { padding-bottom: 92px; }
+  .main-stage { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* Circular Glass Icon Buttons (Header actions like Search/Camera/More) */
@@ -1471,14 +1472,14 @@ html, body {
   align-items: center;
   gap: 4px;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 2px 7px;
   border-radius: 999px;
-  background: #FFFFFF;
-  color: #09090B;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.42);
   line-height: 1.3;
   vertical-align: middle;
 }
@@ -1597,23 +1598,22 @@ html, body {
 }
 @media (max-width: 899px) {
   #bottom-nav .nav-pill-group {
-    background: linear-gradient(145deg, rgba(255,255,255,0.11) 0%, rgba(22,22,28,0.68) 100%) !important;
-    backdrop-filter: blur(32px) saturate(200%) !important;
-    -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    background: rgba(12, 12, 16, 0.72) !important;
+    backdrop-filter: blur(28px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
     box-shadow:
-      0 16px 42px rgba(0, 0, 0, 0.56),
-      inset 0 1px 0 rgba(255, 255, 255, 0.26),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.06) !important;
+      0 16px 40px rgba(0, 0, 0, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
   }
   #bottom-nav .nav-fab-plus {
-    background: linear-gradient(145deg, rgba(255,255,255,0.14) 0%, rgba(24,24,30,0.72) 100%) !important;
-    backdrop-filter: blur(28px) saturate(190%) !important;
-    -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    background: rgba(14, 14, 18, 0.76) !important;
+    backdrop-filter: blur(28px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
     box-shadow:
-      0 14px 36px rgba(0, 0, 0, 0.54),
-      inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+      0 14px 36px rgba(0, 0, 0, 0.56),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
   }
   /* Hiding tab bar on scroll down */
   #bottom-nav.bottom-nav {
@@ -2175,9 +2175,9 @@ html {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.08) 32%,
-    rgba(190, 225, 255, 0.24) 50%,
-    rgba(255, 255, 255, 0.08) 68%,
+    rgba(255, 255, 255, 0.02) 32%,
+    rgba(255, 255, 255, 0.07) 50%,
+    rgba(255, 255, 255, 0.02) 68%,
     transparent 100%
   );
   animation: navLiquidWaveSweep 4.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
@@ -2207,7 +2207,8 @@ html {
   }
 }
 #bottom-nav .nav-pill-btn.active {
-  animation: navOrbWavePulse 2.8s ease-in-out infinite;
+  animation: none !important;
+  box-shadow: none !important;
 }
 
 /* Tap Ripple Wave Ring inside Bottom Nav Pill & + FAB */
@@ -2263,6 +2264,233 @@ html {
   }
 }
 
+/* === v4.8.2 WHITE WAVE & CINEMATIC MONOCHROME FX === */
+
+/* Flowing WHITE liquid wave sweeping across the frosted glass tab bar */
+@keyframes carbonWhiteTabWave {
+  0%   { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  16%  { opacity: 0.92; }
+  50%  { opacity: 0.7; }
+  84%  { opacity: 0.92; }
+  100% { transform: translateX(280%) skewX(-22deg); opacity: 0; }
+}
+#bottom-nav .nav-pill-group {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+}
+#bottom-nav .nav-pill-group::after {
+  content: '' !important;
+  position: absolute !important;
+  top: -35% !important;
+  left: 0 !important;
+  width: 52% !important;
+  height: 170% !important;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 28%,
+    rgba(255, 255, 255, 0.38) 50%,
+    rgba(255, 255, 255, 0.08) 72%,
+    transparent 100%
+  ) !important;
+  filter: blur(2px) !important;
+  animation: carbonWhiteTabWave 3.2s cubic-bezier(0.37, 0, 0.63, 1) infinite !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+#bottom-nav .nav-pill-group::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, rgba(255,255,255,0.45), rgba(255,255,255,0.06) 35%, rgba(255,255,255,0.06) 65%, rgba(255,255,255,0.32));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* White wave shimmer on the Edit profile button */
+@keyframes carbonEditWave {
+  0%   { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+  20%  { opacity: 0.9; }
+  80%  { opacity: 0.9; }
+  100% { transform: translateX(300%) skewX(-20deg); opacity: 0; }
+}
+.fx-wave-btn {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  background: rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.fx-wave-btn > span {
+  position: relative;
+  z-index: 2;
+}
+.fx-wave-btn::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  left: 0;
+  width: 46%;
+  height: 160%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0.08) 75%,
+    transparent 100%
+  );
+  animation: carbonEditWave 3.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Ambient aurora wave + cursor-tracking spotlight on profile cover */
+@keyframes carbonBannerAurora {
+  0%   { transform: translate(-18%, -8%) scale(1); opacity: 0.45; }
+  50%  { transform: translate(18%, 10%) scale(1.18); opacity: 0.72; }
+  100% { transform: translate(-18%, -8%) scale(1); opacity: 0.45; }
+}
+.fx-profile-banner::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(circle at 30% 35%, rgba(255, 255, 255, 0.14), transparent 42%),
+    radial-gradient(circle at 72% 28%, rgba(210, 225, 255, 0.12), transparent 40%);
+  filter: blur(28px);
+  animation: carbonBannerAurora 9s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+.fx-profile-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(240px circle at var(--fx-mx, 50%) var(--fx-my, 40%), rgba(255, 255, 255, 0.2), transparent 62%);
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.25s ease;
+}
+
+/* Rotating luminous conic ring orbiting the profile avatar */
+@keyframes carbonAvatarOrbitSpin {
+  to { transform: rotate(360deg); }
+}
+.fx-avatar-orbit {
+  position: relative;
+  display: inline-flex;
+  padding: 2.5px;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+.fx-avatar-orbit::before {
+  content: '';
+  position: absolute;
+  inset: -35%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.08) 0deg,
+    rgba(255, 255, 255, 0.85) 55deg,
+    rgba(255, 255, 255, 0.08) 120deg,
+    rgba(255, 255, 255, 0.04) 240deg,
+    rgba(255, 255, 255, 0.55) 310deg,
+    rgba(255, 255, 255, 0.08) 360deg
+  );
+  animation: carbonAvatarOrbitSpin 5.5s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Sonar pulse ring around the empty-state camera circle */
+@keyframes carbonCameraPulse {
+  0%   { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+.fx-empty-pulse {
+  position: relative;
+}
+.fx-empty-pulse::before,
+.fx-empty-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+  animation: carbonCameraPulse 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.fx-empty-pulse::after {
+  animation-delay: 1.4s;
+}
+
+/* Liquid sheen sweep on "Share your first post" primary CTA */
+.fx-cta-sheen {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+}
+.fx-cta-sheen > span {
+  position: relative;
+  z-index: 2;
+}
+.fx-cta-sheen::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  left: 0;
+  width: 42%;
+  height: 160%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.06) 30%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(0, 0, 0, 0.06) 70%,
+    transparent 100%
+  );
+  animation: carbonEditWave 3.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Crisp white click ripple burst */
+@keyframes carbonFxRipple {
+  0%   { transform: translate(-50%, -50%) scale(0.18); opacity: 0.75; }
+  100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+}
+.fx-ripple {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.16) 45%, transparent 72%);
+  border: 1px solid rgba(255,255,255,0.65);
+  pointer-events: none;
+  z-index: 5;
+  animation: carbonFxRipple 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bottom-nav .nav-pill-group::after,
+  .fx-wave-btn::after,
+  .fx-profile-banner::before,
+  .fx-avatar-orbit::before,
+  .fx-empty-pulse::before,
+  .fx-empty-pulse::after,
+  .fx-cta-sheen::after,
+  .fx-ripple {
+    animation: none !important;
+  }
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -2336,7 +2564,8 @@ const I = {
   settings: () => `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
   mic: (sz=19) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>`,
   image: () => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`,
-  camera: () => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+  camera: (sz=18) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+  calendar: (sz=14) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
   lock: (sz=14) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
   grid: () => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>`,
   tag: () => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>`,
@@ -3679,53 +3908,36 @@ function renderProfile(stage, targetId) {
   const pendingRequests = isMe ? state.follows.filter(f => f.followingId === me.id && f.status === 'pending') : [];
 
   stage.innerHTML = `
-    <div class="wide-col anim-fade">
-      <header class="top-bar glass">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-          ${!isMe ? `<button class="tap" data-action="nav" data-route="home" style="padding:6px;margin-left:-6px;" aria-label="Back">${I.back()}</button>` : ''}
-          <span style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@${esc(user.username)}</span>
-          ${user.isPrivate ? I.lock(14) : ''}
-          ${user.isVerified ? I.verified() : ''}
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;">
-          ${isMe ? `
-            <button class="tap" data-action="nav" data-route="saved" style="padding:8px;" aria-label="Saved posts">${I.bookmark(false, 20)}</button>
-            <button class="tap" data-action="nav" data-route="settings" style="padding:8px;" aria-label="Settings">${I.settings()}</button>
-          ` : `
-            <button class="tap" data-action="profile-menu" data-id="${user.id}" style="padding:8px;" aria-label="Profile options">${I.more()}</button>
-          `}
-        </div>
-      </header>
-
-      <!-- Custom Profile Banner -->
-      <div style="position:relative;height:168px;background:var(--bg-card);overflow:hidden;border-bottom:1px solid var(--border-subtle);">
+    <div class="wide-col anim-fade" style="padding-bottom:110px;">
+      <!-- Custom Full-Bleed Profile Banner -->
+      <div class="fx-profile-banner" style="position:relative;height:200px;background:var(--bg-card);overflow:hidden;">
         ${user.bannerUrl ? `<img src="${user.bannerUrl}" alt="" loading="eager" decoding="async" fetchpriority="high" style="width:100%;height:100%;object-fit:cover;" />` : `<div style="width:100%;height:100%;background:radial-gradient(circle at 25% 20%, var(--bg-elevated), var(--bg-primary));"></div>`}
-        
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.42) 0%, transparent 32%, transparent 46%, rgba(0,0,0,0.58) 76%, var(--bg-primary) 100%);pointer-events:none;"></div>
+        <div style="position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;z-index:4;">
+          <div>
+            ${!isMe ? `<button class="tap" data-action="nav" data-route="home" style="width:38px;height:38px;border-radius:999px;background:rgba(0,0,0,0.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.16);color:#FFF;display:flex;align-items:center;justify-content:center;" aria-label="Back">${I.back()}</button>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${isMe ? `
+              <button class="tap" data-action="nav" data-route="saved" style="width:38px;height:38px;border-radius:999px;background:rgba(0,0,0,0.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.16);color:#FFF;display:flex;align-items:center;justify-content:center;" aria-label="Saved posts">${I.bookmark(false, 18)}</button>
+              <button class="tap" data-action="nav" data-route="settings" style="width:38px;height:38px;border-radius:999px;background:rgba(0,0,0,0.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.16);color:#FFF;display:flex;align-items:center;justify-content:center;" aria-label="Settings">${I.settings()}</button>
+            ` : `
+              <button class="tap" data-action="profile-menu" data-id="${user.id}" style="width:38px;height:38px;border-radius:999px;background:rgba(0,0,0,0.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.16);color:#FFF;display:flex;align-items:center;justify-content:center;" aria-label="Profile options">${I.more()}</button>
+            `}
+          </div>
+        </div>
       </div>
 
       <div style="padding:0 18px 18px;">
-        <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:-44px;margin-bottom:12px;position:relative;z-index:2;">
-          ${avatarHtml(user, 86, 'border:4px solid var(--bg-primary);box-shadow:0 8px 24px rgba(0,0,0,0.35);')}
-          <div style="display:flex;gap:8px;padding-bottom:6px;flex-wrap:wrap;justify-content:flex-end;">
-            ${isMe ? `
-              <button class="btn-secondary tap" style="padding:8px 13px;font-size:13px;" data-action="nav" data-route="edit-profile">Edit</button>
-              <button class="btn-secondary tap" style="padding:8px 10px;font-size:13px;" data-action="open-qr-profile" data-id="${user.id}" title="QR Profile">${I.qr(16)}</button>
-              <button class="btn-secondary tap" style="padding:8px 10px;font-size:13px;" data-action="open-inner-circle" title="Inner Circle">${I.starCircle(16)}</button>
-              <button class="btn-secondary tap" style="padding:8px 10px;font-size:13px;position:relative;" data-action="open-drafts" title="Private Drafts">${I.draft(16)}${(state.drafts||[]).length?`<span style="position:absolute;top:-5px;right:-5px;background:#0095F6;color:#FFF;font-size:9px;font-weight:700;padding:1px 5px;border-radius:99px;">${state.drafts.length}</span>`:''}</button>
-              <button class="btn-secondary tap" style="padding:8px 10px;font-size:13px;" data-action="open-verification" title="Verification">${I.verified(15)}</button>
-            ` : blocked ? `
-              <button class="btn-secondary tap" style="padding:8px 14px;font-size:13px;" data-action="toggle-block" data-id="${user.id}">Unblock</button>
-            ` : `
-              <button class="tap" data-action="toggle-follow" data-id="${user.id}" style="padding:8px 18px;border-radius:10px;font-size:13px;font-weight:600;background:${rel?'var(--bg-elevated)':'var(--accent)'};color:${rel?'var(--text-primary)':'var(--accent-inv)'};border:1px solid ${rel?'var(--border)':'transparent'};">${!rel?'Follow':rel.status==='pending'?'Requested':'Following'}</button>
-              <button class="btn-secondary tap" style="padding:8px 14px;font-size:13px;" data-action="start-chat" data-id="${user.id}">Message</button>
-              <button class="btn-secondary tap" style="padding:8px 10px;" data-action="open-qr-profile" data-id="${user.id}" title="QR Profile">${I.qr(16)}</button>
-            `}
-          </div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:-46px;margin-bottom:12px;position:relative;z-index:2;">
+          <div class="fx-avatar-orbit">${avatarHtml(user, 86, 'border:3px solid var(--bg-primary);position:relative;z-index:2;display:block;')}</div>
         </div>
 
         <div style="font-size:20px;font-weight:700;letter-spacing:-0.02em;display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
           <span>${esc(user.displayName)}</span>
-          ${isOwnerUser(user) ? `${I.verified()}<span class="owner-pill-badge">OWNER</span>` : ''}
+          ${user.isPrivate ? I.lock(14) : ''}
+          ${(user.isVerified || isOwnerUser(user)) ? I.verified() : ''}
+          ${isOwnerUser(user) ? `<span class="owner-pill-badge">OWNER</span>` : ''}
         </div>
         <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">@${esc(user.username)}</div>
         ${user.bio ? `<p style="font-size:14px;line-height:1.5;margin:0 0 10px;max-width:560px;">${esc(user.bio)}</p>` : ''}
@@ -3733,17 +3945,31 @@ function renderProfile(stage, targetId) {
         <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin-bottom:14px;">
           ${user.location ? `<span style="display:inline-flex;align-items:center;gap:4px;">${I.pin()} ${esc(user.location)}</span>` : ''}
           ${user.website ? `<a href="${esc(user.website)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px;color:var(--text-primary);text-decoration:underline;text-underline-offset:3px;">${I.link()} ${esc(user.website.replace(/^https?:\/\//,''))}</a>` : ''}
-          <span>Joined ${joinedStr}</span>
+          <span style="display:inline-flex;align-items:center;gap:4px;">${I.calendar()} Joined ${joinedStr}</span>
         </div>
 
-        <div style="display:flex;gap:24px;padding:12px 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);">
+        <div style="display:flex;gap:24px;padding:4px 0 16px;">
           <div><span style="font-weight:700;font-size:15px;">${userPosts.length}</span> <span style="font-size:13px;color:var(--text-secondary);">posts</span></div>
           <button class="tap" data-action="open-follow-list" data-kind="followers" data-id="${user.id}"><span style="font-weight:700;font-size:15px;">${followersCount}</span> <span style="font-size:13px;color:var(--text-secondary);">followers</span></button>
           <button class="tap" data-action="open-follow-list" data-kind="following" data-id="${user.id}"><span style="font-weight:700;font-size:15px;">${followingCount}</span> <span style="font-size:13px;color:var(--text-secondary);">following</span></button>
         </div>
 
+        <div style="display:flex;gap:8px;width:100%;align-items:center;">
+          ${isMe ? `
+            <button class="btn-secondary tap fx-wave-btn" style="flex:1;min-height:44px;height:44px;padding:0 16px;font-size:14px;font-weight:600;border-radius:12px;border:1px solid rgba(255,255,255,0.22);display:inline-flex;align-items:center;justify-content:center;" data-action="nav" data-route="edit-profile"><span>Edit profile</span></button>
+            <button class="btn-secondary tap" style="width:44px;min-width:44px;min-height:44px;height:44px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;" data-action="open-qr-profile" data-id="${user.id}" title="QR Profile" aria-label="QR Profile">${I.qr(18)}</button>
+            <button class="btn-secondary tap" style="width:44px;min-width:44px;min-height:44px;height:44px;padding:0;border-radius:12px;position:relative;display:inline-flex;align-items:center;justify-content:center;" data-action="own-profile-menu" data-id="${user.id}" title="More options" aria-label="More options">${I.more()}${(state.drafts||[]).length?`<span style="position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:999px;background:#0095F6;"></span>`:''}</button>
+          ` : blocked ? `
+            <button class="btn-secondary tap" style="flex:1;min-height:44px;height:44px;padding:0 16px;font-size:14px;font-weight:600;border-radius:12px;" data-action="toggle-block" data-id="${user.id}">Unblock</button>
+          ` : `
+            <button class="tap" data-action="toggle-follow" data-id="${user.id}" style="flex:1;min-height:44px;height:44px;padding:0 18px;border-radius:12px;font-size:14px;font-weight:600;background:${rel?'var(--bg-elevated)':'var(--accent)'};color:${rel?'var(--text-primary)':'var(--accent-inv)'};border:1px solid ${rel?'var(--border)':'transparent'};display:inline-flex;align-items:center;justify-content:center;">${!rel?'Follow':rel.status==='pending'?'Requested':'Following'}</button>
+            <button class="btn-secondary tap" style="flex:1;min-height:44px;height:44px;padding:0 16px;font-size:14px;font-weight:600;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;" data-action="start-chat" data-id="${user.id}">Message</button>
+            <button class="btn-secondary tap" style="width:44px;min-width:44px;min-height:44px;height:44px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;" data-action="open-qr-profile" data-id="${user.id}" title="QR Profile" aria-label="QR Profile">${I.qr(18)}</button>
+          `}
+        </div>
+
         ${isMe && pendingRequests.length > 0 ? `
-          <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+          <div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:13px;"><strong>${pendingRequests.length}</strong> pending follow request${pendingRequests.length>1?'s':''}</span>
             <button class="btn-primary tap" style="padding:6px 12px;font-size:12px;" data-action="nav" data-route="notifications">Review</button>
           </div>
@@ -3768,7 +3994,16 @@ function renderProfile(stage, targetId) {
                   </button>`;
               }).join('')}
             </div>
-          ` : `<div style="text-align:center;padding:56px 20px;color:var(--text-muted);font-size:13px;">No posts published yet.</div>`
+          ` : `
+            <div style="text-align:center;padding:48px 20px 24px;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;gap:12px;">
+              <div class="fx-empty-pulse" style="width:62px;height:62px;border-radius:999px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-primary);background:rgba(255,255,255,0.04);">${I.camera(26)}</div>
+              <div style="font-size:15px;font-weight:600;color:var(--text-primary);">${isMe ? 'Share your first post' : 'No posts yet'}</div>
+              ${isMe ? `
+                <div style="font-size:13px;color:var(--text-muted);max-width:260px;line-height:1.45;">When you share photos or updates, they'll show up here on your profile.</div>
+                <button class="btn-primary tap fx-cta-sheen" data-action="open-composer" style="margin-top:4px;min-height:44px;padding:0 22px;border-radius:12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;"><span>Share your first post</span></button>
+              ` : `<div style="font-size:13px;color:var(--text-muted);">No posts published yet.</div>`}
+            </div>
+          `
         ) : `<div style="text-align:center;padding:56px 20px;color:var(--text-muted);font-size:13px;">No tagged posts yet.</div>`}
       ` : `
         <div style="text-align:center;padding:56px 24px;color:var(--text-muted);">
@@ -5453,6 +5688,22 @@ document.addEventListener('click', (e) => {
       state.posts = state.posts.filter(x => x.id !== p.id);
       saveState(); closeModal(); renderMain(); toast('Post deleted');
     });
+    return;
+  }
+
+  if (act === 'own-profile-menu') {
+    const targetId = el.dataset.id;
+    const draftCount = (state.drafts || []).length;
+    openModal('Profile options', `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn-secondary tap" style="justify-content:flex-start;min-height:44px;gap:10px;" data-action="open-inner-circle">${I.starCircle(18)} Inner Circle</button>
+        <button class="btn-secondary tap" style="justify-content:space-between;min-height:44px;" data-action="open-drafts">
+          <span style="display:inline-flex;align-items:center;gap:10px;">${I.draft(18)} Private Drafts</span>
+          ${draftCount ? `<span style="background:#0095F6;color:#FFF;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;">${draftCount}</span>` : ''}
+        </button>
+        <button class="btn-secondary tap" style="justify-content:flex-start;min-height:44px;gap:10px;" data-action="open-verification">${I.verified(17)} Verification</button>
+        <button class="btn-secondary tap" style="justify-content:flex-start;min-height:44px;gap:10px;" data-action="share-profile" data-id="${targetId}">${I.link()} Copy profile link</button>
+      </div>`);
     return;
   }
 
@@ -9127,6 +9378,28 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 })();
 
+// === v4.8.2 Interactive Spotlight & White Wave Ripple ===
+(function initCarbonFx() {
+  document.addEventListener('pointermove', (e) => {
+    const banner = e.target.closest?.('.fx-profile-banner');
+    if (!banner) return;
+    const r = banner.getBoundingClientRect();
+    banner.style.setProperty('--fx-mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+    banner.style.setProperty('--fx-my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+  }, { passive: true });
+
+  document.addEventListener('pointerdown', (e) => {
+    const host = e.target.closest?.('.fx-wave-btn, .fx-cta-sheen, #bottom-nav .nav-pill-btn');
+    if (!host) return;
+    const r = host.getBoundingClientRect();
+    const rip = document.createElement('span');
+    rip.className = 'fx-ripple';
+    rip.style.left = (e.clientX - r.left) + 'px';
+    rip.style.top = (e.clientY - r.top) + 'px';
+    host.appendChild(rip);
+    setTimeout(() => rip.remove(), 650);
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
