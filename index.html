@@ -2534,6 +2534,251 @@ html {
     animation: none !important;
   }
 }
+
+/* =========================================================
+   PART 7: CARBON CHAT — MONOCHROME GLASS + CARBON-FIBRE WEAVE
+   ========================================================= */
+.carbon-weave-bg {
+  background-color: #08080A !important;
+  background-image:
+    linear-gradient(27deg, rgba(255,255,255,0.022) 5px, transparent 5px),
+    linear-gradient(207deg, rgba(255,255,255,0.022) 5px, transparent 5px),
+    linear-gradient(27deg, rgba(255,255,255,0.014) 5px, transparent 5px),
+    linear-gradient(207deg, rgba(255,255,255,0.014) 5px, transparent 5px),
+    linear-gradient(90deg, rgba(255,255,255,0.012) 10px, transparent 10px),
+    linear-gradient(rgba(0,0,0,0.45) 25%, rgba(20,20,24,0.35) 25%, rgba(20,20,24,0.35) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.01) 75%) !important;
+  background-size: 20px 20px !important;
+  background-position: 0 5px, 10px 0, 0 10px, 10px 5px, 0 0, 0 0 !important;
+}
+
+/* Rounded glass chat cards instead of flat divider lines */
+.chat-list-row-wrap {
+  position: relative;
+  margin: 0 12px 8px;
+  border-radius: 18px;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.chat-swipe-actions {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-right: 10px;
+  background: rgba(18, 18, 22, 0.96);
+  border-radius: 18px;
+  z-index: 0;
+}
+.chat-swipe-btn {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.chat-swipe-btn.danger { background: rgba(239,68,68,0.28); border-color: rgba(239,68,68,0.45); color: #FCA5A5; }
+
+.chat-list-row {
+  position: relative;
+  z-index: 1;
+  border-bottom: none !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 12px 14px !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease !important;
+}
+.chat-list-row.active-row {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+.chat-list-row.has-unread {
+  background: rgba(255, 255, 255, 0.085) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+.chat-unread-pill {
+  background: #FFFFFF !important;
+  color: #08080A !important;
+  font-weight: 800 !important;
+  min-width: 21px;
+  height: 21px;
+}
+
+/* Sliding highlight filter pills */
+.chat-filter-row {
+  position: relative;
+  display: inline-flex;
+  align-self: flex-start;
+  margin: 2px 14px 12px;
+  padding: 4px !important;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.09);
+  gap: 0 !important;
+}
+.chat-filter-slider {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+.chat-filter-pill {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255,255,255,0.72) !important;
+  padding: 8px 16px !important;
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+.chat-filter-pill.active {
+  color: #08080A !important;
+}
+
+/* Monochrome bubbles: mine white/black, theirs dark glass/white */
+.chat-bubble-ref {
+  animation: carbonMsgPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.16s ease;
+}
+@keyframes carbonMsgPop {
+  0% { opacity: 0; transform: translateY(8px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.chat-bubble-mine-bw {
+  background: #FFFFFF !important;
+  color: #08080A !important;
+  border: 1px solid rgba(255,255,255,0.9) !important;
+}
+.chat-bubble-theirs-bw {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.chat-date-label {
+  align-self: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.65);
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin: 10px 0 6px;
+}
+.chat-status-text {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.52);
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.chat-status-text.seen { color: #4ADE80; }
+
+/* Bouncing typing dots */
+.typing-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  width: fit-content;
+  margin-top: 4px;
+}
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.8);
+  animation: typingBounce 1.1s infinite ease-in-out;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.16s; }
+.typing-dot:nth-child(3) { animation-delay: 0.32s; }
+@keyframes typingBounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* Floating "↓ New message" button */
+.chat-new-msg-btn {
+  position: absolute;
+  bottom: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #08080A;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+  display: none;
+}
+.chat-new-msg-btn.show { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Heart burst on double-tap */
+.msg-heart-burst {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  pointer-events: none;
+  animation: heartPop 0.55s ease forwards;
+}
+@keyframes heartPop {
+  0% { transform: scale(0.4); opacity: 0; }
+  40% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+/* Reply quote pill inside composer */
+.chat-reply-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(255,255,255,0.06);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 12px;
+  color: #D4D4D8;
+  flex-shrink: 0;
+}
+.chat-reply-bar.show { display: flex; }
+
+/* Voice speed pill */
+.voice-speed-btn {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.16);
+  color: inherit;
+  border: none;
+  margin-left: 4px;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
@@ -8162,7 +8407,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '4.8.7';
+const CARBON_APP_VERSION = '4.9.0';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -10495,6 +10740,380 @@ function startCarbonPresence(userId) {
     }
   }, 8000);
 })();
+
+
+/* ---- Part 7: Carbon Chat Upgrades (Typing, Reactions, Swipe, Wave, New Msg Pill, Retry) ---- */
+window._carbonTypingUsers = window._carbonTypingUsers || new Map(); // convId -> { userId, expiresAt }
+window._carbonReplyDraft = null;
+let _typingChannel = null;
+let _typingThrottle = 0;
+
+function ensureTypingChannel() {
+  const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+  if (!sb || _typingChannel) return _typingChannel;
+  try {
+    _typingChannel = sb.channel('carbon-typing', { config: { broadcast: { self: false } } });
+    _typingChannel.on('broadcast', { event: 'typing' }, ({ payload }) => {
+      if (!payload || !payload.convId || !payload.userId) return;
+      const me = currentUser();
+      if (me && payload.userId === me.id) return;
+      window._carbonTypingUsers.set(payload.convId, {
+        userId: payload.userId,
+        expiresAt: Date.now() + 3200
+      });
+      updateTypingIndicatorsInDOM();
+      setTimeout(updateTypingIndicatorsInDOM, 3300);
+    }).subscribe();
+  } catch (_) {}
+  return _typingChannel;
+}
+
+function broadcastTyping(convId) {
+  const me = currentUser();
+  if (!me || !convId) return;
+  const now = Date.now();
+  if (now - _typingThrottle < 1400) return;
+  _typingThrottle = now;
+  const ch = ensureTypingChannel();
+  if (ch) {
+    try { ch.send({ type: 'broadcast', event: 'typing', payload: { convId, userId: me.id } }); } catch (_) {}
+  }
+}
+
+function isConvTyping(convId) {
+  const rec = window._carbonTypingUsers.get(convId);
+  return !!(rec && rec.expiresAt > Date.now());
+}
+
+function updateTypingIndicatorsInDOM() {
+  document.querySelectorAll('[data-typing-row]').forEach(el => {
+    const cid = el.dataset.typingRow;
+    if (isConvTyping(cid)) {
+      if (!el.dataset.origHtml) el.dataset.origHtml = el.innerHTML;
+      el.innerHTML = '<span style="color:#4ADE80;font-weight:600;">typing…</span>';
+    } else if (el.dataset.origHtml) {
+      el.innerHTML = el.dataset.origHtml;
+      delete el.dataset.origHtml;
+    }
+  });
+  const threadTyping = document.getElementById('chat-typing-bubble');
+  if (threadTyping && state.activeChatId) {
+    threadTyping.style.display = isConvTyping(state.activeChatId) ? 'inline-flex' : 'none';
+  }
+}
+
+function formatChatDateLabel(ts) {
+  const d = new Date(ts || Date.now());
+  const today = new Date();
+  const yest = new Date(Date.now() - 86400000);
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() !== today.getFullYear() ? 'numeric' : undefined });
+}
+
+function updateFilterSlider(stage) {
+  const row = stage?.querySelector('.chat-filter-row');
+  if (!row) return;
+  let slider = row.querySelector('.chat-filter-slider');
+  if (!slider) {
+    slider = document.createElement('div');
+    slider.className = 'chat-filter-slider';
+    row.insertBefore(slider, row.firstChild);
+  }
+  const active = row.querySelector('.chat-filter-pill.active');
+  if (!active) return;
+  requestAnimationFrame(() => {
+    slider.style.width = active.offsetWidth + 'px';
+    slider.style.transform = `translateX(${active.offsetLeft - 4}px)`;
+  });
+}
+
+function toggleMessageHeartReaction(msgId) {
+  const me = currentUser();
+  if (!me) return;
+  const m = (state.messages || []).find(x => x.id === msgId);
+  if (!m) return;
+  m.reactions = m.reactions && typeof m.reactions === 'object' ? m.reactions : {};
+  if (m.reactions[me.id] === '❤️') delete m.reactions[me.id];
+  else m.reactions[me.id] = '❤️';
+  saveState();
+  const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+  if (sb && typeof isUuid === 'function' && isUuid(m.id)) {
+    sb.from('messages').update({ reactions: m.reactions }).eq('id', m.id).then(() => {}).catch(() => {});
+  }
+  if (typeof haptic === 'function') haptic('light');
+}
+
+function openMessageLongPressSheet(msgId, convId) {
+  const me = currentUser();
+  const m = (state.messages || []).find(x => x.id === msgId);
+  if (!m || !me) return;
+  const emojis = ['❤️', '😂', '😮', '😢', '🔥', '👍'];
+  const isMine = m.senderId === me.id;
+  openModal('Message', `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;justify-content:space-around;padding:8px 4px;border-radius:999px;background:rgba(255,255,255,0.08);">
+        ${emojis.map(em => `<button type="button" class="tap msg-react-pick" data-em="${em}" style="font-size:24px;padding:4px 8px;background:none;border:none;">${em}</button>`).join('')}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button type="button" class="btn-secondary tap" id="msg-act-reply" style="justify-content:flex-start;">↩ Reply</button>
+        ${m.content && m.type === 'text' ? `<button type="button" class="btn-secondary tap" id="msg-act-copy" style="justify-content:flex-start;">⧉ Copy text</button>` : ''}
+        ${isMine ? `<button type="button" class="btn-secondary tap" id="msg-act-del" style="justify-content:flex-start;color:#F87171;">🗑 Delete message</button>` : ''}
+      </div>
+    </div>`);
+  document.querySelectorAll('.msg-react-pick').forEach(btn => {
+    btn.onclick = () => {
+      m.reactions = m.reactions && typeof m.reactions === 'object' ? m.reactions : {};
+      m.reactions[me.id] = btn.dataset.em;
+      saveState();
+      const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+      if (sb && typeof isUuid === 'function' && isUuid(m.id)) {
+        sb.from('messages').update({ reactions: m.reactions }).eq('id', m.id).then(() => {}).catch(() => {});
+      }
+      closeModal();
+      if (state.route === 'messages') renderMain();
+    };
+  });
+  document.getElementById('msg-act-reply')?.addEventListener('click', () => {
+    window._carbonReplyDraft = { id: m.id, preview: (m.type === 'voice' ? 'Voice message' : (m.content || 'Media')).slice(0, 60) };
+    closeModal();
+    const rb = document.getElementById('chat-reply-bar');
+    const rt = document.getElementById('chat-reply-text');
+    if (rb && rt) { rt.textContent = 'Replying: ' + window._carbonReplyDraft.preview; rb.classList.add('show'); }
+    document.getElementById('chat-text-input')?.focus();
+  });
+  document.getElementById('msg-act-copy')?.addEventListener('click', () => {
+    copyText(m.content || '', 'Copied');
+    closeModal();
+  });
+  document.getElementById('msg-act-del')?.addEventListener('click', async () => {
+    state.messages = state.messages.filter(x => x.id !== m.id);
+    saveState();
+    const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+    if (sb && typeof isUuid === 'function' && isUuid(m.id)) {
+      try { await sb.from('messages').delete().eq('id', m.id); } catch (_) {}
+    }
+    closeModal();
+    if (state.route === 'messages') renderMain();
+  });
+}
+
+// Wrap renderMessages to apply carbon-fibre background, glass cards, sliding pill highlight,
+// swipe-to-pin/mute/delete, "Say hello 👋", mic->send swap, "↓ New message", and typing dots
+const _p7PrevRenderMessages = typeof renderMessages === 'function' ? renderMessages : null;
+if (_p7PrevRenderMessages) {
+  renderMessages = function(stage) {
+    _p7PrevRenderMessages.apply(this, arguments);
+    ensureTypingChannel();
+
+    // Apply subtle carbon-fibre background to chat layout
+    const layout = stage.querySelector('.chat-layout');
+    if (layout) layout.classList.add('carbon-weave-bg');
+
+    // Sliding filter pill highlight
+    updateFilterSlider(stage);
+
+    // Wrap each chat list row into a swipeable glass card with Pin / Mute / Delete actions
+    const rows = Array.from(stage.querySelectorAll('.chat-list-row'));
+    rows.forEach(row => {
+      if (row.parentElement?.classList.contains('chat-list-row-wrap')) return;
+      const cid = row.dataset.id;
+      const wrap = document.createElement('div');
+      wrap.className = 'chat-list-row-wrap';
+      const actions = document.createElement('div');
+      actions.className = 'chat-swipe-actions';
+      const pinned = (state.pinnedChatIds || []).includes(cid);
+      const muted = (state.mutedChatIds || []).includes(cid);
+      actions.innerHTML = `
+        <button type="button" class="chat-swipe-btn" data-sw="pin" data-id="${esc(cid)}">${pinned ? 'Unpin' : 'Pin'}</button>
+        <button type="button" class="chat-swipe-btn" data-sw="mute" data-id="${esc(cid)}">${muted ? 'Unmute' : 'Mute'}</button>
+        <button type="button" class="chat-swipe-btn danger" data-sw="del" data-id="${esc(cid)}">Delete</button>`;
+      row.parentElement.insertBefore(wrap, row);
+      wrap.appendChild(actions);
+      wrap.appendChild(row);
+      if (row.querySelector('.chat-unread-pill')) row.classList.add('has-unread');
+
+      // Tag preview row for live "typing…"
+      const previewEl = row.querySelectorAll('span')[3];
+      if (previewEl && cid) previewEl.dataset.typingRow = cid;
+
+      // Swipe gesture left to reveal actions
+      let sx = 0, dx = 0, open = false;
+      row.addEventListener('touchstart', (ev) => { sx = ev.touches[0].clientX; dx = 0; }, { passive: true });
+      row.addEventListener('touchmove', (ev) => {
+        dx = ev.touches[0].clientX - sx;
+        if (dx < -8 && dx > -210) row.style.transform = `translateX(${dx}px)`;
+        else if (open && dx > 8) row.style.transform = `translateX(${Math.min(0, -188 + dx)}px)`;
+      }, { passive: true });
+      row.addEventListener('touchend', () => {
+        if (dx < -65) { row.style.transform = 'translateX(-188px)'; open = true; }
+        else { row.style.transform = 'translateX(0)'; open = false; }
+      }, { passive: true });
+
+      actions.querySelectorAll('.chat-swipe-btn').forEach(btn => {
+        btn.addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          const me = currentUser();
+          const act = btn.dataset.sw;
+          if (!Array.isArray(state.pinnedChatIds)) state.pinnedChatIds = [];
+          if (!Array.isArray(state.mutedChatIds)) state.mutedChatIds = [];
+          if (!Array.isArray(state.deletedChatIds)) state.deletedChatIds = [];
+          if (act === 'pin') {
+            if (state.pinnedChatIds.includes(cid)) state.pinnedChatIds = state.pinnedChatIds.filter(x => x !== cid);
+            else state.pinnedChatIds.unshift(cid);
+            toast(state.pinnedChatIds.includes(cid) ? 'Chat pinned' : 'Chat unpinned', 'info');
+          } else if (act === 'mute') {
+            if (state.mutedChatIds.includes(cid)) state.mutedChatIds = state.mutedChatIds.filter(x => x !== cid);
+            else state.mutedChatIds.push(cid);
+            toast(state.mutedChatIds.includes(cid) ? 'Chat muted' : 'Chat unmuted', 'info');
+          } else if (act === 'del') {
+            state.deletedChatIds.push(cid);
+            state.conversations = state.conversations.filter(c => c.id !== cid);
+            state.messages = state.messages.filter(m => m.conversationId !== cid);
+            if (state.activeChatId === cid) state.activeChatId = null;
+            const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+            if (sb && me && typeof isUuid === 'function' && isUuid(cid)) {
+              try { await sb.from('messages').delete().eq('conversation_id', cid); } catch (_) {}
+              try { await sb.from('conversations').delete().eq('id', cid); } catch (_) {}
+            }
+            toast('Chat deleted', 'info');
+          }
+          saveState();
+          renderMain();
+        });
+      });
+    });
+
+    // Inside open chat thread: polish bubbles, typing indicator, "Say hello 👋", reply bar, mic->send, "↓ New message"
+    const scroll = document.getElementById('chat-scroll');
+    const inp = document.getElementById('chat-text-input');
+    const sendBtn = document.getElementById('chat-send-btn');
+    const micBtn = document.getElementById('chat-mic-btn');
+    const convId = state.activeChatId;
+
+    if (scroll && convId) {
+      scroll.classList.add('carbon-weave-bg');
+
+      // Empty chat -> "Say hello 👋" wave button
+      const msgs = (state.messages || []).filter(m => m.conversationId === convId && isRealMessage(m));
+      if (msgs.length === 0) {
+        scroll.innerHTML = `<div style="margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <div style="font-size:44px;">👋</div>
+          <div style="font-size:15px;font-weight:700;color:#FFF;">Start the conversation</div>
+          <div style="font-size:12px;color:#A1A1AA;">Send a quick wave to break the ice.</div>
+          <button type="button" id="chat-wave-btn" class="btn-primary tap" style="border-radius:999px;padding:10px 22px;background:#FFFFFF;color:#08080A;font-weight:700;">Say hello 👋</button>
+        </div>`;
+        document.getElementById('chat-wave-btn')?.addEventListener('click', () => {
+          pushMessage(convId, { type: 'text', content: '👋 Hey!' });
+        });
+      } else {
+        // Add bouncing typing indicator at bottom of thread
+        const tb = document.createElement('div');
+        tb.id = 'chat-typing-bubble';
+        tb.className = 'typing-indicator';
+        tb.style.display = isConvTyping(convId) ? 'inline-flex' : 'none';
+        tb.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+        scroll.appendChild(tb);
+
+        // Add subtle Sent / Seen label under last outgoing message
+        const me = currentUser();
+        const lastOut = [...msgs].sort((a, b) => b.createdAt - a.createdAt).find(m => m.senderId === me?.id);
+        if (lastOut) {
+          const statusRow = document.createElement('div');
+          statusRow.style.cssText = 'text-align:right;padding-right:4px;';
+          statusRow.innerHTML = lastOut.failed
+            ? `<button type="button" class="tap" id="chat-retry-last" style="font-size:11px;font-weight:700;color:#F87171;">Failed · Tap to retry</button>`
+            : `<span class="chat-status-text ${lastOut.readAt ? 'seen' : ''}">${lastOut.readAt ? 'Seen ✓✓' : 'Sent ✓'}</span>`;
+          scroll.appendChild(statusRow);
+          document.getElementById('chat-retry-last')?.addEventListener('click', () => {
+            pushMessage(convId, { type: lastOut.type || 'text', content: lastOut.content });
+          });
+        }
+      }
+
+      // Wire double-tap for ❤️ & long-press on message bubbles
+      const me = currentUser();
+      scroll.querySelectorAll('.chat-bubble-ref').forEach((b, idx) => {
+        const sorted = [...msgs].sort((a, c) => a.createdAt - c.createdAt);
+        const m = sorted[idx];
+        if (!m) return;
+        const mine = m.senderId === me?.id;
+        b.classList.add(mine ? 'chat-bubble-mine-bw' : 'chat-bubble-theirs-bw');
+        let lastTap = 0;
+        let lpTimer = null;
+        b.addEventListener('click', () => {
+          const now = Date.now();
+          if (now - lastTap < 280) {
+            toggleMessageHeartReaction(m.id);
+            const burst = document.createElement('span');
+            burst.className = 'msg-heart-burst';
+            burst.textContent = '❤️';
+            b.appendChild(burst);
+            setTimeout(() => burst.remove(), 600);
+          }
+          lastTap = now;
+        });
+        b.addEventListener('touchstart', () => {
+          lpTimer = setTimeout(() => openMessageLongPressSheet(m.id, convId), 450);
+        }, { passive: true });
+        b.addEventListener('touchend', () => clearTimeout(lpTimer), { passive: true });
+        b.addEventListener('touchmove', () => clearTimeout(lpTimer), { passive: true });
+        b.addEventListener('contextmenu', (ev) => {
+          ev.preventDefault();
+          openMessageLongPressSheet(m.id, convId);
+        });
+      });
+
+      // Add floating "↓ New message" button when scrolled up
+      const pane = scroll.parentElement;
+      if (pane && !pane.querySelector('.chat-new-msg-btn')) {
+        pane.style.position = 'relative';
+        const nmBtn = document.createElement('button');
+        nmBtn.type = 'button';
+        nmBtn.className = 'chat-new-msg-btn tap';
+        nmBtn.innerHTML = '↓ New message';
+        nmBtn.onclick = () => { scroll.scrollTop = scroll.scrollHeight; nmBtn.classList.remove('show'); };
+        pane.appendChild(nmBtn);
+        scroll.addEventListener('scroll', () => {
+          const distFromBottom = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight;
+          nmBtn.classList.toggle('show', distFromBottom > 180);
+        }, { passive: true });
+      }
+    }
+
+    // Add reply bar above composer
+    const compWrap = stage.querySelector('.chat-composer-wrap');
+    if (compWrap && !document.getElementById('chat-reply-bar')) {
+      const rb = document.createElement('div');
+      rb.id = 'chat-reply-bar';
+      rb.className = 'chat-reply-bar' + (window._carbonReplyDraft ? ' show' : '');
+      rb.innerHTML = `<span id="chat-reply-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${window._carbonReplyDraft ? 'Replying: ' + esc(window._carbonReplyDraft.preview) : ''}</span>
+        <button type="button" id="chat-reply-clear" class="tap" style="color:#A1A1AA;font-size:15px;">✕</button>`;
+      compWrap.parentElement.insertBefore(rb, compWrap);
+      rb.querySelector('#chat-reply-clear')?.addEventListener('click', () => {
+        window._carbonReplyDraft = null;
+        rb.classList.remove('show');
+      });
+    }
+
+    // Mic turns into Send when typing + broadcast typing indicator
+    if (inp && sendBtn && micBtn) {
+      const syncSendMic = () => {
+        const hasText = inp.value.trim().length > 0;
+        sendBtn.style.background = hasText ? '#FFFFFF' : 'rgba(46,46,52,0.92)';
+        sendBtn.style.color = hasText ? '#08080A' : '#FFFFFF';
+        micBtn.style.opacity = hasText ? '0.45' : '1';
+      };
+      inp.addEventListener('input', () => {
+        syncSendMic();
+        if (inp.value.trim().length > 0 && convId) broadcastTyping(convId);
+      });
+      syncSendMic();
+    }
+
+    updateTypingIndicatorsInDOM();
+  };
+}
 
 </script>
 </body>

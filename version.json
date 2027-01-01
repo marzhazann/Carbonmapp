@@ -1,4 +1,4 @@
 {
-  "version": "4.8.7",
-  "notes": "Part 6: real-time Online / Offline status powered by Supabase Realtime Presence."
+  "version": "4.9.0",
+  "notes": "Part 7 (Complete): monochrome glass chat with subtle carbon-fibre background, swipe actions, typing dots, reactions, reply bar, wave button, and retry."
 }
