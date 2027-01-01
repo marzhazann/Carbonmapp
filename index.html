@@ -3357,6 +3357,179 @@ html[data-theme="light"] #bottom-nav .tab-btn-badge {
 .create-sheet-item:active { transform: scale(0.97); }
 .create-sheet-item:hover { border-color: var(--accent); }
 /* ===== END STEP 1 CSS ===== */
+
+/* ===== STEPS 2-8: CALM ISLAMIC SOCIAL STYLES (B&W) ===== */
+.quran-subtabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 10px 16px 12px;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  gap: 2px;
+}
+.quran-subtab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 4px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.quran-subtab.active { background: var(--accent); color: var(--accent-inv); }
+.surah-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  width: 100%;
+  background: transparent;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  color: var(--text-primary);
+  text-align: left;
+}
+.surah-row:hover { background: var(--bg-card); }
+.surah-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.ayah-card {
+  margin: 0 16px 12px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.ayah-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+  direction: rtl;
+  text-align: right;
+  font-size: 24px;
+  line-height: 2.0;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+.ayah-tr {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.juz-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.juz-cell {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  padding: 9px 4px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.juz-cell:active { transform: scale(0.95); }
+.juz-cell.taken { border-style: dashed; opacity: 0.92; }
+.juz-cell.done { background: var(--accent); color: var(--accent-inv); border-color: var(--accent); }
+.juz-sub { font-size: 9px; font-weight: 500; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.qibla-dial {
+  width: 196px;
+  height: 196px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  margin: 12px auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+}
+.qibla-needle {
+  position: absolute;
+  width: 4px;
+  height: 76px;
+  bottom: 50%;
+  left: 50%;
+  transform-origin: bottom center;
+  margin-left: -2px;
+  background: var(--accent);
+  border-radius: 4px 4px 0 0;
+  transition: transform 0.25s ease-out;
+}
+.islamic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  background: var(--bg-card);
+}
+.islamic-badge.solid { background: var(--accent); color: var(--accent-inv); border-color: var(--accent); }
+.caught-up-card {
+  margin: 18px 16px 28px;
+  padding: 24px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  text-align: center;
+}
+.quick-chips {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 10px;
+  overflow-x: auto;
+}
+.quick-chip {
+  flex-shrink: 0;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.prayer-times-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.prayer-tile {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+  background: var(--bg-card);
+}
+.prayer-tile.next { background: var(--accent); color: var(--accent-inv); border-color: var(--accent); }
+/* ===== END STEPS 2-8 CSS ===== */
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
@@ -3526,6 +3699,7 @@ function initials(name) {
 }
 
 function toast(msg, kind = 'normal') {
+  if (kind !== 'error' && kind !== 'prayer-force' && typeof isInPrayerMuteWindow === 'function' && isInPrayerMuteWindow()) return;
   const stack = document.getElementById('toast-stack');
   if (!stack) return;
   const el = document.createElement('div');
@@ -4400,6 +4574,8 @@ function renderShellChrome() {
       <div style="display:flex;flex-direction:column;gap:4px;">
         <button class="nav-item-rail tap ${r==='home'?'active':''}" data-action="nav" data-route="home">${I.home(r==='home')} <span>Home</span></button>
         <button class="nav-item-rail tap ${r==='quran'?'active':''}" data-action="nav" data-route="quran">${I.quran(r==='quran')} <span>Quran</span></button>
+        <button class="nav-item-rail tap ${r==='community'?'active':''}" data-action="nav" data-route="community">${I.crescent(20)} <span>Community</span></button>
+        <button class="nav-item-rail tap ${r==='fiqh'?'active':''}" data-action="nav" data-route="fiqh">${I.hadithScroll(20)} <span>Fiqh Q&amp;A</span></button>
         <button class="nav-item-rail tap ${r==='explore'||r==='search'?'active':''}" data-action="nav" data-route="explore">${I.compass(r==='explore'||r==='search')} <span>Explore</span></button>
         <button class="nav-item-rail tap ${r==='reels'?'active':''}" data-action="nav" data-route="reels">${I.reels(r==='reels')} <span>Reels</span></button>
         <button class="nav-item-rail tap ${r==='messages'?'active':''}" data-action="nav" data-route="messages">
@@ -4541,7 +4717,9 @@ function renderMain() {
   }
   switch (state.route) {
     case 'home': return renderHome(stage);
-    case 'quran': return renderQuranPlaceholder(stage);
+    case 'quran': return renderQuranHub(stage);
+    case 'community': return renderCommunityHub(stage);
+    case 'fiqh': return renderFiqhHub(stage);
     case 'explore':
     case 'search': return renderExplore(stage);
     case 'reels': return renderReels(stage);
@@ -4600,19 +4778,30 @@ function renderHome(stage) {
         </div>
       </header>
 
-      <!-- Calm Prayer Card (AlAdhan API connects in Step 2) -->
-      <section class="prayer-card" aria-label="Prayer Times">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div style="width:36px;height:36px;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-primary);flex-shrink:0;">
+      <!-- Live Prayer Card (AlAdhan API) -->
+      <section id="home-prayer-card" class="prayer-card" aria-label="Prayer Times">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+          <div style="width:38px;height:38px;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-primary);flex-shrink:0;">
             ${I.crescent(18)}
           </div>
-          <div>
-            <div style="font-size:13px;font-weight:700;color:var(--text-primary);">Prayer &amp; Qibla</div>
-            <div style="font-size:11px;color:var(--text-muted);">Live timings &amp; countdown arriving in Step 2</div>
+          <div style="min-width:0;">
+            <div id="hp-title" style="font-size:13px;font-weight:700;color:var(--text-primary);">Prayer &amp; Qibla</div>
+            <div id="hp-sub" style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Tap to set location or city</div>
           </div>
         </div>
-        <button class="btn-secondary tap" style="padding:7px 12px;font-size:11px;border-radius:999px;white-space:nowrap;" data-action="open-prayer-preview">View</button>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <span id="hp-countdown" style="font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;"></span>
+          <button class="btn-secondary tap" style="padding:7px 12px;font-size:11px;border-radius:999px;white-space:nowrap;" data-action="open-prayer-modal">Open</button>
+        </div>
       </section>
+
+      <!-- Quick links to Community & Fiqh -->
+      <div class="quick-chips no-scrollbar">
+        <button class="quick-chip tap" data-action="nav" data-route="community">Community &amp; Mosques</button>
+        <button class="quick-chip tap" data-action="nav" data-route="fiqh">Fiqh Q&amp;A</button>
+        <button class="quick-chip tap" data-action="open-prayer-modal">Qibla Compass</button>
+        <button class="quick-chip tap" data-action="nav" data-route="quran">Khatm Circles</button>
+      </div>
 
       <!-- Home Segmented Tabs: Feed | Reels | Duas -->
       <div class="home-seg" role="tablist" aria-label="Home sections">
@@ -4660,6 +4849,12 @@ function renderHome(stage) {
         <div id="feed-stream">
           ${visiblePosts.map(p => renderPostCard(p)).join('')}
         </div>
+        ${visiblePosts.length > 0 ? `
+          <div class="caught-up-card">
+            <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:4px;">You're all caught up</div>
+            <div style="font-size:12px;color:var(--text-muted);">Take a quiet pause, make dhikr, or read a few ayahs.</div>
+          </div>
+        ` : ''}
 
         ${visiblePosts.length === 0 ? `
           <div style="text-align:center;padding:64px 24px;color:var(--text-muted);">
@@ -4686,14 +4881,7 @@ function renderHome(stage) {
             </div>
           `}
         </div>
-      ` : `
-        <div style="margin:8px 16px 24px;text-align:center;padding:56px 24px;border:1px solid var(--border);border-radius:16px;background:var(--bg-card);">
-          <div style="margin-bottom:10px;color:var(--text-primary);">${I.duaHands(false, 28)}</div>
-          <div style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:6px;">Dua Requests</div>
-          <div style="font-size:13px;color:var(--text-secondary);line-height:1.5;max-width:280px;margin:0 auto 18px;">A quiet space to ask for prayers — with an anonymous option enforced by the database. Coming in Step 5.</div>
-          <button class="btn-secondary tap" style="padding:9px 16px;font-size:12px;" data-action="open-create-sheet">Create options</button>
-        </div>
-      `}
+      ` : renderDuasTabMarkup()}
     </div>`;
 }
 
@@ -4798,7 +4986,7 @@ function renderPostCard(p) {
 
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px 4px;">
         <div style="display:flex;align-items:center;gap:14px;">
-          <button class="tap" data-action="toggle-like" data-id="${p.id}" aria-label="${liked?'Unlike':'Like'}" style="display:flex;align-items:center;gap:5px;color:var(--text-primary);">${I.heart(liked, 22)}</button>
+          <button class="tap" data-action="toggle-like" data-id="${p.id}" aria-label="${liked?'Remove Ameen':'Say Ameen'}" style="display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid ${liked?'var(--accent)':'var(--border)'};background:${liked?'var(--accent)':'transparent'};color:${liked?'var(--accent-inv)':'var(--text-primary)'};font-size:12px;font-weight:700;">${liked?'Ameen ✓':'Ameen'}</button>
           <button class="tap" data-action="open-comments" data-id="${p.id}" aria-label="Comments" style="display:flex;align-items:center;gap:5px;color:var(--text-primary);">${I.comment(21)}<span class="comment-count-label" style="font-size:12px;font-weight:600;">${(p.comments || []).length || ''}</span></button>
           <button class="tap" data-action="share-post" data-id="${p.id}" aria-label="Share">${I.share(19)}</button>
         </div>
@@ -4806,7 +4994,8 @@ function renderPostCard(p) {
       </div>
 
       <div style="padding:2px 16px 14px;font-size:13px;line-height:1.45;">
-        <div class="like-count-label" style="font-weight:600;margin-bottom:4px;">${p.likes.length.toLocaleString()} ${p.likes.length === 1 ? 'like' : 'likes'}</div>
+        ${(me && me.id === p.userId) ? `<div class="like-count-label" style="font-weight:600;margin-bottom:4px;font-size:12px;color:var(--text-secondary);">${p.likes.length.toLocaleString()} Ameen (only visible to you)</div>` : `<div class="like-count-label" style="display:none;"></div>`}
+        ${p.contentKind === 'hadith' ? `<div style="margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><span class="islamic-badge ${p.hadithVerified?'solid':''}">${p.hadithVerified ? 'Verified Hadith' : 'Unverified Hadith'}</span><span style="font-size:11px;color:var(--text-muted);">${esc(p.hadithCollection || '')} #${esc(p.hadithNumber || '')} · ${esc(p.hadithGrade || '')}</span></div>` : ''}
         ${activeMedia && p.caption ? `<div><button class="tap" data-action="open-profile" data-id="${author.id}" style="font-weight:600;margin-right:5px;">${esc(author.username)}</button><span>${esc(p.caption)}</span></div>` : ''}
         ${p.comments.length > 0 ? `
           <button class="tap" data-action="open-comments" data-id="${p.id}" style="color:var(--text-muted);font-size:12px;margin-top:4px;display:block;">View all ${p.comments.length} comment${p.comments.length===1?'':'s'}</button>
@@ -6897,14 +7086,9 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (act === 'create-choice-post') { closeModal(); openComposer(); return; }
-  if (act === 'create-choice-dua') {
-    openModal('Dua Request', `<div style="padding:20px 6px;text-align:center;color:var(--text-secondary);font-size:13px;line-height:1.55;">Anonymous-safe Dua Requests (with database-enforced privacy and private Ameen counts) will be added in <strong style="color:var(--text-primary);">Step 5</strong>.</div>`);
-    return;
-  }
-  if (act === 'create-choice-hadith') {
-    openModal('Hadith Post', `<div style="padding:20px 6px;text-align:center;color:var(--text-secondary);font-size:13px;line-height:1.55;">Hadith posts with required collection, number, grade, and moderator verification will be added in <strong style="color:var(--text-primary);">Step 7</strong>.</div>`);
-    return;
-  }
+  if (act === 'create-choice-dua') { openDuaComposerModal(); return; }
+  if (act === 'create-choice-hadith') { openHadithComposerModal(); return; }
+  if (act === 'open-prayer-modal') { openPrayerAndQiblaModal(); return; }
   if (act === 'open-story-composer') { openStoryComposer(); return; }
   if (act === 'view-story') { openStoryViewer(el.dataset.user); return; }
   if (act === 'toggle-reels-mute') { reelsMuted = !reelsMuted; applyReelsMuteToAll(); return; }
@@ -9219,7 +9403,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '4.9.9';
+const CARBON_APP_VERSION = '5.0.0';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -9399,21 +9583,24 @@ function findAnyPost(postId) {
 function patchPostLikeDOM(pid, post) {
   const me = currentUser();
   const liked = !!(me && post && post.likes.includes(me.id));
+  const isAuthor = !!(me && post && post.userId === me.id);
   document.querySelectorAll(`[data-action="toggle-like"][data-id="${pid}"]`).forEach(btn => {
     btn.classList.toggle('liked', liked);
     btn.classList.toggle('is-liked', liked);
-    btn.style.color = liked ? '#FF2D55' : 'var(--text-primary)';
-    btn.setAttribute('aria-label', liked ? 'Unlike' : 'Like');
-    btn.innerHTML = I.heart(liked, 22);
-    if (liked) {
-      btn.classList.remove('like-pop');
-      void btn.offsetWidth;
-      btn.classList.add('like-pop');
-    }
+    btn.style.background = liked ? 'var(--accent)' : 'transparent';
+    btn.style.color = liked ? 'var(--accent-inv)' : 'var(--text-primary)';
+    btn.style.borderColor = liked ? 'var(--accent)' : 'var(--border)';
+    btn.setAttribute('aria-label', liked ? 'Remove Ameen' : 'Say Ameen');
+    btn.textContent = liked ? 'Ameen ✓' : 'Ameen';
   });
   document.querySelectorAll(`#post-${pid} .like-count-label, #carbon-zoom-card .like-count-label`).forEach(el => {
-    const n = (post?.likes || []).length;
-    el.textContent = `${n.toLocaleString()} ${n === 1 ? 'like' : 'likes'}`;
+    if (isAuthor) {
+      const n = (post?.likes || []).length;
+      el.style.display = 'block';
+      el.textContent = `${n.toLocaleString()} Ameen (only visible to you)`;
+    } else {
+      el.style.display = 'none';
+    }
   });
 }
 
@@ -12227,6 +12414,1099 @@ if (_p7PrevRenderMessages) {
   window.addEventListener('hashchange', tryOpen);
   window.addEventListener('DOMContentLoaded', () => setTimeout(tryOpen, 400));
 })();
+</script>
+
+<script>
+/* =====================================================================
+   CARBON v5.0.0 — COMPLETE ISLAMIC UPGRADE (STEPS 2 TO 8)
+   Free APIs only: AlAdhan API (Prayer/Qibla) & AlQuran Cloud API (Quran)
+   Zero media stored in Supabase (Cloudinary only).
+   ===================================================================== */
+const CARBON_ISLAMIC_KEY = 'carbon_islamic_v5';
+const islamicState = Object.assign({
+  prayer: {
+    city: 'Colombo',
+    country: 'Sri Lanka',
+    lat: null,
+    lng: null,
+    method: 2, // ISNA default (user can switch to MWL, Makkah, Karachi, Egypt, etc.)
+    school: 0, // 0 = Standard (Shafi/Maliki/Hanbali), 1 = Hanafi
+    muteEnabled: false,
+    timings: null,
+    fetchedDate: null
+  },
+  quran: {
+    subtab: 'surahs', // surahs | daily | bookmarks | khatm
+    translation: 'en.sahih',
+    fontSize: 24,
+    surahs: [],
+    activeSurah: null,
+    activeAyahs: [],
+    dailyAyah: null,
+    dailyDate: null,
+    bookmarks: [],
+    reflections: [],
+    search: ''
+  },
+  khatmCircles: [],
+  activeCircleId: null,
+  duas: [],
+  duaResponses: {}, // { [duaId]: { ameen: bool, made_dua: bool } }
+  duaCounts: {},    // only populated for requester's own duas
+  fiqhQuestions: [],
+  fiqhAnswers: {},
+  communityTab: 'sisters', // sisters | brothers | mosques
+  groups: [],
+  mosques: [],
+  mosqueEvents: [],
+  charityDrives: []
+}, (() => {
+  try { return JSON.parse(localStorage.getItem(CARBON_ISLAMIC_KEY) || '{}'); } catch (_) { return {}; }
+})());
+
+function saveIslamicState() {
+  try { localStorage.setItem(CARBON_ISLAMIC_KEY, JSON.stringify({
+    prayer: islamicState.prayer,
+    quran: {
+      translation: islamicState.quran.translation,
+      fontSize: islamicState.quran.fontSize,
+      bookmarks: islamicState.quran.bookmarks,
+      reflections: islamicState.quran.reflections,
+      dailyAyah: islamicState.quran.dailyAyah,
+      dailyDate: islamicState.quran.dailyDate
+    },
+    khatmCircles: islamicState.khatmCircles,
+    duas: islamicState.duas,
+    duaResponses: islamicState.duaResponses,
+    fiqhQuestions: islamicState.fiqhQuestions,
+    fiqhAnswers: islamicState.fiqhAnswers,
+    groups: islamicState.groups,
+    mosques: islamicState.mosques,
+    mosqueEvents: islamicState.mosqueEvents,
+    charityDrives: islamicState.charityDrives
+  })); } catch (_) {}
+}
+
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+
+/* ---------------- STEP 2: PRAYER TIMES & QIBLA (AlAdhan API) ---------------- */
+const PRAYER_METHODS = [
+  [3, 'Muslim World League (MWL)'],
+  [2, 'ISNA (North America)'],
+  [4, 'Umm al-Qura (Makkah)'],
+  [1, 'Univ. of Islamic Sciences (Karachi)'],
+  [5, 'Egyptian General Authority'],
+  [7, 'Tehran'],
+  [8, 'Gulf Region'],
+  [11, 'MUIS (Singapore)'],
+  [13, 'Diyanet (Turkey)']
+];
+const PRAYER_ORDER = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+function parseHHMMToDate(hhmm) {
+  const clean = String(hhmm || '').split(' ')[0];
+  const [h, m] = clean.split(':').map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m)) return null;
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  return d;
+}
+
+function getNextPrayerInfo() {
+  const t = islamicState.prayer.timings;
+  if (!t) return null;
+  const now = new Date();
+  for (const name of PRAYER_ORDER) {
+    const dt = parseHHMMToDate(t[name]);
+    if (dt && dt > now) return { name, time: String(t[name]).split(' ')[0], ms: dt - now };
+  }
+  const fajr = parseHHMMToDate(t.Fajr);
+  if (fajr) {
+    fajr.setDate(fajr.getDate() + 1);
+    return { name: 'Fajr', time: String(t.Fajr).split(' ')[0], ms: fajr - now };
+  }
+  return null;
+}
+
+function formatCountdown(ms) {
+  if (ms < 0) ms = 0;
+  const s = Math.floor(ms / 1000);
+  const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+function isInPrayerMuteWindow() {
+  if (!islamicState.prayer.muteEnabled || !islamicState.prayer.timings) return false;
+  const now = Date.now();
+  for (const name of PRAYER_ORDER) {
+    const dt = parseHHMMToDate(islamicState.prayer.timings[name]);
+    if (!dt) continue;
+    const diffMin = (now - dt.getTime()) / 60000;
+    if (diffMin >= 0 && diffMin <= 20) return true;
+  }
+  return false;
+}
+
+function computeQiblaBearing(lat, lng) {
+  const toRad = d => d * Math.PI / 180;
+  const toDeg = r => r * 180 / Math.PI;
+  const kaabaLat = toRad(21.4225), kaabaLng = toRad(39.8262);
+  const φ1 = toRad(lat), λ1 = toRad(lng);
+  const dλ = kaabaLng - λ1;
+  const y = Math.sin(dλ);
+  const x = Math.cos(φ1) * Math.tan(kaabaLat) - Math.sin(φ1) * Math.cos(dλ);
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
+async function fetchPrayerTimes(force = false) {
+  const p = islamicState.prayer;
+  if (!force && p.timings && p.fetchedDate === todayISO()) { updateHomePrayerCard(); return p.timings; }
+  try {
+    let url = '';
+    if (p.lat != null && p.lng != null) {
+      url = `https://api.aladhan.com/v1/timings?latitude=${p.lat}&longitude=${p.lng}&method=${p.method}&school=${p.school}`;
+    } else {
+      url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(p.city || 'Colombo')}&country=${encodeURIComponent(p.country || 'Sri Lanka')}&method=${p.method}&school=${p.school}`;
+    }
+    const res = await fetch(url);
+    const json = await res.json();
+    if (json && json.data && json.data.timings) {
+      p.timings = json.data.timings;
+      if (json.data.meta) {
+        p.lat = json.data.meta.latitude;
+        p.lng = json.data.meta.longitude;
+      }
+      p.fetchedDate = todayISO();
+      saveIslamicState();
+      updateHomePrayerCard();
+      return p.timings;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function updateHomePrayerCard() {
+  const tEl = document.getElementById('hp-title');
+  const sEl = document.getElementById('hp-sub');
+  const cEl = document.getElementById('hp-countdown');
+  if (!tEl || !sEl || !cEl) return;
+  const next = getNextPrayerInfo();
+  if (!next) {
+    tEl.textContent = 'Prayer & Qibla';
+    sEl.textContent = `${islamicState.prayer.city || 'Set city'} · Tap Open`;
+    cEl.textContent = '';
+    return;
+  }
+  const muted = isInPrayerMuteWindow();
+  tEl.textContent = `${next.name} at ${next.time}${muted ? ' · Muted' : ''}`;
+  sEl.textContent = `${islamicState.prayer.city || 'Current location'} · ${islamicState.prayer.school === 1 ? 'Hanafi' : 'Standard'}`;
+  cEl.textContent = formatCountdown(next.ms);
+}
+
+setInterval(updateHomePrayerCard, 1000);
+setTimeout(() => fetchPrayerTimes(false), 600);
+
+function openPrayerAndQiblaModal() {
+  const p = islamicState.prayer;
+  const next = getNextPrayerInfo();
+  const bearing = (p.lat != null && p.lng != null) ? computeQiblaBearing(p.lat, p.lng) : null;
+  const t = p.timings || {};
+
+  openModal('Prayer & Qibla', `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="prayer-times-grid">
+        ${PRAYER_ORDER.map(name => `
+          <div class="prayer-tile ${next && next.name === name ? 'next' : ''}">
+            <div style="font-size:11px;font-weight:600;opacity:0.8;">${name}</div>
+            <div style="font-size:14px;font-weight:700;margin-top:2px;">${String(t[name] || '--:--').split(' ')[0]}</div>
+          </div>
+        `).join('')}
+        <div class="prayer-tile">
+          <div style="font-size:11px;font-weight:600;opacity:0.8;">Sunrise</div>
+          <div style="font-size:14px;font-weight:700;margin-top:2px;">${String(t.Sunrise || '--:--').split(' ')[0]}</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card);">
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Qibla Compass</div>
+        <div class="qibla-dial" id="qibla-dial">
+          <span style="position:absolute;top:8px;font-size:10px;font-weight:700;opacity:0.6;">N</span>
+          <span style="position:absolute;bottom:8px;font-size:10px;font-weight:700;opacity:0.6;">S</span>
+          <span style="position:absolute;left:10px;font-size:10px;font-weight:700;opacity:0.6;">W</span>
+          <span style="position:absolute;right:10px;font-size:10px;font-weight:700;opacity:0.6;">E</span>
+          <div class="qibla-needle" id="qibla-needle" style="transform:rotate(${bearing != null ? bearing.toFixed(1) : 0}deg);"></div>
+          <div style="width:12px;height:12px;border-radius:999px;background:var(--accent);z-index:2;"></div>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary);">
+          ${bearing != null ? `Bearing to Makkah: <strong>${bearing.toFixed(1)}°</strong>` : 'Fetch timings to calculate Qibla bearing'}
+        </div>
+        <button type="button" id="btn-enable-compass" class="btn-secondary tap" style="margin-top:8px;padding:7px 12px;font-size:11px;">Enable Live Compass</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input id="pr-city" class="field-input" placeholder="City" value="${esc(p.city || '')}" />
+        <input id="pr-country" class="field-input" placeholder="Country" value="${esc(p.country || '')}" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="pr-use-gps" class="btn-secondary tap" style="flex:1;font-size:12px;">Use Location</button>
+        <button type="button" id="pr-save-city" class="btn-primary tap" style="flex:1;font-size:12px;">Update Times</button>
+      </div>
+      <select id="pr-method" class="field-input">
+        ${PRAYER_METHODS.map(([id, label]) => `<option value="${id}" ${Number(p.method)===id?'selected':''}>${label}</option>`).join('')}
+      </select>
+      <select id="pr-school" class="field-input">
+        <option value="0" ${Number(p.school)===0?'selected':''}>Asr: Standard (Shafi'i, Maliki, Hanbali)</option>
+        <option value="1" ${Number(p.school)===1?'selected':''}>Asr: Hanafi</option>
+      </select>
+      <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-size:12px;">
+        <span>Mute in-app notifications for 20 min at prayer times</span>
+        <input id="pr-mute" type="checkbox" ${p.muteEnabled?'checked':''} />
+      </label>
+      <div style="font-size:10.5px;color:var(--text-muted);text-align:center;">Timings powered by free AlAdhan API.</div>
+    </div>
+  `);
+
+  document.getElementById('pr-use-gps')?.addEventListener('click', () => {
+    if (!navigator.geolocation) { toast('Location not supported on this device', 'error'); return; }
+    navigator.geolocation.getCurrentPosition(async pos => {
+      p.lat = pos.coords.latitude;
+      p.lng = pos.coords.longitude;
+      p.city = 'Current Location';
+      p.method = Number(document.getElementById('pr-method').value);
+      p.school = Number(document.getElementById('pr-school').value);
+      p.muteEnabled = !!document.getElementById('pr-mute').checked;
+      await fetchPrayerTimes(true);
+      toast('Prayer times updated from location', 'prayer-force');
+      openPrayerAndQiblaModal();
+    }, () => toast('Location permission denied. Enter a city manually.', 'error'));
+  });
+
+  document.getElementById('pr-save-city')?.addEventListener('click', async () => {
+    p.city = (document.getElementById('pr-city').value || '').trim() || 'Colombo';
+    p.country = (document.getElementById('pr-country').value || '').trim() || 'Sri Lanka';
+    p.lat = null; p.lng = null;
+    p.method = Number(document.getElementById('pr-method').value);
+    p.school = Number(document.getElementById('pr-school').value);
+    p.muteEnabled = !!document.getElementById('pr-mute').checked;
+    saveIslamicState();
+    await fetchPrayerTimes(true);
+    toast('Prayer times updated', 'prayer-force');
+    openPrayerAndQiblaModal();
+  });
+
+  document.getElementById('pr-mute')?.addEventListener('change', (e) => {
+    p.muteEnabled = !!e.target.checked;
+    saveIslamicState();
+    toast(p.muteEnabled ? '20-min prayer mute enabled' : 'Prayer mute disabled', 'prayer-force');
+  });
+
+  document.getElementById('btn-enable-compass')?.addEventListener('click', () => {
+    const startListen = () => {
+      window.addEventListener('deviceorientation', ev => {
+        const needle = document.getElementById('qibla-needle');
+        if (!needle || bearing == null) return;
+        const heading = (typeof ev.webkitCompassHeading === 'number') ? ev.webkitCompassHeading : (360 - (ev.alpha || 0));
+        needle.style.transform = `rotate(${(bearing - heading).toFixed(1)}deg)`;
+      }, true);
+      toast('Compass active — hold phone flat', 'prayer-force');
+    };
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(r => {
+        if (r === 'granted') startListen(); else toast('Compass permission denied', 'error');
+      }).catch(() => toast('Compass unavailable', 'error'));
+    } else {
+      startListen();
+    }
+  });
+}
+
+/* ---------------- STEP 3: QURAN (AlQuran Cloud API — NEVER edited) ---------------- */
+async function ensureSurahList() {
+  if (islamicState.quran.surahs.length === 114) return islamicState.quran.surahs;
+  try {
+    const res = await fetch('https://api.alquran.cloud/v1/surah');
+    const json = await res.json();
+    if (json && Array.isArray(json.data)) {
+      islamicState.quran.surahs = json.data;
+      return json.data;
+    }
+  } catch (_) {}
+  return islamicState.quran.surahs;
+}
+
+async function openSurahReader(num) {
+  const tr = islamicState.quran.translation || 'en.sahih';
+  toast('Loading Surah...', 'info');
+  try {
+    const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/editions/quran-uthmani,${encodeURIComponent(tr)}`);
+    const json = await res.json();
+    if (json && Array.isArray(json.data) && json.data.length >= 2) {
+      const ar = json.data[0], en = json.data[1];
+      islamicState.quran.activeSurah = { number: ar.number, englishName: ar.englishName, name: ar.name, ayahsCount: ar.numberOfAyahs };
+      islamicState.quran.activeAyahs = ar.ayahs.map((a, i) => ({
+        numberInSurah: a.numberInSurah,
+        arabic: a.text,
+        translation: en.ayahs[i]?.text || ''
+      }));
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  } catch (_) {
+    toast('Could not load Surah from AlQuran Cloud API', 'error');
+  }
+}
+
+async function ensureDailyAyah() {
+  const d = todayISO();
+  if (islamicState.quran.dailyAyah && islamicState.quran.dailyDate === d) return islamicState.quran.dailyAyah;
+  // Deterministic ayah index from date (1..6236)
+  const daySeed = Number(d.replace(/-/g, '')) % 6236 || 1;
+  const tr = islamicState.quran.translation || 'en.sahih';
+  try {
+    const res = await fetch(`https://api.alquran.cloud/v1/ayah/${daySeed}/editions/quran-uthmani,${encodeURIComponent(tr)}`);
+    const json = await res.json();
+    if (json && Array.isArray(json.data) && json.data.length >= 2) {
+      const ar = json.data[0], en = json.data[1];
+      islamicState.quran.dailyAyah = {
+        surahNumber: ar.surah.number,
+        surahName: ar.surah.englishName,
+        numberInSurah: ar.numberInSurah,
+        arabic: ar.text,
+        translation: en.text
+      };
+      islamicState.quran.dailyDate = d;
+      saveIslamicState();
+      return islamicState.quran.dailyAyah;
+    }
+  } catch (_) {}
+  return islamicState.quran.dailyAyah;
+}
+
+function isAyahBookmarked(surahNum, ayahNum) {
+  return islamicState.quran.bookmarks.some(b => b.surahNumber === surahNum && b.ayahNumber === ayahNum);
+}
+
+async function toggleAyahBookmark(surahNum, ayahNum, surahName) {
+  const idx = islamicState.quran.bookmarks.findIndex(b => b.surahNumber === surahNum && b.ayahNumber === ayahNum);
+  const sb = getSupabaseClient();
+  const me = currentUser();
+  if (idx >= 0) {
+    islamicState.quran.bookmarks.splice(idx, 1);
+    if (sb && me) sb.from('quran_bookmarks').delete().match({ user_id: me.id, surah_number: surahNum, ayah_number: ayahNum }).then(() => {});
+    toast('Bookmark removed');
+  } else {
+    islamicState.quran.bookmarks.unshift({ surahNumber: surahNum, ayahNumber: ayahNum, surahName, createdAt: Date.now() });
+    if (sb && me) sb.from('quran_bookmarks').upsert({ user_id: me.id, surah_number: surahNum, ayah_number: ayahNum, surah_name: surahName }).then(() => {});
+    toast('Ayah bookmarked');
+  }
+  saveIslamicState();
+  renderMain();
+}
+
+/* ---------------- STEP 4: KHATM CIRCLES (inside Quran tab) ---------------- */
+async function syncKhatmFromSupabase() {
+  const sb = getSupabaseClient();
+  if (!sb) return;
+  try {
+    const [cRes, jRes] = await Promise.all([
+      sb.from('khatm_circles').select('*').order('created_at', { ascending: false }).limit(20),
+      sb.from('khatm_juz').select('circle_id, round_number, juz_number, user_id, status, profiles(display_name, username)')
+    ]);
+    if (Array.isArray(cRes.data)) {
+      const juzByCircle = {};
+      (jRes.data || []).forEach(row => {
+        const key = `${row.circle_id}:${row.round_number}`;
+        (juzByCircle[key] = juzByCircle[key] || {})[row.juz_number] = {
+          userId: row.user_id,
+          name: row.profiles?.display_name || row.profiles?.username || 'Member',
+          status: row.status
+        };
+      });
+      islamicState.khatmCircles = cRes.data.map(c => ({
+        id: c.id,
+        title: c.title,
+        inviteCode: c.invite_code,
+        currentRound: c.current_round || 1,
+        juz: juzByCircle[`${c.id}:${c.current_round || 1}`] || {}
+      }));
+      saveIslamicState();
+    }
+  } catch (_) {}
+}
+
+function renderQuranHub(stage) {
+  const q = islamicState.quran;
+  if (q.activeSurah) {
+    stage.innerHTML = `
+      <div class="feed-col anim-fade">
+        <header class="top-bar glass">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="tap" data-action="quran-close-reader" style="padding:6px;margin-left:-6px;">${I.back()}</button>
+            <div>
+              <div style="font-size:15px;font-weight:700;">${esc(q.activeSurah.englishName)}</div>
+              <div style="font-size:10px;color:var(--text-muted);">${q.activeSurah.ayahsCount} ayahs · AlQuran Cloud API</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="btn-secondary tap" style="padding:5px 9px;font-size:12px;" data-action="quran-font" data-delta="-2">A-</button>
+            <button class="btn-secondary tap" style="padding:5px 9px;font-size:12px;" data-action="quran-font" data-delta="2">A+</button>
+          </div>
+        </header>
+        <div style="padding-top:12px;padding-bottom:28px;">
+          ${q.activeAyahs.map(a => {
+            const bm = isAyahBookmarked(q.activeSurah.number, a.numberInSurah);
+            return `
+              <div class="ayah-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span class="islamic-badge">${q.activeSurah.number}:${a.numberInSurah}</span>
+                  <button class="tap" data-action="quran-bookmark" data-surah="${q.activeSurah.number}" data-ayah="${a.numberInSurah}" data-name="${esc(q.activeSurah.englishName)}" style="padding:4px;">${I.bookmark(bm, 18)}</button>
+                </div>
+                <div class="ayah-arabic" style="font-size:${q.fontSize}px;">${a.arabic}</div>
+                <div class="ayah-tr">${esc(a.translation)}</div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
+  const tab = q.subtab || 'surahs';
+  let body = '';
+  if (tab === 'surahs') {
+    if (!q.surahs.length) ensureSurahList().then(() => { if (state.route === 'quran') renderMain(); });
+    const term = (q.search || '').trim().toLowerCase();
+    const list = q.surahs.filter(s => !term || String(s.number) === term || s.englishName.toLowerCase().includes(term) || s.name.includes(term));
+    body = `
+      <div style="padding:0 16px 10px;">
+        <input id="quran-search" class="field-input" placeholder="Search Surah by name or number..." value="${esc(q.search || '')}" />
+      </div>
+      <div style="padding:0 16px 10px;">
+        <select id="quran-tr" class="field-input" style="font-size:12px;padding:8px 10px;">
+          <option value="en.sahih" ${q.translation==='en.sahih'?'selected':''}>Translation: Sahih International</option>
+          <option value="en.yusufali" ${q.translation==='en.yusufali'?'selected':''}>Translation: Yusuf Ali</option>
+          <option value="en.pickthall" ${q.translation==='en.pickthall'?'selected':''}>Translation: Pickthall</option>
+        </select>
+      </div>
+      ${list.length ? list.map(s => `
+        <button class="surah-row tap" data-action="quran-open-surah" data-num="${s.number}">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="surah-num">${s.number}</span>
+            <div>
+              <div style="font-size:14px;font-weight:700;">${esc(s.englishName)}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${esc(s.revelationType)} · ${s.numberOfAyahs} ayahs</div>
+            </div>
+          </div>
+          <div style="font-size:18px;font-family:serif;">${s.name}</div>
+        </button>
+      `).join('') : `<div style="text-align:center;padding:36px 20px;color:var(--text-muted);font-size:13px;">Loading surahs from AlQuran Cloud API...</div>`}`;
+  } else if (tab === 'daily') {
+    if (!q.dailyAyah || q.dailyDate !== todayISO()) ensureDailyAyah().then(() => { if (state.route === 'quran') renderMain(); });
+    const da = q.dailyAyah;
+    body = da ? `
+      <div class="ayah-card">
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">DAILY AYAH · ${esc(da.surahName)} ${da.surahNumber}:${da.numberInSurah}</div>
+        <div class="ayah-arabic" style="font-size:${q.fontSize}px;">${da.arabic}</div>
+        <div class="ayah-tr">${esc(da.translation)}</div>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn-secondary tap" style="font-size:12px;padding:7px 12px;" data-action="quran-bookmark" data-surah="${da.surahNumber}" data-ayah="${da.numberInSurah}" data-name="${esc(da.surahName)}">${isAyahBookmarked(da.surahNumber, da.numberInSurah) ? 'Bookmarked' : 'Bookmark'}</button>
+          <button class="btn-secondary tap" style="font-size:12px;padding:7px 12px;" data-action="quran-open-surah" data-num="${da.surahNumber}">Read Surah</button>
+        </div>
+      </div>
+      <div class="ayah-card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Reflections</div>
+        <textarea id="ayah-ref-input" class="field-input" rows="2" placeholder="Write a quiet reflection on today's ayah..."></textarea>
+        <button class="btn-primary tap" style="margin-top:8px;width:100%;font-size:13px;" data-action="save-ayah-reflection">Share Reflection</button>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+          ${(q.reflections || []).slice(0, 15).map(r => `
+            <div style="padding:10px 12px;border:1px solid var(--border-subtle);border-radius:10px;font-size:13px;">
+              <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:3px;">@${esc(r.author || 'member')} · ${esc(r.date || '')}</div>
+              <div>${esc(r.text)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>` : `<div style="text-align:center;padding:36px 20px;color:var(--text-muted);font-size:13px;">Loading daily ayah...</div>`;
+  } else if (tab === 'bookmarks') {
+    body = q.bookmarks.length ? q.bookmarks.map(b => `
+      <div class="ayah-card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:14px;font-weight:700;">${esc(b.surahName)} · ${b.surahNumber}:${b.ayahNumber}</div>
+          <div style="font-size:11px;color:var(--text-muted);">Tap to open Surah</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-secondary tap" style="padding:6px 10px;font-size:12px;" data-action="quran-open-surah" data-num="${b.surahNumber}">Read</button>
+          <button class="tap" data-action="quran-bookmark" data-surah="${b.surahNumber}" data-ayah="${b.ayahNumber}" data-name="${esc(b.surahName)}">${I.trash()}</button>
+        </div>
+      </div>
+    `).join('') : `<div class="caught-up-card"><div style="font-size:14px;font-weight:700;">No bookmarks yet</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Tap the bookmark icon on any ayah to save it here.</div></div>`;
+  } else {
+    body = renderKhatmSectionMarkup();
+  }
+
+  stage.innerHTML = `
+    <div class="feed-col anim-fade">
+      <header class="top-bar glass">
+        <div style="display:flex;align-items:center;gap:9px;">
+          ${I.quran(true)}
+          <span class="wordmark" style="font-size:14px;">QURAN</span>
+        </div>
+        <span style="font-size:10px;color:var(--text-muted);">AlQuran Cloud API</span>
+      </header>
+      <div class="quran-subtabs" role="tablist">
+        <button class="quran-subtab tap ${tab==='surahs'?'active':''}" data-action="quran-tab" data-tab="surahs">Surahs</button>
+        <button class="quran-subtab tap ${tab==='daily'?'active':''}" data-action="quran-tab" data-tab="daily">Daily</button>
+        <button class="quran-subtab tap ${tab==='bookmarks'?'active':''}" data-action="quran-tab" data-tab="bookmarks">Saved</button>
+        <button class="quran-subtab tap ${tab==='khatm'?'active':''}" data-action="quran-tab" data-tab="khatm">Khatm</button>
+      </div>
+      ${body}
+    </div>`;
+
+  document.getElementById('quran-search')?.addEventListener('input', e => {
+    islamicState.quran.search = e.target.value;
+    renderMain();
+  });
+  document.getElementById('quran-tr')?.addEventListener('change', e => {
+    islamicState.quran.translation = e.target.value;
+    islamicState.quran.dailyDate = null;
+    saveIslamicState();
+    toast('Translation updated');
+  });
+}
+
+function renderKhatmSectionMarkup() {
+  const circles = islamicState.khatmCircles || [];
+  return `
+    <div style="padding:0 16px 12px;display:flex;gap:8px;">
+      <button class="btn-primary tap" style="flex:1;font-size:13px;" data-action="khatm-create-modal">Create Circle</button>
+      <button class="btn-secondary tap" style="flex:1;font-size:13px;" data-action="khatm-sync">Refresh</button>
+    </div>
+    ${circles.length === 0 ? `
+      <div class="caught-up-card">
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Start a Khatm Circle</div>
+        <div style="font-size:12px;color:var(--text-muted);">Split all 30 juz with friends &amp; family. Database constraints prevent two people from claiming the same juz.</div>
+      </div>
+    ` : circles.map(c => {
+      const juzMap = c.juz || {};
+      const doneCount = Object.values(juzMap).filter(j => j.status === 'done').length;
+      const pct = Math.round((doneCount / 30) * 100);
+      return `
+        <div class="ayah-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-size:15px;font-weight:700;">${esc(c.title)}</div>
+              <div style="font-size:11px;color:var(--text-muted);">Round ${c.currentRound || 1} · Invite: <strong>${esc(c.inviteCode || '')}</strong></div>
+            </div>
+            <button class="btn-secondary tap" style="padding:5px 10px;font-size:11px;" data-action="khatm-copy-invite" data-code="${esc(c.inviteCode || '')}">Invite</button>
+          </div>
+          <div style="margin-top:10px;height:6px;border-radius:999px;background:var(--border-subtle);overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:var(--accent);"></div>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:5px;">${doneCount} / 30 juz completed (${pct}%)</div>
+          <div class="juz-grid">
+            ${Array.from({ length: 30 }, (_, i) => {
+              const num = i + 1;
+              const entry = juzMap[num];
+              const cls = entry ? (entry.status === 'done' ? 'done' : 'taken') : '';
+              const label = entry ? (entry.status === 'done' ? 'Done' : entry.name) : 'Free';
+              return `<button class="juz-cell tap ${cls}" data-action="khatm-juz-tap" data-circle="${c.id}" data-juz="${num}">
+                <div>${num}</div>
+                <div class="juz-sub">${esc(label)}</div>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }).join('')}`;
+}
+
+/* ---------------- STEP 5: DUA REQUESTS ---------------- */
+function renderDuasTabMarkup() {
+  const me = currentUser();
+  const list = islamicState.duas || [];
+  return `
+    <div style="padding:4px 16px 12px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:12px;color:var(--text-muted);">Anonymous option enforced in database</div>
+      <button class="btn-primary tap" style="padding:7px 14px;font-size:12px;" data-action="create-choice-dua">+ Ask Dua</button>
+    </div>
+    ${list.length === 0 ? `
+      <div class="caught-up-card">
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px;">No dua requests yet</div>
+        <div style="font-size:12px;color:var(--text-muted);">Ask the community to make dua for you — openly or anonymously.</div>
+      </div>
+    ` : list.map(d => {
+      const resp = islamicState.duaResponses[d.id] || {};
+      const isMine = !!(me && d.isMine);
+      const cnt = islamicState.duaCounts[d.id];
+      return `
+        <div class="ayah-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:700;">${d.isAnonymous ? 'Anonymous' : esc(d.authorName || 'Member')}</span>
+            <button class="tap" data-action="open-report-modal" data-type="dua" data-id="${d.id}" style="font-size:11px;color:var(--text-muted);">Report</button>
+          </div>
+          <div style="font-size:14px;line-height:1.55;margin-bottom:12px;">${esc(d.body)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn-secondary tap" style="padding:6px 12px;font-size:12px;${resp.ameen?'background:var(--accent);color:var(--accent-inv);border-color:var(--accent);':''}" data-action="dua-react" data-id="${d.id}" data-kind="ameen">${resp.ameen?'Ameen ✓':'Ameen'}</button>
+            <button class="btn-secondary tap" style="padding:6px 12px;font-size:12px;${resp.made_dua?'background:var(--accent);color:var(--accent-inv);border-color:var(--accent);':''}" data-action="dua-react" data-id="${d.id}" data-kind="made_dua">${resp.made_dua?'Made dua ✓':'I made dua'}</button>
+            ${isMine && cnt ? `<span style="font-size:11px;color:var(--text-muted);margin-left:auto;">${cnt.ameen_count} Ameen · ${cnt.made_dua_count} made dua (private)</span>` : ''}
+          </div>
+        </div>`;
+    }).join('')}`;
+}
+
+function openDuaComposerModal() {
+  if (!requireAuth('post a dua request')) return;
+  openModal('Dua Request', `
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <textarea id="dua-body" class="field-input" rows="4" maxlength="1000" placeholder="Share what you would like others to make dua for..."></textarea>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+        <input id="dua-anon" type="checkbox" checked />
+        <span>Post anonymously (author ID hidden in database)</span>
+      </label>
+      <button type="button" id="dua-submit" class="btn-primary tap">Post Dua Request</button>
+    </div>
+  `);
+  document.getElementById('dua-submit')?.addEventListener('click', async () => {
+    const body = (document.getElementById('dua-body').value || '').trim();
+    const isAnon = !!document.getElementById('dua-anon').checked;
+    if (body.length < 3) { toast('Please write your dua request', 'error'); return; }
+    const me = currentUser();
+    const newDua = {
+      id: 'dua_' + Date.now(),
+      body,
+      isAnonymous: isAnon,
+      authorName: isAnon ? 'Anonymous' : (me.displayName || me.username || 'Member'),
+      isMine: true,
+      createdAt: Date.now()
+    };
+    const sb = getSupabaseClient();
+    if (sb && me) {
+      const { data, error } = await sb.from('dua_requests').insert({ author_id: me.id, body, is_anonymous: isAnon }).select('id').single();
+      if (!error && data?.id) newDua.id = data.id;
+    }
+    islamicState.duas.unshift(newDua);
+    islamicState.duaCounts[newDua.id] = { ameen_count: 0, made_dua_count: 0 };
+    saveIslamicState();
+    closeModal();
+    state.route = 'home';
+    state.homeTab = 'duas';
+    renderApp();
+    toast('Dua request shared');
+  });
+}
+
+/* ---------------- STEP 7: HADITH POST, REPORT & FIQH RULINGS ---------------- */
+function openHadithComposerModal() {
+  if (!requireAuth('share a hadith')) return;
+  openModal('Share Hadith', `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="font-size:12px;color:var(--text-muted);">Collection, number, and grade are required. Hadith posts show <strong>Unverified</strong> until a moderator approves.</div>
+      <input id="hd-collection" class="field-input" placeholder="Collection (e.g., Sahih al-Bukhari)" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input id="hd-number" class="field-input" placeholder="Number (e.g., 1)" />
+        <select id="hd-grade" class="field-input">
+          <option value="">Select grade...</option>
+          <option value="Sahih">Sahih (Authentic)</option>
+          <option value="Hasan">Hasan (Good)</option>
+          <option value="Da'if">Da'if (Weak)</option>
+          <option value="Mawdu'">Mawdu' (Fabricated - study only)</option>
+        </select>
+      </div>
+      <textarea id="hd-text" class="field-input" rows="4" placeholder="Hadith text &amp; brief reflection..."></textarea>
+      <button type="button" id="hd-submit" class="btn-primary tap">Post Hadith (Unverified)</button>
+    </div>
+  `);
+  document.getElementById('hd-submit')?.addEventListener('click', async () => {
+    const col = (document.getElementById('hd-collection').value || '').trim();
+    const num = (document.getElementById('hd-number').value || '').trim();
+    const grade = (document.getElementById('hd-grade').value || '').trim();
+    const text = (document.getElementById('hd-text').value || '').trim();
+    if (!col || !num || !grade || !text) { toast('Collection, number, grade, and text are required', 'error'); return; }
+    const me = currentUser();
+    const newPost = {
+      id: 'post_' + Date.now(),
+      userId: me.id,
+      caption: text,
+      media: [],
+      likes: [],
+      comments: [],
+      visibility: 'public',
+      category: 'Islamic',
+      postType: 'post',
+      contentKind: 'hadith',
+      hadithCollection: col,
+      hadithNumber: num,
+      hadithGrade: grade,
+      hadithVerified: false,
+      createdAt: Date.now()
+    };
+    const sb = getSupabaseClient();
+    if (sb && me) {
+      await sb.from('posts').insert({
+        user_id: me.id, caption: text, visibility: 'public',
+        content_kind: 'hadith', hadith_collection: col, hadith_number: num, hadith_grade: grade, hadith_verified: false
+      }).then(() => {});
+    }
+    state.posts.unshift(newPost);
+    saveState();
+    closeModal();
+    state.route = 'home';
+    state.homeTab = 'feed';
+    renderApp();
+    toast('Hadith posted (awaiting moderator review)');
+  });
+}
+
+function renderFiqhHub(stage) {
+  const me = currentUser();
+  const isScholar = !!(me && me.isVerifiedScholar);
+  const qs = islamicState.fiqhQuestions || [];
+  stage.innerHTML = `
+    <div class="feed-col anim-fade">
+      <header class="top-bar glass">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="tap" data-action="nav" data-route="home" style="padding:6px;margin-left:-6px;">${I.back()}</button>
+          <span class="wordmark" style="font-size:14px;">FIQH Q&amp;A</span>
+        </div>
+        <button class="btn-primary tap" style="padding:6px 12px;font-size:12px;" data-action="fiqh-ask-modal">Ask</button>
+      </header>
+      <div style="margin:12px 16px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card);font-size:12px;color:var(--text-secondary);">
+        Only <strong>Verified Scholars</strong> (badge granted by an admin) can post religious rulings.
+      </div>
+      ${qs.length === 0 ? `
+        <div class="caught-up-card"><div style="font-size:14px;font-weight:700;">No questions yet</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Ask a respectful question for verified scholars to answer.</div></div>
+      ` : qs.map(q => {
+        const answers = islamicState.fiqhAnswers[q.id] || [];
+        return `
+          <div class="ayah-card">
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">${esc(q.topic || 'General')}</div>
+            <div style="font-size:14px;font-weight:600;line-height:1.5;margin-bottom:10px;">${esc(q.question)}</div>
+            ${answers.map(a => `
+              <div style="padding:10px 12px;border-left:2px solid var(--accent);background:var(--bg-primary);border-radius:8px;margin-bottom:8px;font-size:13px;">
+                <div style="margin-bottom:4px;"><span class="islamic-badge solid">Verified Scholar</span> <span style="font-size:11px;font-weight:700;margin-left:4px;">${esc(a.scholarName || 'Scholar')}</span></div>
+                <div>${esc(a.answer)}</div>
+              </div>
+            `).join('')}
+            ${isScholar ? `<button class="btn-secondary tap" style="font-size:12px;padding:6px 12px;" data-action="fiqh-answer-modal" data-id="${q.id}">Post Ruling</button>` : `<div style="font-size:11px;color:var(--text-muted);">${answers.length ? '' : 'Awaiting verified scholar response.'}</div>`}
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+/* ---------------- STEP 8: COMMUNITY (Groups & Mosque Pages) ---------------- */
+function renderCommunityHub(stage) {
+  const tab = islamicState.communityTab || 'sisters';
+  const groups = (islamicState.groups || []).filter(g => g.genderScope === tab);
+  const mosques = islamicState.mosques || [];
+  const drives = (islamicState.charityDrives || []).filter(d => d.isApproved);
+
+  stage.innerHTML = `
+    <div class="feed-col anim-fade">
+      <header class="top-bar glass">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="tap" data-action="nav" data-route="home" style="padding:6px;margin-left:-6px;">${I.back()}</button>
+          <span class="wordmark" style="font-size:14px;">COMMUNITY</span>
+        </div>
+        <button class="btn-primary tap" style="padding:6px 12px;font-size:12px;" data-action="${tab==='mosques'?'mosque-create-modal':'group-create-modal'}">+ New</button>
+      </header>
+      <div class="home-seg" style="margin-top:10px;">
+        <button class="home-seg-btn tap ${tab==='sisters'?'active':''}" data-action="community-tab" data-tab="sisters">Sisters</button>
+        <button class="home-seg-btn tap ${tab==='brothers'?'active':''}" data-action="community-tab" data-tab="brothers">Brothers</button>
+        <button class="home-seg-btn tap ${tab==='mosques'?'active':''}" data-action="community-tab" data-tab="mosques">Mosques</button>
+      </div>
+      ${tab !== 'mosques' ? `
+        <div style="margin:0 16px 12px;font-size:12px;color:var(--text-muted);">${tab==='sisters'?'Sisters-only':'Brothers-only'} groups require admin approval before joining.</div>
+        ${groups.length ? groups.map(g => `
+          <div class="ayah-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <div style="font-size:15px;font-weight:700;">${esc(g.name)}</div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${esc(g.description || '')}</div>
+              </div>
+              <button class="btn-secondary tap" style="padding:7px 12px;font-size:12px;white-space:nowrap;" data-action="group-request-join" data-id="${g.id}">${g.requested ? 'Pending' : 'Request'}</button>
+            </div>
+          </div>
+        `).join('') : `<div class="caught-up-card"><div style="font-size:14px;font-weight:700;">No ${tab}-only groups yet</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Create a moderated space with admin approval.</div></div>`}
+      ` : `
+        <div style="margin:0 16px 12px;font-size:12px;color:var(--text-muted);">Local mosques, events, and admin-approved charity drives (no in-app payments).</div>
+        ${mosques.length ? mosques.map(m => `
+          <div class="ayah-card">
+            <div style="font-size:15px;font-weight:700;">${esc(m.name)}</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${esc(m.city || '')}${m.country ? ', ' + esc(m.country) : ''}</div>
+            ${m.about ? `<div style="font-size:13px;color:var(--text-secondary);margin-top:6px;">${esc(m.about)}</div>` : ''}
+          </div>
+        `).join('') : `<div class="caught-up-card"><div style="font-size:14px;font-weight:700;">No mosque pages yet</div><div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Add your local mosque to share events and approved drives.</div></div>`}
+        ${drives.length ? `<div style="padding:0 16px 6px;font-size:12px;font-weight:700;color:var(--text-muted);">APPROVED CHARITY DRIVES (INFO ONLY)</div>` + drives.map(d => `
+          <div class="ayah-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:14px;font-weight:700;">${esc(d.title)}</span><span class="islamic-badge solid">Approved</span></div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:6px;">${esc(d.description)}</div>
+          </div>
+        `).join('') : ''}
+      `}
+    </div>`;
+}
+
+/* ---------------- GLOBAL CLICK DELEGATION FOR STEPS 2-8 ---------------- */
+document.addEventListener('click', async (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const act = el.dataset.action;
+
+  if (act === 'quran-tab') { islamicState.quran.subtab = el.dataset.tab; islamicState.quran.activeSurah = null; renderMain(); if (el.dataset.tab === 'khatm') syncKhatmFromSupabase().then(() => renderMain()); return; }
+  if (act === 'quran-open-surah') { openSurahReader(Number(el.dataset.num)); return; }
+  if (act === 'quran-close-reader') { islamicState.quran.activeSurah = null; renderMain(); return; }
+  if (act === 'quran-font') { islamicState.quran.fontSize = Math.max(16, Math.min(38, (islamicState.quran.fontSize || 24) + Number(el.dataset.delta))); saveIslamicState(); renderMain(); return; }
+  if (act === 'quran-bookmark') { toggleAyahBookmark(Number(el.dataset.surah), Number(el.dataset.ayah), el.dataset.name || 'Surah'); return; }
+
+  if (act === 'save-ayah-reflection') {
+    if (!requireAuth('share a reflection')) return;
+    const inp = document.getElementById('ayah-ref-input');
+    const txt = (inp?.value || '').trim();
+    if (!txt) { toast('Write a reflection first', 'error'); return; }
+    const me = currentUser();
+    islamicState.quran.reflections.unshift({ author: me.username, text: txt, date: todayISO() });
+    saveIslamicState();
+    const sb = getSupabaseClient();
+    const da = islamicState.quran.dailyAyah;
+    if (sb && me && da) sb.from('ayah_reflections').insert({ user_id: me.id, surah_number: da.surahNumber, ayah_number: da.numberInSurah, reflection: txt }).then(() => {});
+    renderMain();
+    toast('Reflection saved');
+    return;
+  }
+
+  if (act === 'khatm-sync') { await syncKhatmFromSupabase(); renderMain(); toast('Khatm circles refreshed'); return; }
+  if (act === 'khatm-copy-invite') { copyText(`Join my Khatm Circle on CARBON using code: ${el.dataset.code}`, 'Invite code copied'); return; }
+  if (act === 'khatm-create-modal') {
+    if (!requireAuth('create a Khatm circle')) return;
+    openModal('Create Khatm Circle', `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="kc-title" class="field-input" placeholder="Circle name (e.g., Family Ramadan Khatm)" />
+        <button type="button" id="kc-submit" class="btn-primary tap">Create Circle</button>
+      </div>
+    `);
+    document.getElementById('kc-submit')?.addEventListener('click', async () => {
+      const title = (document.getElementById('kc-title').value || '').trim();
+      if (title.length < 2) { toast('Enter a circle name', 'error'); return; }
+      const me = currentUser();
+      const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+      let cObj = { id: 'kc_' + Date.now(), title, inviteCode: code, currentRound: 1, juz: {} };
+      const sb = getSupabaseClient();
+      if (sb && me) {
+        const { data } = await sb.from('khatm_circles').insert({ title, creator_id: me.id }).select('*').single();
+        if (data?.id) { cObj.id = data.id; cObj.inviteCode = data.invite_code || code; }
+      }
+      islamicState.khatmCircles.unshift(cObj);
+      saveIslamicState();
+      closeModal();
+      renderMain();
+      toast('Khatm circle created');
+    });
+    return;
+  }
+  if (act === 'khatm-juz-tap') {
+    if (!requireAuth('claim a juz')) return;
+    const cid = el.dataset.circle, jnum = Number(el.dataset.juz);
+    const circle = islamicState.khatmCircles.find(c => c.id === cid);
+    if (!circle) return;
+    const me = currentUser();
+    circle.juz = circle.juz || {};
+    const entry = circle.juz[jnum];
+    const sb = getSupabaseClient();
+    if (!entry) {
+      if (sb && !cid.startsWith('kc_')) {
+        const { error } = await sb.rpc('claim_khatm_juz', { p_circle_id: cid, p_juz_number: jnum });
+        if (error) { toast('Someone just claimed that juz!', 'error'); await syncKhatmFromSupabase(); renderMain(); return; }
+      }
+      circle.juz[jnum] = { userId: me.id, name: me.displayName || me.username || 'You', status: 'taken' };
+      toast(`Juz ${jnum} claimed`);
+    } else if (entry.userId === me.id && entry.status === 'taken') {
+      if (sb && !cid.startsWith('kc_')) {
+        const { data } = await sb.rpc('complete_khatm_juz', { p_circle_id: cid, p_juz_number: jnum });
+        if (data?.started_new_round) { circle.currentRound = data.current_round; circle.juz = {}; toast(`MashaAllah! All 30 done — Round ${circle.currentRound} started!`); }
+        else { entry.status = 'done'; toast(`Juz ${jnum} marked done`); }
+      } else {
+        entry.status = 'done';
+        const allDone = Object.values(circle.juz).filter(x => x.status === 'done').length >= 30;
+        if (allDone) { circle.currentRound = (circle.currentRound || 1) + 1; circle.juz = {}; toast(`MashaAllah! Round ${circle.currentRound} started!`); }
+        else toast(`Juz ${jnum} marked done`);
+      }
+    } else if (entry.status === 'taken') {
+      toast(`Juz ${jnum} is taken by ${entry.name}`, 'info');
+    }
+    saveIslamicState();
+    renderMain();
+    return;
+  }
+
+  if (act === 'dua-react') {
+    if (!requireAuth('respond to a dua')) return;
+    const did = el.dataset.id, kind = el.dataset.kind;
+    islamicState.duaResponses[did] = islamicState.duaResponses[did] || {};
+    const already = !!islamicState.duaResponses[did][kind];
+    if (already) { toast('Already recorded', 'info'); return; }
+    islamicState.duaResponses[did][kind] = true;
+    const me = currentUser();
+    const sb = getSupabaseClient();
+    if (sb && me && !did.startsWith('dua_')) {
+      sb.from('dua_responses').insert({ dua_id: did, user_id: me.id, kind }).then(() => {});
+    }
+    if (islamicState.duaCounts[did]) {
+      if (kind === 'ameen') islamicState.duaCounts[did].ameen_count++;
+      else islamicState.duaCounts[did].made_dua_count++;
+    }
+    saveIslamicState();
+    renderMain();
+    toast(kind === 'ameen' ? 'Ameen' : 'May Allah accept your dua');
+    return;
+  }
+
+  if (act === 'open-report-modal') {
+    if (!requireAuth('submit a report')) return;
+    const tType = el.dataset.type || 'post', tId = el.dataset.id || '';
+    openModal('Report Content', `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <textarea id="rep-reason" class="field-input" rows="3" placeholder="Tell moderators why you are reporting this..."></textarea>
+        <button type="button" id="rep-submit" class="btn-primary tap">Submit Report</button>
+      </div>
+    `);
+    document.getElementById('rep-submit')?.addEventListener('click', async () => {
+      const reason = (document.getElementById('rep-reason').value || '').trim();
+      if (reason.length < 3) { toast('Please add a brief reason', 'error'); return; }
+      const sb = getSupabaseClient(), me = currentUser();
+      if (sb && me) await sb.from('content_reports').insert({ reporter_id: me.id, target_type: tType, target_id: String(tId), reason }).then(() => {});
+      closeModal();
+      toast('Report submitted to moderators');
+    });
+    return;
+  }
+
+  if (act === 'fiqh-ask-modal') {
+    if (!requireAuth('ask a question')) return;
+    openModal('Ask a Fiqh Question', `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="fq-topic" class="field-input" placeholder="Topic (e.g., Prayer, Fasting, Zakat)" />
+        <textarea id="fq-text" class="field-input" rows="4" placeholder="Write your question clearly..."></textarea>
+        <button type="button" id="fq-submit" class="btn-primary tap">Submit Question</button>
+      </div>
+    `);
+    document.getElementById('fq-submit')?.addEventListener('click', async () => {
+      const topic = (document.getElementById('fq-topic').value || '').trim() || 'General';
+      const question = (document.getElementById('fq-text').value || '').trim();
+      if (question.length < 10) { toast('Please write a complete question', 'error'); return; }
+      const qObj = { id: 'fq_' + Date.now(), topic, question, createdAt: Date.now() };
+      const sb = getSupabaseClient(), me = currentUser();
+      if (sb && me) {
+        const { data } = await sb.from('fiqh_questions').insert({ asker_id: me.id, topic, question }).select('id').single();
+        if (data?.id) qObj.id = data.id;
+      }
+      islamicState.fiqhQuestions.unshift(qObj);
+      saveIslamicState();
+      closeModal();
+      renderMain();
+      toast('Question submitted for verified scholars');
+    });
+    return;
+  }
+
+  if (act === 'fiqh-answer-modal') {
+    const me = currentUser();
+    if (!me || !me.isVerifiedScholar) { toast('Only verified scholars can post rulings', 'error'); return; }
+    const qid = el.dataset.id;
+    openModal('Post Ruling (Verified Scholar)', `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <textarea id="fa-text" class="field-input" rows="5" placeholder="Write your ruling with scholarly references..."></textarea>
+        <button type="button" id="fa-submit" class="btn-primary tap">Publish Ruling</button>
+      </div>
+    `);
+    document.getElementById('fa-submit')?.addEventListener('click', async () => {
+      const answer = (document.getElementById('fa-text').value || '').trim();
+      if (answer.length < 10) { toast('Answer too short', 'error'); return; }
+      islamicState.fiqhAnswers[qid] = islamicState.fiqhAnswers[qid] || [];
+      islamicState.fiqhAnswers[qid].push({ scholarName: me.displayName || me.username, answer });
+      const sb = getSupabaseClient();
+      if (sb && !qid.startsWith('fq_')) await sb.from('fiqh_answers').insert({ question_id: qid, scholar_id: me.id, answer }).then(() => {});
+      saveIslamicState();
+      closeModal();
+      renderMain();
+      toast('Ruling published');
+    });
+    return;
+  }
+
+  if (act === 'community-tab') { islamicState.communityTab = el.dataset.tab; renderMain(); return; }
+  if (act === 'group-create-modal') {
+    if (!requireAuth('create a group')) return;
+    const scope = islamicState.communityTab === 'brothers' ? 'brothers' : 'sisters';
+    openModal(`Create ${scope === 'sisters' ? 'Sisters-Only' : 'Brothers-Only'} Group`, `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="cg-name" class="field-input" placeholder="Group name" />
+        <textarea id="cg-desc" class="field-input" rows="3" placeholder="Purpose &amp; guidelines"></textarea>
+        <button type="button" id="cg-submit" class="btn-primary tap">Create Group</button>
+      </div>
+    `);
+    document.getElementById('cg-submit')?.addEventListener('click', async () => {
+      const name = (document.getElementById('cg-name').value || '').trim();
+      const description = (document.getElementById('cg-desc').value || '').trim();
+      if (name.length < 2) { toast('Enter a group name', 'error'); return; }
+      const gObj = { id: 'cg_' + Date.now(), name, description, genderScope: scope, requested: false };
+      const sb = getSupabaseClient(), me = currentUser();
+      if (sb && me) {
+        const { data } = await sb.from('community_groups').insert({ name, description, gender_scope: scope, admin_id: me.id }).select('id').single();
+        if (data?.id) gObj.id = data.id;
+      }
+      islamicState.groups.unshift(gObj);
+      saveIslamicState();
+      closeModal();
+      renderMain();
+      toast('Group created');
+    });
+    return;
+  }
+  if (act === 'group-request-join') {
+    if (!requireAuth('request to join')) return;
+    const g = islamicState.groups.find(x => x.id === el.dataset.id);
+    if (!g) return;
+    g.requested = true;
+    const sb = getSupabaseClient(), me = currentUser();
+    if (sb && me && !g.id.startsWith('cg_')) sb.from('community_group_members').insert({ group_id: g.id, user_id: me.id, status: 'pending' }).then(() => {});
+    saveIslamicState();
+    renderMain();
+    toast('Join request sent for admin approval');
+    return;
+  }
+  if (act === 'mosque-create-modal') {
+    if (!requireAuth('add a mosque page')) return;
+    openModal('Add Mosque Page', `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="mq-name" class="field-input" placeholder="Mosque name" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="mq-city" class="field-input" placeholder="City" />
+          <input id="mq-country" class="field-input" placeholder="Country" />
+        </div>
+        <textarea id="mq-about" class="field-input" rows="3" placeholder="About, prayer hall info, regular classes..."></textarea>
+        <button type="button" id="mq-submit" class="btn-primary tap">Create Mosque Page</button>
+      </div>
+    `);
+    document.getElementById('mq-submit')?.addEventListener('click', async () => {
+      const name = (document.getElementById('mq-name').value || '').trim();
+      const city = (document.getElementById('mq-city').value || '').trim();
+      const country = (document.getElementById('mq-country').value || '').trim();
+      const about = (document.getElementById('mq-about').value || '').trim();
+      if (!name || !city) { toast('Name and city are required', 'error'); return; }
+      const mObj = { id: 'mq_' + Date.now(), name, city, country, about };
+      const sb = getSupabaseClient(), me = currentUser();
+      if (sb && me) {
+        const { data } = await sb.from('mosques').insert({ name, city, country, about, created_by: me.id }).select('id').single();
+        if (data?.id) mObj.id = data.id;
+      }
+      islamicState.mosques.unshift(mObj);
+      saveIslamicState();
+      closeModal();
+      renderMain();
+      toast('Mosque page added');
+    });
+    return;
+  }
+});
 </script>
 </body>
 </html>
