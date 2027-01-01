@@ -1,6 +1,6 @@
-const CACHE_NAME = 'carbon-pwa-v6.7.0';
+const CACHE_NAME = 'carbon-pwa-v6.8.0';
 const MEDIA_CACHE = 'carbon-media-v1';
-const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './prayer-lock-orb.gif'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -43,6 +43,22 @@ self.addEventListener('fetch', (event) => {
   if (isImage) {
     event.respondWith(
       caches.open(MEDIA_CACHE).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((res) => {
+            if (res && res.status === 200) cache.put(event.request, res.clone());
+            return res;
+          }).catch(() => cached);
+        })
+      )
+    );
+    return;
+  }
+
+  // Cache-first for Adhan prayer library CDN so offline lock checks stay instant
+  if (url.includes('cdn.jsdelivr.net/npm/adhan')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
         cache.match(event.request).then((cached) => {
           if (cached) return cached;
           return fetch(event.request).then((res) => {

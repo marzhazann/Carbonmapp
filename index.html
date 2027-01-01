@@ -4779,6 +4779,1031 @@ button {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js" crossorigin="anonymous" defer></script>
+<style id="carbon-prayer-lock-styles">
+/* Highlight current / next prayer tile: ALWAYS white background with black text */
+.prayer-tile.next,
+.prayer-tile.active,
+html[data-theme="dark"] .prayer-tile.next,
+html[data-theme="oled"] .prayer-tile.next,
+html[data-theme="graphite"] .prayer-tile.next,
+html[data-theme="light"] .prayer-tile.next,
+html[data-theme="dark"] .prayer-tile.active,
+html[data-theme="oled"] .prayer-tile.active,
+html[data-theme="graphite"] .prayer-tile.active,
+html[data-theme="light"] .prayer-tile.active {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border-color: #FFFFFF !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08) !important;
+}
+.prayer-tile.next *,
+.prayer-tile.active * {
+  color: #000000 !important;
+  opacity: 1 !important;
+}
+.prayer-tile-badge {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: #000000;
+  color: #FFFFFF !important;
+}
+
+/* Lock state freeze on document & app underneath */
+html.cpl-locked,
+html.cpl-locked body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+  height: 100% !important;
+  width: 100% !important;
+  position: fixed !important;
+  inset: 0 !important;
+}
+html.cpl-locked #app-shell,
+html.cpl-locked #auth-root,
+html.cpl-locked #splash,
+html.cpl-locked #modal-root,
+html.cpl-locked #toast-stack,
+html.cpl-locked #bottom-nav {
+  pointer-events: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+/* Hide splash immediately when locked so app never flashes */
+html.cpl-locked #splash {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+/* Full-screen Prayer Time Lock popup: MINIMAL pure black, glowing orb & subtle effects */
+#carbon-prayer-lock {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  color: #FFFFFF;
+  padding: max(24px, env(safe-area-inset-top, 24px)) 20px max(24px, env(safe-area-inset-bottom, 24px));
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  text-align: center;
+  opacity: 1;
+  transform: scale(1);
+  animation: cplFadeZoomIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+#carbon-prayer-lock.cpl-exiting {
+  opacity: 0 !important;
+  transform: scale(1.04) !important;
+  pointer-events: none !important;
+}
+@keyframes cplFadeZoomIn {
+  0% { opacity: 0; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes cplRiseIn {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes cplAuraBreathe {
+  0%, 100% { transform: scale(0.92); opacity: 0.45; }
+  50% { transform: scale(1.08); opacity: 0.9; }
+}
+@keyframes cplOrbFloat {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.03) rotate(2deg); }
+}
+@keyframes cplSpin { to { transform: rotate(360deg); } }
+@keyframes cplTextShimmer {
+  0%, 100% { text-shadow: 0 0 26px rgba(255,255,255,0.28), 0 2px 12px rgba(0,0,0,0.9); }
+  50% { text-shadow: 0 0 42px rgba(255,255,255,0.52), 0 2px 12px rgba(0,0,0,0.9); }
+}
+
+.cpl-aura {
+  position: absolute;
+  width: min(460px, 110vw);
+  height: min(460px, 110vw);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.025) 42%, transparent 72%);
+  pointer-events: none;
+  animation: cplAuraBreathe 5.5s ease-in-out infinite;
+}
+
+.cpl-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.cpl-clock {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: rgba(255,255,255,0.48);
+  font-variant-numeric: tabular-nums;
+  animation: cplRiseIn 0.6s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cpl-dev-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: -10px;
+}
+
+.cpl-title {
+  margin: 0;
+  font-size: clamp(21px, 5vw, 27px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+  animation: cplRiseIn 0.65s 0.14s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Simple, hypnotic centerpiece: GIF orb + delicate rotating ring + crisp MM:SS */
+.cpl-orb-stage {
+  position: relative;
+  width: min(320px, 82vw);
+  height: min(320px, 82vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0;
+}
+.cpl-orb-gif {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  opacity: 0.92;
+  animation: cplOrbFloat 8s ease-in-out infinite;
+  -webkit-mask-image: radial-gradient(circle, #000 44%, rgba(0,0,0,0.72) 62%, transparent 74%);
+  mask-image: radial-gradient(circle, #000 44%, rgba(0,0,0,0.72) 62%, transparent 74%);
+}
+.cpl-ring-spinner {
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 240deg,
+    rgba(255,255,255,0.14) 295deg,
+    rgba(255,255,255,0.85) 356deg,
+    transparent 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  animation: cplSpin 3.6s linear infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+.cpl-ring-orb {
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  animation: cplSpin 3.6s linear infinite;
+  pointer-events: none;
+}
+.cpl-ring-orb::after {
+  content: '';
+  position: absolute;
+  top: -2.5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 12px 3px rgba(255,255,255,0.9);
+}
+.cpl-ring-center {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.cpl-countdown {
+  font-size: clamp(52px, 14vw, 68px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+  animation: cplTextShimmer 3.2s ease-in-out infinite;
+}
+.cpl-progress-pill {
+  width: 68px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.16);
+  overflow: hidden;
+}
+.cpl-progress-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 0 8px rgba(255,255,255,0.8);
+  transition: width 0.35s linear;
+}
+
+.cpl-times-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.68);
+  font-variant-numeric: tabular-nums;
+  animation: cplRiseIn 0.7s 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.cpl-times-line strong {
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.cpl-times-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.32);
+}
+.cpl-loc {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(255,255,255,0.38);
+  margin-top: -6px;
+  animation: cplRiseIn 0.75s 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Location prompt banner (subtle, non-intrusive when unlocked) */
+#carbon-loc-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  max-width: 460px;
+  margin: 0 auto;
+  z-index: 950;
+  background: #FFFFFF;
+  color: #000000;
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+  animation: cplFadeZoomIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#carbon-loc-banner .clb-text { font-size: 12px; line-height: 1.35; }
+#carbon-loc-banner .clb-text strong { display: block; font-size: 13px; color: #000000; }
+#carbon-loc-banner .clb-actions { display: flex; gap: 6px; flex-shrink: 0; }
+#carbon-loc-banner button {
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #000000;
+}
+#carbon-loc-banner .clb-allow { background: #000000; color: #FFFFFF; }
+#carbon-loc-banner .clb-skip { background: #FFFFFF; color: #000000; }
+</style>
+<script id="carbon-prayer-lock-prerender">
+/* =====================================================================
+   CARBON v6.8.0 — PRAYER TIME LOCK ENGINE (RUNS BEFORE APP RENDERS)
+   - Uses Adhan library when loaded + instant offline solar-angle Adhan math
+   - Regional calculation method auto-detection
+   - Friday Dhuhr -> "Jumu'ah"
+   - Per-prayer ± minute adjustments
+   - Server-synced clock (resistant to phone clock tampering)
+   - Full freeze (clicks, touch, scroll, keyboard, Escape, back button)
+   - Rejects mutating backend requests while locked
+   - Developer-only 1-minute fake prayer lock (persists across refreshes)
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var LOCK_DURATION_MS = 15 * 60 * 1000; // 15 minutes
+  var DEV_LOCK_DURATION_MS = 60 * 1000;  // 1 minute (developer testing)
+  var ISLAMIC_STORAGE_KEY = 'carbon_islamic_v5';
+  var SERVER_OFFSET_KEY = 'carbon_server_time_offset_v1';
+  var DEV_LOCK_KEY = 'carbon_prayer_lock_dev_v1';
+  var LOC_ASKED_KEY = 'carbon_prayer_loc_asked_v1';
+  var DEFAULT_FALLBACK = { city: 'Colombo', country: 'Sri Lanka', lat: 6.9271, lng: 79.8612, method: 1, school: 0 };
+  var PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  var SUPABASE_HOST = 'smnkeirtheqgmrnthkiz.supabase.co';
+
+  // Regional method mapping (AlAdhan / Adhan IDs)
+  // 1=Karachi, 2=ISNA, 3=MWL, 4=UmmAlQura, 5=Egyptian, 7=Tehran, 8=Gulf, 11=Singapore, 13=Turkey
+  var METHOD_PARAMS = {
+    1:  { name: 'Karachi',     fajr: 18,   isha: 18,   ishaInterval: 0,  maghribOffset: 0 },
+    2:  { name: 'ISNA',        fajr: 15,   isha: 15,   ishaInterval: 0,  maghribOffset: 0 },
+    3:  { name: 'MWL',         fajr: 18,   isha: 17,   ishaInterval: 0,  maghribOffset: 0 },
+    4:  { name: 'UmmAlQura',   fajr: 18.5, isha: 0,    ishaInterval: 90, maghribOffset: 0 },
+    5:  { name: 'Egyptian',    fajr: 19.5, isha: 17.5, ishaInterval: 0,  maghribOffset: 0 },
+    7:  { name: 'Tehran',      fajr: 17.7, isha: 14,   ishaInterval: 0,  maghribOffset: 0 },
+    8:  { name: 'Gulf',        fajr: 19.5, isha: 0,    ishaInterval: 90, maghribOffset: 0 },
+    11: { name: 'Singapore',   fajr: 20,   isha: 18,   ishaInterval: 0,  maghribOffset: 0 },
+    13: { name: 'Turkey',      fajr: 18,   isha: 17,   ishaInterval: 0,  maghribOffset: 0 }
+  };
+
+  function detectMethodForRegion(country, lat, lng) {
+    var c = String(country || '').toLowerCase();
+    if (/sri lanka|india|pakistan|bangladesh|nepal|afghanistan|maldives/.test(c)) return 1; // Karachi
+    if (/saudi|makkah|mecca|medina|madinah|yemen/.test(c)) return 4; // Umm al-Qura
+    if (/united arab emirates|uae|dubai|abu dhabi|qatar|bahrain|kuwait|oman/.test(c)) return 8; // Gulf
+    if (/egypt|sudan|libya/.test(c)) return 5; // Egyptian
+    if (/singapore|malaysia|indonesia|brunei/.test(c)) return 11; // MUIS / SE Asia
+    if (/turkey|türkiye|turkiye/.test(c)) return 13; // Diyanet
+    if (/iran/.test(c)) return 7; // Tehran
+    if (/united states|usa|canada|north america|mexico/.test(c)) return 2; // ISNA
+    // Coordinate heuristic fallback
+    if (typeof lat === 'number' && typeof lng === 'number') {
+      if (lat >= 5 && lat <= 37 && lng >= 60 && lng <= 98) return 1; // South Asia (incl. Sri Lanka)
+      if (lat >= 12 && lat <= 32 && lng >= 34 && lng <= 60) return 4; // Arabian Peninsula
+      if (lat >= -10 && lat <= 8 && lng >= 95 && lng <= 141) return 11; // SE Asia
+      if (lat >= 24 && lat <= 60 && lng >= -140 && lng <= -52) return 2; // North America
+    }
+    return 3; // Muslim World League (global default)
+  }
+
+  function readSavedPrayerSettings() {
+    var base = Object.assign({}, DEFAULT_FALLBACK, { adjustments: { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 } });
+    try {
+      var raw = JSON.parse(localStorage.getItem(ISLAMIC_STORAGE_KEY) || '{}');
+      var p = raw && raw.prayer ? raw.prayer : {};
+      if (p.city) base.city = String(p.city);
+      if (p.country) base.country = String(p.country);
+      if (typeof p.lat === 'number' && isFinite(p.lat)) base.lat = p.lat;
+      if (typeof p.lng === 'number' && isFinite(p.lng)) base.lng = p.lng;
+      if (p.method != null && METHOD_PARAMS[Number(p.method)]) base.method = Number(p.method);
+      else base.method = detectMethodForRegion(base.country, base.lat, base.lng);
+      base.school = Number(p.school) === 1 ? 1 : 0;
+      if (p.adjustments && typeof p.adjustments === 'object') {
+        PRAYERS.forEach(function (k) {
+          var v = Number(p.adjustments[k]);
+          base.adjustments[k] = isFinite(v) ? Math.max(-60, Math.min(60, Math.round(v))) : 0;
+        });
+      }
+      base.methodAuto = p.methodAuto !== false;
+    } catch (_) {}
+    return base;
+  }
+
+  // Server time tracking (resistant to phone clock tampering)
+  var _serverState = { offsetMs: 0, syncedAtMs: 0, source: 'device' };
+  try {
+    var savedOff = JSON.parse(localStorage.getItem(SERVER_OFFSET_KEY) || 'null');
+    if (savedOff && typeof savedOff.offsetMs === 'number' && isFinite(savedOff.offsetMs)) {
+      _serverState.offsetMs = savedOff.offsetMs;
+      _serverState.syncedAtMs = Number(savedOff.syncedAtMs) || 0;
+      _serverState.source = savedOff.source || 'cached';
+    }
+  } catch (_) {}
+
+  function getServerNowMs() {
+    return Date.now() + _serverState.offsetMs;
+  }
+  function getServerNow() {
+    return new Date(getServerNowMs());
+  }
+  function saveServerOffset(serverMs, source) {
+    if (!isFinite(serverMs) || serverMs < 1577836800000) return;
+    _serverState.offsetMs = Math.round(serverMs - Date.now());
+    _serverState.syncedAtMs = Date.now();
+    _serverState.source = source || 'server';
+    try { localStorage.setItem(SERVER_OFFSET_KEY, JSON.stringify(_serverState)); } catch (_) {}
+    evaluateLock();
+  }
+
+  var _syncingTime = false;
+  function syncServerTime() {
+    if (_syncingTime || typeof window.fetch !== 'function') return Promise.resolve(false);
+    _syncingTime = true;
+    var reqStart = Date.now();
+    var nativeFetch = window.__carbonNativeFetch || window.fetch.bind(window);
+    // 1. Try Supabase RPC get_server_time if installed
+    var sbUrl = 'https://' + SUPABASE_HOST;
+    return nativeFetch(sbUrl + '/rest/v1/rpc/get_server_time', {
+      method: 'POST',
+      headers: {
+        'apikey': 'sb_publishable_QEcel91taErX9txH3FsO8A_dHU3QY-U',
+        'Content-Type': 'application/json'
+      },
+      body: '{}'
+    }).then(function (res) {
+      var dateHdr = res.headers && res.headers.get('Date');
+      var rtt = Math.max(0, Date.now() - reqStart) / 2;
+      if (res.ok) {
+        return res.json().then(function (val) {
+          var ms = NaN;
+          if (typeof val === 'number') ms = val;
+          else if (typeof val === 'string') ms = Date.parse(val);
+          else if (val && typeof val.epoch_ms === 'number') ms = val.epoch_ms;
+          else if (val && val.server_time) ms = Date.parse(val.server_time);
+          if (isFinite(ms)) {
+            saveServerOffset(ms + rtt, 'supabase-rpc');
+            return true;
+          }
+          if (dateHdr) {
+            var hms = Date.parse(dateHdr);
+            if (isFinite(hms)) { saveServerOffset(hms + rtt, 'supabase-header'); return true; }
+          }
+          return false;
+        });
+      }
+      if (dateHdr) {
+        var hms2 = Date.parse(dateHdr);
+        if (isFinite(hms2)) { saveServerOffset(hms2 + rtt, 'supabase-header'); return true; }
+      }
+      return false;
+    }).catch(function () {
+      // Fallback: HEAD request to Supabase or timeapi.io
+      return nativeFetch(sbUrl + '/rest/v1/', { method: 'HEAD', cache: 'no-store' })
+        .then(function (r) {
+          var dh = r.headers && r.headers.get('Date');
+          var rtt2 = Math.max(0, Date.now() - reqStart) / 2;
+          if (dh) {
+            var parsed = Date.parse(dh);
+            if (isFinite(parsed)) { saveServerOffset(parsed + rtt2, 'supabase-header'); return true; }
+          }
+          return false;
+        }).catch(function () {
+          return nativeFetch('https://timeapi.io/api/time/current/zone?timeZone=UTC', { cache: 'no-store' })
+            .then(function (r2) { return r2.json(); })
+            .then(function (j) {
+              var dt = j && j.dateTime ? Date.parse(j.dateTime + 'Z') : NaN;
+              if (isFinite(dt)) { saveServerOffset(dt, 'timeapi'); return true; }
+              return false;
+            }).catch(function () { return false; });
+        });
+    }).finally(function () {
+      _syncingTime = false;
+    });
+  }
+
+  // ---- Pure-JS astronomical Adhan engine (exact fallback before CDN loads / offline) ----
+  function dtr(d) { return d * Math.PI / 180; }
+  function rtd(r) { return r * 180 / Math.PI; }
+  function fixAngle(a) { return a - 360 * Math.floor(a / 360); }
+  function fixHour(h) { return h - 24 * Math.floor(h / 24); }
+  function julianDate(year, month, day) {
+    if (month <= 2) { year -= 1; month += 12; }
+    var A = Math.floor(year / 100);
+    var B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5;
+  }
+  function sunPosition(jd) {
+    var D = jd - 2451545.0;
+    var g = fixAngle(357.529 + 0.98560028 * D);
+    var q = fixAngle(280.459 + 0.98564736 * D);
+    var L = fixAngle(q + 1.915 * Math.sin(dtr(g)) + 0.020 * Math.sin(dtr(2 * g)));
+    var e = 23.439 - 0.00000036 * D;
+    var RA = rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(L)), Math.cos(dtr(L)))) / 15;
+    var eqt = q / 15 - fixHour(RA);
+    var decl = rtd(Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(L))));
+    return { decl: decl, eqt: eqt };
+  }
+  function solarHourAngle(jd, lat, angle) {
+    var decl = sunPosition(jd).decl;
+    var num = -Math.sin(dtr(angle)) - Math.sin(dtr(lat)) * Math.sin(dtr(decl));
+    var den = Math.cos(dtr(lat)) * Math.cos(dtr(decl));
+    var cosH = num / den;
+    if (cosH < -1) return 12;
+    if (cosH > 1) return 0;
+    return rtd(Math.acos(cosH)) / 15;
+  }
+  function asrHourAngle(jd, lat, shadowFactor) {
+    var decl = sunPosition(jd).decl;
+    var angle = -rtd(Math.atan(1 / (shadowFactor + Math.tan(Math.abs(dtr(lat - decl))))));
+    return solarHourAngle(jd, lat, angle);
+  }
+  function roundToMinute(dateObj) {
+    var d = new Date(dateObj.getTime());
+    if (d.getSeconds() >= 30) d.setMinutes(d.getMinutes() + 1);
+    d.setSeconds(0, 0);
+    return d;
+  }
+
+  function calculatePrayerTimesLocal(dateObj, lat, lng, methodId, school, adjustments) {
+    var params = METHOD_PARAMS[Number(methodId)] || METHOD_PARAMS[3];
+    var adj = adjustments || {};
+    var y = dateObj.getFullYear();
+    var m = dateObj.getMonth() + 1;
+    var day = dateObj.getDate();
+
+    // 1. Prefer official window.adhan library when loaded
+    if (window.adhan && typeof window.adhan.PrayerTimes === 'function' && window.adhan.Coordinates) {
+      try {
+        var coords = new window.adhan.Coordinates(lat, lng);
+        var adhanParams;
+        switch (Number(methodId)) {
+          case 1:  adhanParams = window.adhan.CalculationMethod.Karachi(); break;
+          case 2:  adhanParams = window.adhan.CalculationMethod.NorthAmerica(); break;
+          case 4:  adhanParams = window.adhan.CalculationMethod.UmmAlQura(); break;
+          case 5:  adhanParams = window.adhan.CalculationMethod.Egyptian(); break;
+          case 7:  adhanParams = window.adhan.CalculationMethod.Tehran(); break;
+          case 8:  adhanParams = window.adhan.CalculationMethod.Dubai(); break;
+          case 11: adhanParams = window.adhan.CalculationMethod.Singapore(); break;
+          case 13: adhanParams = window.adhan.CalculationMethod.Turkey(); break;
+          default: adhanParams = window.adhan.CalculationMethod.MuslimWorldLeague(); break;
+        }
+        adhanParams.madhab = Number(school) === 1 ? window.adhan.Madhab.Hanafi : window.adhan.Madhab.Shafi;
+        if (adhanParams.adjustments) {
+          adhanParams.adjustments.fajr = Number(adj.Fajr) || 0;
+          adhanParams.adjustments.dhuhr = Number(adj.Dhuhr) || 0;
+          adhanParams.adjustments.asr = Number(adj.Asr) || 0;
+          adhanParams.adjustments.maghrib = Number(adj.Maghrib) || 0;
+          adhanParams.adjustments.isha = Number(adj.Isha) || 0;
+        }
+        var pt = new window.adhan.PrayerTimes(coords, new Date(y, m - 1, day), adhanParams);
+        return {
+          Fajr: roundToMinute(pt.fajr),
+          Sunrise: roundToMinute(pt.sunrise),
+          Dhuhr: roundToMinute(pt.dhuhr),
+          Asr: roundToMinute(pt.asr),
+          Maghrib: roundToMinute(pt.maghrib),
+          Isha: roundToMinute(pt.isha),
+          engine: 'adhan-lib'
+        };
+      } catch (_) {}
+    }
+
+    // 2. Fallback: exact astronomical calculation matching Adhan library
+    var tzOffsetHours = -dateObj.getTimezoneOffset() / 60;
+    var jd0 = julianDate(y, m, day) - lng / (15 * 24);
+    var noon = fixHour(12 - sunPosition(jd0 + 0.5).eqt);
+    var dhuhrH = noon + tzOffsetHours - lng / 15;
+    var sunriseH = dhuhrH - solarHourAngle(jd0 + 0.25, lat, 0.833);
+    var sunsetH = dhuhrH + solarHourAngle(jd0 + 0.75, lat, 0.833);
+    var fajrH = dhuhrH - solarHourAngle(jd0 + 0.2, lat, params.fajr);
+    var asrH = dhuhrH + asrHourAngle(jd0 + 0.6, lat, Number(school) === 1 ? 2 : 1);
+    var maghribH = sunsetH + (params.maghribOffset || 0) / 60;
+    var ishaH = params.ishaInterval > 0
+      ? maghribH + params.ishaInterval / 60
+      : dhuhrH + solarHourAngle(jd0 + 0.85, lat, params.isha);
+
+    function hoursToDate(h, adjMin) {
+      var base = new Date(y, m - 1, day, 0, 0, 0, 0);
+      var totalMin = Math.round(h * 60) + (Number(adjMin) || 0);
+      base.setMinutes(totalMin);
+      return base;
+    }
+
+    return {
+      Fajr: hoursToDate(fajrH, adj.Fajr),
+      Sunrise: hoursToDate(sunriseH, 0),
+      Dhuhr: hoursToDate(dhuhrH, adj.Dhuhr),
+      Asr: hoursToDate(asrH, adj.Asr),
+      Maghrib: hoursToDate(maghribH, adj.Maghrib),
+      Isha: hoursToDate(ishaH, adj.Isha),
+      engine: 'adhan-solar-fallback'
+    };
+  }
+
+  function getPrayerDisplayName(key, dateObj) {
+    if (key === 'Dhuhr' && dateObj && dateObj.getDay() === 5) return "Jumu'ah";
+    return key;
+  }
+
+  function formatHHMM24(d) {
+    if (!d) return '--:--';
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function formatTime12(d) {
+    if (!d) return '--:--';
+    var h = d.getHours();
+    var m = String(d.getMinutes()).padStart(2, '0');
+    var ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return h + ':' + m + ' ' + ampm;
+  }
+
+  function formatTime12WithSec(d) {
+    if (!d) return '--:--:--';
+    var h = d.getHours();
+    var m = String(d.getMinutes()).padStart(2, '0');
+    var s = String(d.getSeconds()).padStart(2, '0');
+    var ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return h + ':' + m + ':' + s + ' ' + ampm;
+  }
+
+  function formatMMSS(ms) {
+    if (ms < 0) ms = 0;
+    var totalSec = Math.ceil(ms / 1000);
+    var mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    var ss = String(totalSec % 60).padStart(2, '0');
+    return mm + ':' + ss;
+  }
+
+  // ---- Developer Test Lock (1-minute fake prayer time) ----
+  function readDevLock() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(DEV_LOCK_KEY) || 'null');
+      if (!raw || typeof raw.startMs !== 'number') return null;
+      var duration = Number(raw.durationMs) || DEV_LOCK_DURATION_MS;
+      return {
+        prayerKey: raw.prayerKey || 'Maghrib',
+        displayName: raw.displayName || raw.prayerKey || 'Maghrib',
+        startMs: raw.startMs,
+        durationMs: duration,
+        endMs: raw.startMs + duration,
+        isDevTest: true
+      };
+    } catch (_) { return null; }
+  }
+
+  function getActiveLock() {
+    var nowMs = getServerNowMs();
+    var nowDate = new Date(nowMs);
+
+    // 1. Check developer test lock first (persists across refreshes!)
+    var dev = readDevLock();
+    if (dev) {
+      if (nowMs >= dev.startMs && nowMs < dev.endMs) {
+        return dev;
+      }
+      // Clean up expired test lock automatically
+      if (nowMs >= dev.endMs) {
+        try { localStorage.removeItem(DEV_LOCK_KEY); } catch (_) {}
+      }
+    }
+
+    // 2. Check real prayer times (today + yesterday in case lock crosses midnight)
+    var cfg = readSavedPrayerSettings();
+    var days = [
+      new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() - 1),
+      new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate())
+    ];
+    for (var di = 0; di < days.length; di++) {
+      var dayDate = days[di];
+      var pt = calculatePrayerTimesLocal(dayDate, cfg.lat, cfg.lng, cfg.method, cfg.school, cfg.adjustments);
+      for (var pi = 0; pi < PRAYERS.length; pi++) {
+        var key = PRAYERS[pi];
+        var startDate = pt[key];
+        if (!startDate) continue;
+        var startMs = startDate.getTime();
+        var endMs = startMs + LOCK_DURATION_MS;
+        if (nowMs >= startMs && nowMs < endMs) {
+          return {
+            prayerKey: key,
+            displayName: getPrayerDisplayName(key, startDate),
+            startMs: startMs,
+            endMs: endMs,
+            durationMs: LOCK_DURATION_MS,
+            city: cfg.city,
+            country: cfg.country,
+            isDevTest: false
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  // ---- Freeze & Overlay Management ----
+  var _isLocked = false;
+  var _activeLock = null;
+  var _overlayEl = null;
+  var _countdownTimer = null;
+  var _exitTimer = null;
+  var _historyTrapActive = false;
+
+  function blockEvent(e) {
+    if (!_isLocked) return;
+    if (e.type === 'keydown' || e.type === 'keypress' || e.type === 'keyup') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+      return false;
+    }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    e.stopPropagation();
+    return false;
+  }
+
+  function handlePopState() {
+    if (!_isLocked) return;
+    try { history.pushState({ cplLock: true }, '', window.location.href); } catch (_) {}
+  }
+
+  var BLOCKED_EVENTS = [
+    'click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup',
+    'touchstart', 'touchmove', 'touchend', 'wheel', 'contextmenu',
+    'keydown', 'keypress', 'keyup', 'submit'
+  ];
+
+  function attachFreezeListeners() {
+    BLOCKED_EVENTS.forEach(function (ev) {
+      window.addEventListener(ev, blockEvent, { capture: true, passive: false });
+    });
+    window.addEventListener('popstate', handlePopState, true);
+    if (!_historyTrapActive) {
+      try {
+        history.pushState({ cplLock: true }, '', window.location.href);
+        _historyTrapActive = true;
+      } catch (_) {}
+    }
+  }
+
+  function detachFreezeListeners() {
+    BLOCKED_EVENTS.forEach(function (ev) {
+      window.removeEventListener(ev, blockEvent, { capture: true, passive: false });
+    });
+    window.removeEventListener('popstate', handlePopState, true);
+    _historyTrapActive = false;
+  }
+
+  function setAppInert(locked) {
+    var ids = ['app-shell', 'auth-root', 'modal-root', 'bottom-nav', 'toast-stack', 'carbon-loc-banner'];
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (locked) {
+        el.setAttribute('aria-hidden', 'true');
+        try { el.inert = true; } catch (_) {}
+      } else {
+        el.removeAttribute('aria-hidden');
+        try { el.inert = false; } catch (_) {}
+      }
+    });
+  }
+
+  function buildOverlay(lock) {
+    var el = document.createElement('div');
+    el.id = 'carbon-prayer-lock';
+    el.setAttribute('role', 'alertdialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-live', 'assertive');
+
+    var startD = new Date(lock.startMs);
+    var endD = new Date(lock.endMs);
+    var locText = (lock.city ? lock.city : 'Colombo') + (lock.country ? ', ' + lock.country : '');
+    var syncLabel = _serverState.source === 'device' ? 'Device clock (syncing server time…)' : 'Server-verified time';
+
+    el.innerHTML =
+      '<div class="cpl-aura" aria-hidden="true"></div>' +
+      '<div class="cpl-inner">' +
+        '<div class="cpl-clock" id="cpl-live-clock">' + formatTime12WithSec(getServerNow()) + '</div>' +
+        (lock.isDevTest ? '<div class="cpl-dev-badge">Test · 1 min</div>' : '') +
+        '<h1 class="cpl-title">\u26A0\uFE0F It\'s time for ' + escapeHtml(lock.displayName) + ' prayer</h1>' +
+        '<div class="cpl-orb-stage">' +
+          '<img class="cpl-orb-gif" src="./prayer-lock-orb.gif" alt="" />' +
+          '<div class="cpl-ring-spinner"></div>' +
+          '<div class="cpl-ring-orb"></div>' +
+          '<div class="cpl-ring-center">' +
+            '<div class="cpl-countdown" id="cpl-countdown-text">' + formatMMSS(lock.endMs - getServerNowMs()) + '</div>' +
+            '<div class="cpl-progress-pill"><div class="cpl-progress-fill" id="cpl-progress-fill"></div></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cpl-times-line">' +
+          '<span>Azan <strong id="cpl-azan-time">' + formatTime12(startD) + '</strong></span>' +
+          '<span class="cpl-times-dot"></span>' +
+          '<span>Unlocks <strong id="cpl-unlock-time">' + formatTime12(endD) + '</strong></span>' +
+        '</div>' +
+        '<div class="cpl-loc">' + escapeHtml(locText) + '</div>' +
+      '</div>';
+    return el;
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function showLock(lock) {
+    if (_exitTimer) { clearTimeout(_exitTimer); _exitTimer = null; }
+    _activeLock = lock;
+    _isLocked = true;
+    document.documentElement.classList.add('cpl-locked');
+    setAppInert(true);
+
+    if (!_overlayEl || !document.documentElement.contains(_overlayEl)) {
+      _overlayEl = buildOverlay(lock);
+      // Mount on documentElement if body doesn't exist yet (pre-render in <head>!)
+      (document.body || document.documentElement).appendChild(_overlayEl);
+    } else {
+      _overlayEl.classList.remove('cpl-exiting');
+      var titleEl = _overlayEl.querySelector('.cpl-title');
+      if (titleEl) titleEl.textContent = "\u26A0\uFE0F It's time for " + lock.displayName + " prayer";
+      var azEl = _overlayEl.querySelector('#cpl-azan-time');
+      if (azEl) azEl.textContent = formatTime12(new Date(lock.startMs));
+      var ulEl = _overlayEl.querySelector('#cpl-unlock-time');
+      if (ulEl) ulEl.textContent = formatTime12(new Date(lock.endMs));
+    }
+
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      try { document.activeElement.blur(); } catch (_) {}
+    }
+
+    attachFreezeListeners();
+    updateCountdownTick();
+
+    if (!_countdownTimer) {
+      _countdownTimer = setInterval(updateCountdownTick, 250);
+    }
+  }
+
+  function hideLock() {
+    if (!_isLocked) return;
+    _isLocked = false;
+    _activeLock = null;
+    if (_countdownTimer) { clearInterval(_countdownTimer); _countdownTimer = null; }
+    detachFreezeListeners();
+
+    if (_overlayEl) {
+      var elToRemove = _overlayEl;
+      elToRemove.classList.add('cpl-exiting');
+      _exitTimer = setTimeout(function () {
+        if (elToRemove.parentNode) elToRemove.parentNode.removeChild(elToRemove);
+        if (_overlayEl === elToRemove) _overlayEl = null;
+        document.documentElement.classList.remove('cpl-locked');
+        setAppInert(false);
+        if (typeof window.updateHomePrayerCard === 'function') window.updateHomePrayerCard();
+      }, 460);
+    } else {
+      document.documentElement.classList.remove('cpl-locked');
+      setAppInert(false);
+    }
+  }
+
+  function updateCountdownTick() {
+    if (!_isLocked || !_activeLock) return;
+    var leftMs = _activeLock.endMs - getServerNowMs();
+    if (leftMs <= 0) {
+      hideLock();
+      // Immediately re-check in case another prayer lock is active (back-to-back dev test)
+      setTimeout(evaluateLock, 520);
+      return;
+    }
+    var cdEl = document.getElementById('cpl-countdown-text');
+    if (cdEl) cdEl.textContent = formatMMSS(leftMs);
+    var ckEl = document.getElementById('cpl-live-clock');
+    if (ckEl) ckEl.textContent = formatTime12WithSec(getServerNow());
+    var pgEl = document.getElementById('cpl-progress-fill');
+    if (pgEl && _activeLock.durationMs > 0) {
+      var pct = Math.max(0, Math.min(100, (leftMs / _activeLock.durationMs) * 100));
+      pgEl.style.width = pct.toFixed(1) + '%';
+    }
+    var snEl = document.getElementById('cpl-sync-note');
+    if (snEl) {
+      var txt = _serverState.source === 'device' ? 'Device clock (syncing server time…)' : 'Server-verified time';
+      snEl.innerHTML = '<span class="cpl-sync-dot"></span><span>' + txt + '</span>';
+    }
+  }
+
+  function evaluateLock() {
+    var lock = getActiveLock();
+    if (lock) {
+      // Ensure overlay moves into <body> once body is ready
+      if (_overlayEl && document.body && _overlayEl.parentNode !== document.body) {
+        document.body.appendChild(_overlayEl);
+      }
+      showLock(lock);
+    } else if (_isLocked) {
+      hideLock();
+    }
+  }
+
+  // ---- Block mutating backend (Supabase) actions during prayer lock ----
+  if (typeof window.fetch === 'function' && !window.__carbonNativeFetch) {
+    window.__carbonNativeFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      try {
+        var url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+        var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+        var isSupabase = url.indexOf(SUPABASE_HOST) !== -1;
+        var isAuthOrTime = url.indexOf('/auth/v1/') !== -1 || url.indexOf('get_server_time') !== -1;
+        if (_isLocked && isSupabase && !isAuthOrTime && method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+          var errMsg = 'App is paused for ' + ((_activeLock && _activeLock.displayName) || 'prayer') + ' prayer.';
+          return Promise.resolve(new Response(JSON.stringify({ message: errMsg, code: 'PRAYER_LOCK_ACTIVE' }), {
+            status: 423,
+            statusText: 'Locked',
+            headers: { 'Content-Type': 'application/json' }
+          }));
+        }
+      } catch (_) {}
+      return window.__carbonNativeFetch(input, init);
+    };
+  }
+
+  // Expose public API for Carbon app integration
+  window.CarbonPrayerLock = {
+    LOCK_DURATION_MS: LOCK_DURATION_MS,
+    DEV_LOCK_DURATION_MS: DEV_LOCK_DURATION_MS,
+    PRAYERS: PRAYERS,
+    METHOD_PARAMS: METHOD_PARAMS,
+    DEFAULT_FALLBACK: DEFAULT_FALLBACK,
+    detectMethodForRegion: detectMethodForRegion,
+    calculatePrayerTimesLocal: calculatePrayerTimesLocal,
+    getPrayerDisplayName: getPrayerDisplayName,
+    getServerNow: getServerNow,
+    getServerNowMs: getServerNowMs,
+    getServerSource: function () { return _serverState.source; },
+    syncServerTime: syncServerTime,
+    formatHHMM24: formatHHMM24,
+    formatTime12: formatTime12,
+    getActiveLock: getActiveLock,
+    isLocked: function () { return _isLocked; },
+    evaluateLock: evaluateLock,
+    setDevTestLock: function (prayerKey, startMs, durationMs) {
+      var dur = Number(durationMs) || DEV_LOCK_DURATION_MS;
+      var sMs = typeof startMs === 'number' ? startMs : getServerNowMs();
+      var dName = prayerKey === 'Dhuhr' && new Date(sMs).getDay() === 5 ? "Jumu'ah" : prayerKey;
+      var payload = {
+        prayerKey: prayerKey || 'Maghrib',
+        displayName: dName || prayerKey || 'Maghrib',
+        startMs: sMs,
+        durationMs: dur
+      };
+      try { localStorage.setItem(DEV_LOCK_KEY, JSON.stringify(payload)); } catch (_) {}
+      evaluateLock();
+      return payload;
+    },
+    getDevTestLock: readDevLock,
+    clearDevTestLock: function () {
+      try { localStorage.removeItem(DEV_LOCK_KEY); } catch (_) {}
+      evaluateLock();
+    },
+    getLocAsked: function () {
+      try { return localStorage.getItem(LOC_ASKED_KEY) === '1'; } catch (_) { return false; }
+    },
+    setLocAsked: function () {
+      try { localStorage.setItem(LOC_ASKED_KEY, '1'); } catch (_) {}
+    }
+  };
+
+  // Run synchronous pre-render check IMMEDIATELY before app renders!
+  evaluateLock();
+
+  // Re-attach inert on DOMContentLoaded and run periodic checks
+  document.addEventListener('DOMContentLoaded', function () {
+    evaluateLock();
+    if (_isLocked && _overlayEl && document.body && _overlayEl.parentNode !== document.body) {
+      document.body.appendChild(_overlayEl);
+    }
+  });
+
+  // Check every second so the popup triggers right at azan time
+  setInterval(evaluateLock, 1000);
+  // Sync server time immediately and every 60 seconds + on tab focus/visibility
+  syncServerTime();
+  setInterval(syncServerTime, 60000);
+  window.addEventListener('focus', function () { syncServerTime(); evaluateLock(); });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { syncServerTime(); evaluateLock(); }
+  });
+  // Re-evaluate if another tab sets or clears a dev lock or prayer settings
+  window.addEventListener('storage', function (e) {
+    if (e.key === DEV_LOCK_KEY || e.key === ISLAMIC_STORAGE_KEY || e.key === SERVER_OFFSET_KEY) {
+      evaluateLock();
+    }
+  });
+})();
+</script>
+
 </head>
 <body>
 
@@ -10917,7 +11942,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '6.7.0';
+const CARBON_APP_VERSION = '6.8.0';
 
 /* =========================================================
    CLOUD SETTINGS SYNC (Supabase user_settings table)
@@ -14241,12 +15266,12 @@ function saveIslamicState() {
 
 function todayISO() { return new Date().toISOString().slice(0, 10); }
 
-/* ---------------- STEP 2: PRAYER TIMES & QIBLA (AlAdhan API) ---------------- */
+/* ---------------- STEP 2: PRAYER TIMES & QIBLA (Adhan Library + Lock) ---------------- */
 const PRAYER_METHODS = [
+  [1, 'Univ. of Islamic Sciences (Karachi)'],
   [3, 'Muslim World League (MWL)'],
   [2, 'ISNA (North America)'],
   [4, 'Umm al-Qura (Makkah)'],
-  [1, 'Univ. of Islamic Sciences (Karachi)'],
   [5, 'Egyptian General Authority'],
   [7, 'Tehran'],
   [8, 'Gulf Region'],
@@ -14255,27 +15280,105 @@ const PRAYER_METHODS = [
 ];
 const PRAYER_ORDER = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
+function ensurePrayerDefaults() {
+  const p = islamicState.prayer;
+  if (!p) return;
+  if (!p.city) p.city = 'Colombo';
+  if (!p.country) p.country = 'Sri Lanka';
+  if (typeof p.lat !== 'number' || !isFinite(p.lat)) p.lat = 6.9271;
+  if (typeof p.lng !== 'number' || !isFinite(p.lng)) p.lng = 79.8612;
+  if (!p.adjustments || typeof p.adjustments !== 'object') {
+    p.adjustments = { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 };
+  }
+  PRAYER_ORDER.forEach(k => {
+    const v = Number(p.adjustments[k]);
+    p.adjustments[k] = isFinite(v) ? Math.max(-60, Math.min(60, Math.round(v))) : 0;
+  });
+  if (p.method == null || p.methodAuto !== false) {
+    if (window.CarbonPrayerLock) {
+      p.method = window.CarbonPrayerLock.detectMethodForRegion(p.country, p.lat, p.lng);
+    } else if (p.method == null) {
+      p.method = 1;
+    }
+  }
+  if (typeof p.school !== 'number') p.school = 0;
+}
+ensurePrayerDefaults();
+
+function getPrayerLabel(name, dateObj) {
+  const d = dateObj || (window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date());
+  if (name === 'Dhuhr' && d.getDay() === 5) return "Jumu'ah";
+  return name;
+}
+
+function getComputedTodayPrayerDates(dateObj) {
+  ensurePrayerDefaults();
+  const p = islamicState.prayer;
+  const now = dateObj || (window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date());
+  if (window.CarbonPrayerLock) {
+    return window.CarbonPrayerLock.calculatePrayerTimesLocal(now, p.lat, p.lng, p.method, p.school, p.adjustments);
+  }
+  return null;
+}
+
 function parseHHMMToDate(hhmm) {
   const clean = String(hhmm || '').split(' ')[0];
   const [h, m] = clean.split(':').map(Number);
   if (Number.isNaN(h) || Number.isNaN(m)) return null;
-  const d = new Date();
+  const d = window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date();
   d.setHours(h, m, 0, 0);
   return d;
 }
 
 function getNextPrayerInfo() {
+  ensurePrayerDefaults();
+  const now = window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date();
+  const pt = getComputedTodayPrayerDates(now);
+  if (pt) {
+    for (const name of PRAYER_ORDER) {
+      const dt = pt[name];
+      if (!dt) continue;
+      // If currently inside a prayer lock window (0..15 min), highlight that active prayer
+      const diffMs = now.getTime() - dt.getTime();
+      if (diffMs >= 0 && diffMs < 15 * 60 * 1000) {
+        return {
+          key: name,
+          name: getPrayerLabel(name, dt),
+          time: window.CarbonPrayerLock.formatTime12(dt),
+          time24: window.CarbonPrayerLock.formatHHMM24(dt),
+          ms: 0,
+          isActive: true
+        };
+      }
+      if (dt > now) {
+        return {
+          key: name,
+          name: getPrayerLabel(name, dt),
+          time: window.CarbonPrayerLock.formatTime12(dt),
+          time24: window.CarbonPrayerLock.formatHHMM24(dt),
+          ms: dt.getTime() - now.getTime(),
+          isActive: false
+        };
+      }
+    }
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const ptTomorrow = getComputedTodayPrayerDates(tomorrow);
+    if (ptTomorrow && ptTomorrow.Fajr) {
+      return {
+        key: 'Fajr',
+        name: 'Fajr',
+        time: window.CarbonPrayerLock.formatTime12(ptTomorrow.Fajr),
+        time24: window.CarbonPrayerLock.formatHHMM24(ptTomorrow.Fajr),
+        ms: ptTomorrow.Fajr.getTime() - now.getTime(),
+        isActive: false
+      };
+    }
+  }
   const t = islamicState.prayer.timings;
   if (!t) return null;
-  const now = new Date();
   for (const name of PRAYER_ORDER) {
     const dt = parseHHMMToDate(t[name]);
-    if (dt && dt > now) return { name, time: String(t[name]).split(' ')[0], ms: dt - now };
-  }
-  const fajr = parseHHMMToDate(t.Fajr);
-  if (fajr) {
-    fajr.setDate(fajr.getDate() + 1);
-    return { name: 'Fajr', time: String(t.Fajr).split(' ')[0], ms: fajr - now };
+    if (dt && dt > now) return { key: name, name: getPrayerLabel(name, dt), time: String(t[name]).split(' ')[0], ms: dt - now, isActive: false };
   }
   return null;
 }
@@ -14290,13 +15393,16 @@ function formatCountdown(ms) {
 }
 
 function isInPrayerMuteWindow() {
-  if (!islamicState.prayer.muteEnabled || !islamicState.prayer.timings) return false;
-  const now = Date.now();
+  if (window.CarbonPrayerLock && window.CarbonPrayerLock.isLocked()) return true;
+  if (!islamicState.prayer.muteEnabled) return false;
+  const now = window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNowMs() : Date.now();
+  const pt = getComputedTodayPrayerDates();
+  if (!pt) return false;
   for (const name of PRAYER_ORDER) {
-    const dt = parseHHMMToDate(islamicState.prayer.timings[name]);
+    const dt = pt[name];
     if (!dt) continue;
     const diffMin = (now - dt.getTime()) / 60000;
-    if (diffMin >= 0 && diffMin <= 20) return true;
+    if (diffMin >= 0 && diffMin <= 15) return true;
   }
   return false;
 }
@@ -14312,32 +15418,144 @@ function computeQiblaBearing(lat, lng) {
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
-async function fetchPrayerTimes(force = false) {
-  const p = islamicState.prayer;
-  if (!force && p.timings && p.fetchedDate === todayISO()) { updateHomePrayerCard(); return p.timings; }
+async function reverseGeocodeCoords(lat, lng) {
   try {
-    let url = '';
-    if (p.lat != null && p.lng != null) {
-      url = `https://api.aladhan.com/v1/timings?latitude=${p.lat}&longitude=${p.lng}&method=${p.method}&school=${p.school}`;
-    } else {
-      url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(p.city || 'Colombo')}&country=${encodeURIComponent(p.country || 'Sri Lanka')}&method=${p.method}&school=${p.school}`;
+    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);
+    if (res.ok) {
+      const j = await res.json();
+      const city = j.city || j.locality || j.principalSubdivision || '';
+      const country = j.countryName || '';
+      if (city || country) return { city: city || 'Current Location', country: country || '' };
     }
-    const res = await fetch(url);
-    const json = await res.json();
-    if (json && json.data && json.data.timings) {
-      p.timings = json.data.timings;
-      if (json.data.meta) {
-        p.lat = json.data.meta.latitude;
-        p.lng = json.data.meta.longitude;
+  } catch (_) {}
+  return { city: 'Current Location', country: '' };
+}
+
+async function geocodeCityCountry(city, country) {
+  try {
+    const q = encodeURIComponent([city, country].filter(Boolean).join(', '));
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${q}`);
+    if (res.ok) {
+      const arr = await res.json();
+      if (Array.isArray(arr) && arr[0]) {
+        return { lat: parseFloat(arr[0].lat), lng: parseFloat(arr[0].lon) };
       }
-      p.fetchedDate = todayISO();
-      saveIslamicState();
-      updateHomePrayerCard();
-      return p.timings;
+    }
+  } catch (_) {}
+  // Fallback to AlAdhan meta lookup for city coordinates
+  try {
+    const res2 = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city || 'Colombo')}&country=${encodeURIComponent(country || 'Sri Lanka')}&method=${islamicState.prayer.method || 1}`);
+    const j2 = await res2.json();
+    if (j2 && j2.data && j2.data.meta) {
+      return { lat: Number(j2.data.meta.latitude), lng: Number(j2.data.meta.longitude) };
     }
   } catch (_) {}
   return null;
 }
+
+async function fetchPrayerTimes(force = false) {
+  ensurePrayerDefaults();
+  const p = islamicState.prayer;
+  // Always compute locally via Adhan engine so lock screen and UI match 100%
+  const pt = getComputedTodayPrayerDates();
+  if (pt) {
+    const fm = (d) => window.CarbonPrayerLock ? window.CarbonPrayerLock.formatHHMM24(d) : '--:--';
+    p.timings = {
+      Fajr: fm(pt.Fajr),
+      Sunrise: fm(pt.Sunrise),
+      Dhuhr: fm(pt.Dhuhr),
+      Asr: fm(pt.Asr),
+      Maghrib: fm(pt.Maghrib),
+      Isha: fm(pt.Isha)
+    };
+    p.fetchedDate = todayISO();
+    saveIslamicState();
+    if (typeof window.updateHomePrayerCard === 'function') window.updateHomePrayerCard();
+    if (window.CarbonPrayerLock) window.CarbonPrayerLock.evaluateLock();
+    return p.timings;
+  }
+  return p.timings;
+}
+
+function requestDeviceLocationAndSync(silent = false) {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) {
+      if (!silent) toast('Location not supported on this device — using Colombo, Sri Lanka', 'info');
+      ensurePrayerDefaults();
+      fetchPrayerTimes(true);
+      resolve(false);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(async pos => {
+      ensurePrayerDefaults();
+      const p = islamicState.prayer;
+      p.lat = pos.coords.latitude;
+      p.lng = pos.coords.longitude;
+      const geo = await reverseGeocodeCoords(p.lat, p.lng);
+      p.city = geo.city || p.city || 'Current Location';
+      p.country = geo.country || p.country || '';
+      if (p.methodAuto !== false && window.CarbonPrayerLock) {
+        p.method = window.CarbonPrayerLock.detectMethodForRegion(p.country, p.lat, p.lng);
+      }
+      if (window.CarbonPrayerLock) window.CarbonPrayerLock.setLocAsked();
+      saveIslamicState();
+      await fetchPrayerTimes(true);
+      if (!silent) toast(`Location set to ${p.city}${p.country ? ', ' + p.country : ''}`, 'prayer-force');
+      resolve(true);
+    }, () => {
+      ensurePrayerDefaults();
+      const p = islamicState.prayer;
+      if (window.CarbonPrayerLock) window.CarbonPrayerLock.setLocAsked();
+      // Fallback to Colombo, Sri Lanka if denied and no custom city set
+      if (!p.city || p.city === 'Current Location') {
+        p.city = 'Colombo';
+        p.country = 'Sri Lanka';
+        p.lat = 6.9271;
+        p.lng = 79.8612;
+        p.method = 1;
+      }
+      saveIslamicState();
+      fetchPrayerTimes(true);
+      if (!silent) toast(`Location denied — using ${p.city}${p.country ? ', ' + p.country : ''}`, 'info');
+      resolve(false);
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
+  });
+}
+
+function showLocationPermissionBannerIfNeeded() {
+  if (!window.CarbonPrayerLock || window.CarbonPrayerLock.isLocked()) return;
+  if (window.CarbonPrayerLock.getLocAsked()) return;
+  if (document.getElementById('carbon-loc-banner')) return;
+  if (!navigator.geolocation) return;
+
+  const banner = document.createElement('div');
+  banner.id = 'carbon-loc-banner';
+  banner.innerHTML = `
+    <div class="clb-text">
+      <strong>Allow location for Azan times</strong>
+      <span>See your city and calculate accurate prayer times &amp; lock schedule. Fallback: Colombo, Sri Lanka.</span>
+    </div>
+    <div class="clb-actions">
+      <button type="button" class="clb-skip" id="clb-btn-skip">Use Default</button>
+      <button type="button" class="clb-allow" id="clb-btn-allow">Allow</button>
+    </div>
+  `;
+  document.body.appendChild(banner);
+  document.getElementById('clb-btn-allow')?.addEventListener('click', async () => {
+    banner.remove();
+    await requestDeviceLocationAndSync(false);
+  });
+  document.getElementById('clb-btn-skip')?.addEventListener('click', () => {
+    window.CarbonPrayerLock.setLocAsked();
+    ensurePrayerDefaults();
+    fetchPrayerTimes(true);
+    banner.remove();
+    toast('Using Colombo, Sri Lanka for prayer times', 'info');
+  });
+}
+
+// Prompt for location gently after app boots (if not locked and not asked yet)
+setTimeout(showLocationPermissionBannerIfNeeded, 2200);
 
 function updateHomePrayerCard() {
   const tEl = document.getElementById('hp-title');
@@ -14347,14 +15565,14 @@ function updateHomePrayerCard() {
   const next = getNextPrayerInfo();
   if (!next) {
     tEl.textContent = 'Prayer & Qibla';
-    sEl.textContent = `${islamicState.prayer.city || 'Set city'} · Tap Open`;
+    sEl.textContent = `${islamicState.prayer.city || 'Colombo'} · Tap Open`;
     cEl.textContent = '';
     return;
   }
   const muted = isInPrayerMuteWindow();
-  tEl.innerHTML = `<span class="prayer-live-dot"></span>${next.name} at ${next.time}${muted ? ' · Muted' : ''}`;
-  sEl.textContent = `${islamicState.prayer.city || 'Current location'} · ${islamicState.prayer.school === 1 ? 'Hanafi' : 'Standard'}`;
-  cEl.textContent = formatCountdown(next.ms);
+  tEl.innerHTML = `<span class="prayer-live-dot"></span>${next.name} at ${next.time}${muted ? ' · Locked' : ''}`;
+  sEl.textContent = `${islamicState.prayer.city || 'Colombo'} · ${islamicState.prayer.school === 1 ? 'Hanafi' : 'Standard'}`;
+  cEl.textContent = next.isActive ? 'NOW' : formatCountdown(next.ms);
 }
 
 let _qiblaListener = null;
@@ -14410,18 +15628,20 @@ function triggerPrayerAlert(name, timeStr, isTest = false) {
 
 function checkPrayerTimeAlerts() {
   const p = islamicState.prayer;
-  if (!p || !p.alertsEnabled || !p.timings) return;
-  const now = new Date();
+  if (!p || !p.alertsEnabled) return;
+  const now = window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date();
+  const pt = getComputedTodayPrayerDates(now);
+  if (!pt) return;
   const today = todayISO();
   for (const name of PRAYER_ORDER) {
-    const dt = parseHHMMToDate(p.timings[name]);
+    const dt = pt[name];
     if (!dt) continue;
-    const diffSec = (now - dt) / 1000;
+    const diffSec = (now.getTime() - dt.getTime()) / 1000;
     const alertKey = `${today}:${name}`;
     if (diffSec >= 0 && diffSec < 90 && p.lastAlertKey !== alertKey) {
       p.lastAlertKey = alertKey;
       saveIslamicState();
-      triggerPrayerAlert(name, String(p.timings[name]).split(' ')[0], false);
+      triggerPrayerAlert(getPrayerLabel(name, dt), window.CarbonPrayerLock.formatTime12(dt), false);
       break;
     }
   }
@@ -14429,7 +15649,7 @@ function checkPrayerTimeAlerts() {
 
 setInterval(updateHomePrayerCard, 1000);
 setInterval(checkPrayerTimeAlerts, 15000);
-setTimeout(() => fetchPrayerTimes(false), 600);
+setTimeout(() => fetchPrayerTimes(false), 300);
 setTimeout(() => { if (typeof syncDuasFromSupabase === 'function') syncDuasFromSupabase(); }, 1800);
 
 function shortestAngleDiff(from, to) {
@@ -14464,30 +15684,66 @@ function updateQiblaVisuals(heading, bearing) {
 
 function openPrayerAndQiblaModal() {
   stopQiblaCompass();
+  ensurePrayerDefaults();
   const p = islamicState.prayer;
-  if (p.lat == null || p.lng == null) {
-    p.lat = 6.9000;
-    p.lng = 79.9181;
-    if (!p.city) p.city = 'Colombo';
-    if (!p.country) p.country = 'Sri Lanka';
-  }
+  const now = window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date();
+  const pt = getComputedTodayPrayerDates(now);
   const next = getNextPrayerInfo();
   const bearing = computeQiblaBearing(p.lat, p.lng);
-  const t = p.timings || {};
+  const fm12 = (d) => (d && window.CarbonPrayerLock) ? window.CarbonPrayerLock.formatTime12(d) : '--:--';
+  const defaultDevTime = (() => {
+    const d = new Date(now.getTime() + 60 * 1000);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  })();
+  const devLock = window.CarbonPrayerLock ? window.CarbonPrayerLock.getDevTestLock() : null;
+  const serverSrc = window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerSource() : 'device';
 
   openModal('Prayer & Qibla', `
     <div style="display:flex;flex-direction:column;gap:14px;">
-      <div class="prayer-times-grid">
-        ${PRAYER_ORDER.map(name => `
-          <div class="prayer-tile ${next && next.name === name ? 'next' : ''}">
-            <div style="font-size:11px;font-weight:600;opacity:0.8;">${name}</div>
-            <div style="font-size:14px;font-weight:700;margin-top:2px;">${String(t[name] || '--:--').split(' ')[0]}</div>
-          </div>
-        `).join('')}
-        <div class="prayer-tile">
-          <div style="font-size:11px;font-weight:600;opacity:0.8;">Sunrise</div>
-          <div style="font-size:14px;font-weight:700;margin-top:2px;">${String(t.Sunrise || '--:--').split(' ')[0]}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card);">
+        <div>
+          <div style="font-size:12.5px;font-weight:700;">📍 ${esc(p.city || 'Colombo')}${p.country ? ', ' + esc(p.country) : ''}</div>
+          <div style="font-size:10.5px;color:var(--text-muted);">${p.lat.toFixed(4)}°, ${p.lng.toFixed(4)}° · Time: ${esc(serverSrc)}</div>
         </div>
+        <button type="button" id="pr-use-gps" class="btn-primary tap" style="padding:7px 12px;font-size:11.5px;background:#FFFFFF;color:#000000;">Allow Location</button>
+      </div>
+
+      <div class="prayer-times-grid">
+        ${PRAYER_ORDER.map(key => {
+          const disp = getPrayerLabel(key, now);
+          const isHighlight = next && next.key === key;
+          return `
+            <div class="prayer-tile ${isHighlight ? (next.isActive ? 'active' : 'next') : ''}">
+              <div style="font-size:11px;font-weight:700;opacity:0.85;">${disp}</div>
+              <div style="font-size:14px;font-weight:800;margin-top:2px;">${fm12(pt && pt[key])}</div>
+              ${isHighlight ? `<div class="prayer-tile-badge">${next.isActive ? 'NOW' : 'NEXT'}</div>` : ''}
+            </div>
+          `;
+        }).join('')}
+        <div class="prayer-tile">
+          <div style="font-size:11px;font-weight:600;opacity:0.75;">Sunrise</div>
+          <div style="font-size:14px;font-weight:700;margin-top:2px;">${fm12(pt && pt.Sunrise)}</div>
+          <div style="font-size:9px;opacity:0.55;margin-top:2px;">No lock</div>
+        </div>
+      </div>
+
+      <div style="padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card);display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:12.5px;font-weight:700;">Prayer Time Adjustments (± minutes)</div>
+        <div style="font-size:10.5px;color:var(--text-muted);margin-top:-4px;">Fine-tune each azan time to match your local masjid.</div>
+        ${PRAYER_ORDER.map(key => {
+          const disp = getPrayerLabel(key, now);
+          const val = Number((p.adjustments && p.adjustments[key]) || 0);
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+              <span style="font-size:12.5px;font-weight:600;">${disp}</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="btn-secondary tap pr-adj-btn" data-prayer="${key}" data-delta="-1" style="width:30px;height:28px;padding:0;font-size:15px;">−</button>
+                <span id="pr-adj-val-${key}" style="min-width:46px;text-align:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;">${val > 0 ? '+' : ''}${val}m</span>
+                <button type="button" class="btn-secondary tap pr-adj-btn" data-prayer="${key}" data-delta="1" style="width:30px;height:28px;padding:0;font-size:15px;">+</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
       </div>
 
       <div style="text-align:center;padding:16px 14px;border:1px solid var(--border);border-radius:18px;background:var(--bg-card);">
@@ -14530,11 +15786,11 @@ function openPrayerAndQiblaModal() {
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
             <div style="font-size:13px;font-weight:700;">Prayer Time Alerts</div>
-            <div style="font-size:11px;color:var(--text-muted);">Chime &amp; notification at Fajr, Dhuhr, Asr, Maghrib, Isha</div>
+            <div style="font-size:11px;color:var(--text-muted);">Chime &amp; notification at Fajr, Dhuhr/Jumu'ah, Asr, Maghrib, Isha</div>
           </div>
           <input id="pr-alerts" type="checkbox" ${p.alertsEnabled?'checked':''} style="width:18px;height:18px;accent-color:#22C55E;" />
         </div>
-        <button type="button" id="pr-test-alert" class="btn-secondary tap" style="font-size:11.5px;padding:7px 10px;">Test Prayer Alert</button>
+        <button type="button" id="pr-test-alert" class="btn-secondary tap" style="font-size:11.5px;padding:7px 10px;">Test Prayer Alert Chime</button>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -14542,8 +15798,7 @@ function openPrayerAndQiblaModal() {
         <input id="pr-country" class="field-input" placeholder="Country" value="${esc(p.country || '')}" />
       </div>
       <div style="display:flex;gap:8px;">
-        <button type="button" id="pr-use-gps" class="btn-secondary tap" style="flex:1;font-size:12px;">Use GPS</button>
-        <button type="button" id="pr-save-city" class="btn-primary tap" style="flex:1;font-size:12px;">Update Times</button>
+        <button type="button" id="pr-save-city" class="btn-primary tap" style="flex:1;font-size:12px;">Update City &amp; Times</button>
       </div>
       <select id="pr-method" class="field-input">
         ${PRAYER_METHODS.map(([id, label]) => `<option value="${id}" ${Number(p.method)===id?'selected':''}>${label}</option>`).join('')}
@@ -14553,14 +15808,81 @@ function openPrayerAndQiblaModal() {
         <option value="1" ${Number(p.school)===1?'selected':''}>Asr: Hanafi</option>
       </select>
       <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-size:12px;">
-        <span>Mute in-app notifications for 20 min at prayer times</span>
+        <span>Mute in-app notifications during the 15-min prayer lock</span>
         <input id="pr-mute" type="checkbox" ${p.muteEnabled?'checked':''} />
       </label>
-      <div style="font-size:10.5px;color:var(--text-muted);text-align:center;">Timings powered by free AlAdhan API · Compass uses true north when available.</div>
+
+      <details style="border:1px dashed var(--border);border-radius:14px;padding:10px 12px;background:var(--bg-card);">
+        <summary style="font-size:12px;font-weight:700;cursor:pointer;color:var(--text-secondary);">🛠 Developer Testing · 1-Min Prayer Lock</summary>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">
+            Set a fake prayer time with a <strong>1-minute lock</strong> to confirm the full-screen popup appears on time, survives refresh/new tab, and unlocks automatically.
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="dev-lock-prayer" class="field-input" style="font-size:12px;">
+              ${PRAYER_ORDER.map(k => `<option value="${k}">${getPrayerLabel(k, now)}</option>`).join('')}
+            </select>
+            <input id="dev-lock-time" type="time" class="field-input" value="${defaultDevTime}" style="font-size:12px;" />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="dev-lock-schedule" class="btn-secondary tap" style="flex:1;font-size:11.5px;">Schedule 1-Min Lock</button>
+            <button type="button" id="dev-lock-now" class="btn-primary tap" style="flex:1;font-size:11.5px;background:#FFFFFF;color:#000000;">Trigger Now (1 min)</button>
+          </div>
+          ${devLock ? `<div style="font-size:11px;color:#F2C94C;">Scheduled test: ${esc(devLock.displayName)} at ${window.CarbonPrayerLock.formatTime12(new Date(devLock.startMs))} (1 min)</div>` : ''}
+          <button type="button" id="dev-lock-clear" class="btn-secondary tap" style="font-size:11px;padding:6px 10px;">Clear Scheduled Test Lock</button>
+        </div>
+      </details>
+
+      <div style="font-size:10.5px;color:var(--text-muted);text-align:center;">
+        Calculated locally with Adhan (${pt ? esc(pt.engine) : 'offline'}) · Auto-locks 15 min at every prayer · Server-synced time.
+      </div>
     </div>
   `);
 
   updateQiblaVisuals(0, bearing);
+
+  // Per-prayer ± minute adjustment buttons
+  document.querySelectorAll('.pr-adj-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.prayer;
+      const delta = Number(btn.dataset.delta) || 0;
+      p.adjustments = p.adjustments || { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 };
+      const cur = Number(p.adjustments[key]) || 0;
+      const nextVal = Math.max(-60, Math.min(60, cur + delta));
+      p.adjustments[key] = nextVal;
+      saveIslamicState();
+      fetchPrayerTimes(true);
+      openPrayerAndQiblaModal();
+    });
+  });
+
+  // Developer test lock controls
+  document.getElementById('dev-lock-now')?.addEventListener('click', () => {
+    const key = document.getElementById('dev-lock-prayer')?.value || 'Maghrib';
+    closeModal();
+    if (window.CarbonPrayerLock) {
+      window.CarbonPrayerLock.setDevTestLock(key, window.CarbonPrayerLock.getServerNowMs(), 60 * 1000);
+    }
+  });
+  document.getElementById('dev-lock-schedule')?.addEventListener('click', () => {
+    const key = document.getElementById('dev-lock-prayer')?.value || 'Maghrib';
+    const timeVal = document.getElementById('dev-lock-time')?.value || '';
+    const [hh, mm] = timeVal.split(':').map(Number);
+    if (Number.isNaN(hh) || Number.isNaN(mm)) { toast('Pick a valid time', 'error'); return; }
+    const nowS = window.CarbonPrayerLock.getServerNow();
+    const target = new Date(nowS.getFullYear(), nowS.getMonth(), nowS.getDate(), hh, mm, 0, 0);
+    if (target.getTime() + 60000 <= nowS.getTime()) {
+      target.setDate(target.getDate() + 1);
+    }
+    window.CarbonPrayerLock.setDevTestLock(key, target.getTime(), 60 * 1000);
+    toast(`Test lock scheduled: ${getPrayerLabel(key, target)} at ${window.CarbonPrayerLock.formatTime12(target)}`, 'prayer-force');
+    openPrayerAndQiblaModal();
+  });
+  document.getElementById('dev-lock-clear')?.addEventListener('click', () => {
+    if (window.CarbonPrayerLock) window.CarbonPrayerLock.clearDevTestLock();
+    toast('Test lock cleared', 'info');
+    openPrayerAndQiblaModal();
+  });
 
   document.getElementById('qibla-sim-slider')?.addEventListener('input', (e) => {
     const val = Number(e.target.value) || 0;
@@ -14596,38 +15918,52 @@ function openPrayerAndQiblaModal() {
     triggerPrayerAlert(next ? next.name : 'Prayer', next ? next.time : 'Now', true);
   });
 
-  document.getElementById('pr-use-gps')?.addEventListener('click', () => {
-    if (!navigator.geolocation) { toast('Location not supported on this device', 'error'); return; }
-    navigator.geolocation.getCurrentPosition(async pos => {
-      p.lat = pos.coords.latitude;
-      p.lng = pos.coords.longitude;
-      p.city = 'Current Location';
-      p.method = Number(document.getElementById('pr-method').value);
-      p.school = Number(document.getElementById('pr-school').value);
-      p.muteEnabled = !!document.getElementById('pr-mute').checked;
-      await fetchPrayerTimes(true);
-      toast('Prayer times & Qibla updated from GPS', 'prayer-force');
-      openPrayerAndQiblaModal();
-    }, () => toast('Location permission denied. Enter a city manually.', 'error'), { enableHighAccuracy: true, timeout: 10000 });
+  document.getElementById('pr-use-gps')?.addEventListener('click', async () => {
+    await requestDeviceLocationAndSync(false);
+    openPrayerAndQiblaModal();
   });
 
   document.getElementById('pr-save-city')?.addEventListener('click', async () => {
-    p.city = (document.getElementById('pr-city').value || '').trim() || 'Colombo';
-    p.country = (document.getElementById('pr-country').value || '').trim() || 'Sri Lanka';
-    p.lat = null; p.lng = null;
+    const city = (document.getElementById('pr-city').value || '').trim() || 'Colombo';
+    const country = (document.getElementById('pr-country').value || '').trim() || 'Sri Lanka';
+    p.city = city;
+    p.country = country;
+    const coords = await geocodeCityCountry(city, country);
+    if (coords && isFinite(coords.lat) && isFinite(coords.lng)) {
+      p.lat = coords.lat;
+      p.lng = coords.lng;
+    } else if (/colombo/i.test(city)) {
+      p.lat = 6.9271; p.lng = 79.8612;
+    }
     p.method = Number(document.getElementById('pr-method').value);
+    p.methodAuto = false;
     p.school = Number(document.getElementById('pr-school').value);
     p.muteEnabled = !!document.getElementById('pr-mute').checked;
     saveIslamicState();
     await fetchPrayerTimes(true);
-    toast('Prayer times & Qibla updated', 'prayer-force');
+    toast(`Prayer times updated for ${p.city}`, 'prayer-force');
+    openPrayerAndQiblaModal();
+  });
+
+  document.getElementById('pr-method')?.addEventListener('change', (e) => {
+    p.method = Number(e.target.value);
+    p.methodAuto = false;
+    saveIslamicState();
+    fetchPrayerTimes(true);
+    openPrayerAndQiblaModal();
+  });
+
+  document.getElementById('pr-school')?.addEventListener('change', (e) => {
+    p.school = Number(e.target.value);
+    saveIslamicState();
+    fetchPrayerTimes(true);
     openPrayerAndQiblaModal();
   });
 
   document.getElementById('pr-mute')?.addEventListener('change', (e) => {
     p.muteEnabled = !!e.target.checked;
     saveIslamicState();
-    toast(p.muteEnabled ? '20-min prayer mute enabled' : 'Prayer mute disabled', 'prayer-force');
+    toast(p.muteEnabled ? 'Prayer lock mute enabled' : 'Prayer mute disabled', 'prayer-force');
   });
 
   document.getElementById('btn-enable-compass')?.addEventListener('click', () => {
@@ -16320,9 +17656,9 @@ window.updateHomePrayerCard = function() {
     cEl.textContent = '';
     return;
   }
-  const muted = isInPrayerMuteWindow();
-  tEl.innerHTML = `<span class="prayer-live-dot"></span>${next.name} in ${formatCountdownShort(next.ms)}${muted ? ' · Muted' : ''}`;
-  sEl.textContent = `${islamicState.prayer.city || 'Location'} · ${next.time}`;
+  const locked = window.CarbonPrayerLock && window.CarbonPrayerLock.isLocked();
+  tEl.innerHTML = `<span class="prayer-live-dot"></span>${next.name} ${next.isActive ? 'now' : 'in ' + formatCountdownShort(next.ms)}${locked ? ' · Locked' : ''}`;
+  sEl.textContent = `${islamicState.prayer.city || 'Colombo'} · ${next.time}`;
   cEl.textContent = '';
 };
 
