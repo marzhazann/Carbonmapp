@@ -1033,19 +1033,20 @@ body.in-chat-thread .chat-layout {
   justify-content: center;
   background: #1A1A1F;
 }
-.live-pill {
+.live-pill, .online-pill {
   position: absolute;
   bottom: -4px;
   left: 50%;
   transform: translateX(-50%);
-  background: #FF3B30;
-  color: #FFF;
+  background: #22C55E;
+  color: #052E16;
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 800;
   padding: 1px 6px;
   border-radius: 999px;
   border: 1.5px solid #0E0E11;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 .me-plus-badge {
   position: absolute;
@@ -4149,7 +4150,13 @@ function renderProfile(stage, targetId) {
           ${(user.isVerified || isOwnerUser(user)) ? I.verified() : ''}
           ${isOwnerUser(user) ? `<span class="owner-pill-badge">OWNER</span>` : ''}
         </div>
-        <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">@${esc(user.username)}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span>@${esc(user.username)}</span>
+          <span data-presence-profile="${esc(user.id)}" style="font-size:11px;font-weight:600;color:${isUserOnline(user.id) ? '#4ADE80' : '#9CA3AF'};display:inline-flex;align-items:center;gap:4px;">
+            <span style="width:7px;height:7px;border-radius:999px;background:${isUserOnline(user.id) ? '#4ADE80' : '#71717A'};display:inline-block;"></span>
+            ${isUserOnline(user.id) ? 'Online' : 'Offline'}
+          </span>
+        </div>
         ${user.bio ? `<p style="font-size:14px;line-height:1.5;margin:0 0 10px;max-width:560px;">${esc(user.bio)}</p>` : ''}
 
         <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin-bottom:14px;">
@@ -6525,7 +6532,7 @@ renderMessages = function(stage) {
         <button class="chat-story-pill tap" data-action="start-chat" data-id="${u.id}">
           <div class="chat-story-ring ${innerIds.has(u.id)?'inner-ring':''}">
             <div class="chat-story-ring-inner">${avatarHtml(u, 50)}</div>
-            ${idx === 0 ? `<span class="live-pill">Live</span>` : ''}
+            <span class="online-pill" data-presence-pill="${esc(u.id)}" style="display:${isUserOnline(u.id) ? 'inline-block' : 'none'};">Online</span>
           </div>
           <span style="font-size:11px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58px;">${esc(u.displayName.split(' ')[0])}</span>
         </button>`).join('')}
@@ -6568,7 +6575,7 @@ renderMessages = function(stage) {
           const preview = !last ? 'Say hello' : last.type === 'voice' ? `${lastSender}🎤 Voice message (${formatDuration(last.duration||0)})` : last.type === 'image' || last.type === 'media-stack' ? `${lastSender}📷 Photo` : last.type === 'shared_post' ? `${lastSender}${(() => { try { const d = JSON.parse(last.content || '{}'); return d.isReel ? '🎬 Shared a reel' : '↗ Shared a post'; } catch (_) { return '↗ Shared a post'; } })()}` : `${lastSender}${last.content}`;
           const avHtml = isGrp
             ? `<div style="width:50px;height:50px;border-radius:999px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center;color:#FFF;font-weight:700;font-size:18px;border:1px solid rgba(255,255,255,0.2);">${esc((title[0]||'G').toUpperCase())}</div>`
-            : `${avatarHtml(other, 50)}${other?.isOnline?`<span class="online-green-dot"></span>`:''}`;
+            : `${avatarHtml(other, 50)}<span class="online-green-dot" data-presence-dot="${esc(otherId)}" style="display:${isUserOnline(otherId) ? 'block' : 'none'};"></span>`;
           return `
             <button class="chat-list-row tap ${activeConv?.id===c.id?'active-row':''}" data-action="open-chat" data-id="${c.id}">
               <div style="position:relative;flex-shrink:0;">${avHtml}</div>
@@ -6602,10 +6609,11 @@ renderMessages = function(stage) {
     const preset = CHAT_THEME_PRESETS[th.preset] || CHAT_THEME_PRESETS.obsidian;
     const bgClass = th.bg && th.bg !== 'solid' ? `chat-bg-${th.bg}` : '';
     const headTitle = isGrp ? (activeConv.groupName || 'Group Chat') : (other?.displayName || 'Chat');
-    const headSub = isGrp ? `${activeConv.members.length} members` : (other?.isOnline ? 'Online' : '@' + (other?.username || ''));
+    const otherOnline = !isGrp && isUserOnline(other?.id);
+    const headSub = isGrp ? `${activeConv.members.length} members` : (otherOnline ? 'Online' : 'Offline');
     const headAv = isGrp
       ? `<div style="width:38px;height:38px;border-radius:999px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center;color:#FFF;font-weight:700;font-size:15px;">${esc((headTitle[0]||'G').toUpperCase())}</div>`
-      : `<div style="position:relative;">${avatarHtml(other, 38)}${other?.isOnline?`<span class="online-green-dot" style="width:10px;height:10px;"></span>`:''}</div>`;
+      : `<div style="position:relative;">${avatarHtml(other, 38)}<span class="online-green-dot" data-presence-dot="${esc(other?.id || '')}" style="width:10px;height:10px;display:${otherOnline ? 'block' : 'none'};"></span></div>`;
 
     let lastClock = '';
     const bubbleHtml = msgs.map(m => {
@@ -6627,7 +6635,7 @@ renderMessages = function(stage) {
                   <span>${esc(headTitle)}</span>
                   ${!isGrp && other?.isVerified ? I.verified(14) : ''}
                 </div>
-                <div style="font-size:12px;font-weight:500;color:${(!isGrp && other?.isOnline)?'#4ADE80':'var(--text-muted)'};">${esc(headSub)}</div>
+                <div ${!isGrp && other?.id ? `data-presence-label="${esc(other.id)}"` : ''} style="font-size:12px;font-weight:600;color:${(!isGrp && isUserOnline(other?.id))?'#4ADE80':'#9CA3AF'};">${esc(headSub)}</div>
               </div>
             </button>
           </div>
@@ -7898,7 +7906,7 @@ async function sbSyncProfiles() {
         existing.website = typeof p.website === 'string' ? p.website : '';
         existing.location = typeof p.location === 'string' ? p.location : '';
         existing.isVerified = !!p.is_verified;
-        existing.isOnline = !!p.is_online;
+        existing.isOnline = isUserOnline(p.id);
         if (p.created_at) existing.joinedAt = new Date(p.created_at).getTime();
       } else {
         state.users.push({
@@ -8154,7 +8162,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '4.8.6';
+const CARBON_APP_VERSION = '4.8.7';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -10375,6 +10383,118 @@ document.addEventListener('click', (e) => {
     openSharedZoom(pid, card);
   }
 });
+
+
+/* ---- Part 6: Real-time Online / Offline via Supabase Realtime Presence ---- */
+window._carbonOnlineIds = window._carbonOnlineIds || new Set();
+let _carbonPresenceChannel = null;
+let _carbonPresenceUserId = null;
+
+function isUserOnline(userId) {
+  if (!userId) return false;
+  return !!(window._carbonOnlineIds && window._carbonOnlineIds.has(userId));
+}
+
+function applyPresenceToDOM() {
+  document.querySelectorAll('[data-presence-pill]').forEach(el => {
+    el.style.display = isUserOnline(el.dataset.presencePill) ? 'inline-block' : 'none';
+  });
+  document.querySelectorAll('[data-presence-dot]').forEach(el => {
+    el.style.display = isUserOnline(el.dataset.presenceDot) ? 'block' : 'none';
+  });
+  document.querySelectorAll('[data-presence-label]').forEach(el => {
+    const on = isUserOnline(el.dataset.presenceLabel);
+    el.textContent = on ? 'Online' : 'Offline';
+    el.style.color = on ? '#4ADE80' : '#9CA3AF';
+  });
+  document.querySelectorAll('[data-presence-profile]').forEach(el => {
+    const on = isUserOnline(el.dataset.presenceProfile);
+    el.style.color = on ? '#4ADE80' : '#9CA3AF';
+    el.innerHTML = `<span style="width:7px;height:7px;border-radius:999px;background:${on ? '#4ADE80' : '#71717A'};display:inline-block;"></span> ${on ? 'Online' : 'Offline'}`;
+  });
+  (state.users || []).forEach(u => { u.isOnline = isUserOnline(u.id); });
+}
+
+function syncOnlineIdsFromChannel() {
+  const next = new Set();
+  if (_carbonPresenceChannel) {
+    try {
+      const pState = _carbonPresenceChannel.presenceState() || {};
+      Object.values(pState).forEach(arr => {
+        if (Array.isArray(arr)) {
+          arr.forEach(item => {
+            if (item && item.user_id) next.add(item.user_id);
+          });
+        }
+      });
+    } catch (_) {}
+  }
+  window._carbonOnlineIds = next;
+  applyPresenceToDOM();
+}
+
+function stopCarbonPresence() {
+  const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+  if (_carbonPresenceChannel) {
+    try { _carbonPresenceChannel.untrack(); } catch (_) {}
+    try { if (sb) sb.removeChannel(_carbonPresenceChannel); } catch (_) {}
+  }
+  _carbonPresenceChannel = null;
+  _carbonPresenceUserId = null;
+  window._carbonOnlineIds = new Set();
+  applyPresenceToDOM();
+}
+
+function startCarbonPresence(userId) {
+  const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+  if (!sb || !userId) return;
+  if (document.visibilityState === 'hidden' || navigator.onLine === false) {
+    stopCarbonPresence();
+    return;
+  }
+  if (_carbonPresenceChannel && _carbonPresenceUserId === userId) {
+    try { _carbonPresenceChannel.track({ user_id: userId, online_at: new Date().toISOString() }); } catch (_) {}
+    return;
+  }
+  stopCarbonPresence();
+  _carbonPresenceUserId = userId;
+  try {
+    const ch = sb.channel('carbon-presence', { config: { presence: { key: userId } } });
+    ch.on('presence', { event: 'sync' }, syncOnlineIdsFromChannel)
+      .on('presence', { event: 'join' }, syncOnlineIdsFromChannel)
+      .on('presence', { event: 'leave' }, syncOnlineIdsFromChannel)
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED' && document.visibilityState === 'visible' && navigator.onLine !== false) {
+          try { await ch.track({ user_id: userId, online_at: new Date().toISOString() }); } catch (_) {}
+        }
+      });
+    _carbonPresenceChannel = ch;
+  } catch (_) {}
+}
+
+(function bindCarbonPresenceLifecycle() {
+  const refresh = () => {
+    const me = currentUser();
+    if (!me) { stopCarbonPresence(); return; }
+    if (document.visibilityState === 'visible' && navigator.onLine !== false) {
+      startCarbonPresence(me.id);
+    } else {
+      stopCarbonPresence();
+    }
+  };
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('online', refresh);
+  window.addEventListener('offline', stopCarbonPresence);
+  window.addEventListener('pagehide', stopCarbonPresence);
+  window.addEventListener('beforeunload', stopCarbonPresence);
+  window.addEventListener('DOMContentLoaded', () => setTimeout(refresh, 700));
+  setInterval(() => {
+    const me = currentUser();
+    if (me && document.visibilityState === 'visible' && navigator.onLine !== false && !_carbonPresenceChannel) {
+      startCarbonPresence(me.id);
+    }
+  }, 8000);
+})();
 
 </script>
 </body>
