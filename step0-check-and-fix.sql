@@ -5,14 +5,49 @@
 -- Uses ZERO Supabase Storage buckets (media lives exclusively in Cloudinary).
 -- =====================================================================
 
--- 1. Profiles columns for presence & clean names
+-- 1. Profiles columns for presence, email, timestamps & clean names
+alter table public.profiles add column if not exists email text;
 alter table public.profiles add column if not exists display_name text default '';
+alter table public.profiles add column if not exists full_name text default '';
 alter table public.profiles add column if not exists bio text default '';
 alter table public.profiles add column if not exists avatar_url text default '';
 alter table public.profiles add column if not exists banner_url text default '';
+alter table public.profiles add column if not exists website text default '';
+alter table public.profiles add column if not exists location text default '';
+alter table public.profiles add column if not exists gender text;
+alter table public.profiles add column if not exists allow_messages_from text default 'followers';
+alter table public.profiles add column if not exists is_private boolean not null default false;
+alter table public.profiles add column if not exists comments_enabled boolean not null default false;
 alter table public.profiles add column if not exists is_online boolean default false;
 alter table public.profiles add column if not exists last_seen_at timestamptz default now();
+alter table public.profiles add column if not exists created_at timestamptz not null default now();
 alter table public.profiles add column if not exists updated_at timestamptz not null default now();
+
+-- Unify allow_messages_from CHECK constraint (prevents error 23514 on signup)
+do $$
+declare
+  r record;
+begin
+  for r in
+    select c.conname
+    from pg_constraint c
+    join pg_class t on t.oid = c.conrelid
+    join pg_namespace n on n.oid = t.relnamespace
+    where n.nspname = 'public'
+      and t.relname = 'profiles'
+      and c.contype = 'c'
+      and pg_get_constraintdef(c.oid) ilike '%allow_messages_from%'
+  loop
+    execute format('alter table public.profiles drop constraint if exists %I', r.conname);
+  end loop;
+end $$;
+
+alter table public.profiles
+  add constraint profiles_allow_messages_from_check
+  check (
+    allow_messages_from is null
+    or allow_messages_from in ('everyone', 'following', 'followers', 'women_only', 'men_only', 'none')
+  );
 
 alter table public.profiles enable row level security;
 
@@ -20,7 +55,14 @@ drop policy if exists "Public profiles are viewable" on public.profiles;
 create policy "Public profiles are viewable" on public.profiles
   for select using (true);
 
+drop policy if exists "Users insert own profile" on public.profiles;
+drop policy if exists "Users can insert their own profile" on public.profiles;
+create policy "Users insert own profile" on public.profiles
+  for insert to authenticated
+  with check (auth.uid() = id);
+
 drop policy if exists "Users update own profile" on public.profiles;
+drop policy if exists "Users can update own profile" on public.profiles;
 create policy "Users update own profile" on public.profiles
   for update to authenticated
   using (auth.uid() = id)
@@ -30,12 +72,15 @@ create policy "Users update own profile" on public.profiles
 do $$
 begin
   if exists (
-    select 1 from public.profiles group by lower(username) having count(*) > 1
+    select 1 from public.profiles
+    where username is not null and trim(username) <> ''
+    group by lower(username) having count(*) > 1
   ) then
     raise notice 'Duplicate usernames detected; resolve manually then re-run to enable unique index.';
   else
     create unique index if not exists profiles_username_lower_uidx
-      on public.profiles (lower(username));
+      on public.profiles (lower(username))
+      where username is not null and trim(username) <> '';
   end if;
 end $$;
 

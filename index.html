@@ -7185,6 +7185,19 @@ function renderAuth() {
           <div id="reg-err" style="font-size:13px;color:var(--text-primary);background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:none;"></div>
           <button type="submit" id="reg-submit" class="btn-primary tap" style="width:100%;margin-top:4px;">Create account</button>
         </form>
+        <div style="display:flex;align-items:center;gap:10px;margin:16px 0 12px;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">or</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button type="button" id="reg-oauth-google" class="btn-secondary tap oauth-provider-btn" data-provider="google" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;">
+            <span style="font-weight:700;font-size:14px;">G</span><span>Google</span>
+          </button>
+          <button type="button" id="reg-oauth-apple" class="btn-secondary tap oauth-provider-btn" data-provider="apple" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;">
+            <span style="font-size:14px;"></span><span>Apple</span>
+          </button>
+        </div>
         <div style="text-align:center;margin-top:18px;font-size:13px;color:var(--text-secondary);">
           Already have an account? <button class="tap" style="color:var(--text-primary);font-weight:600;" data-action="auth-go" data-view="login">Sign in</button>
         </div>
@@ -7258,11 +7271,25 @@ function renderAuth() {
       const bar = document.querySelector('#reg-pw-meter div');
       if (bar) bar.style.width = Math.min(100, score) + '%';
     });
+    document.querySelectorAll('#reg-oauth-google, #reg-oauth-apple').forEach(ob => {
+      ob.addEventListener('click', () => sbSignInWithOAuth(ob.dataset.provider, ob, document.getElementById('reg-err')));
+    });
+    let _regSubmitting = false;
     document.getElementById('form-register')?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (_regSubmitting) return;
       const errEl = document.getElementById('reg-err');
-      const showErr = (m) => { errEl.textContent = m; errEl.style.display = 'block'; haptic('error'); };
-      errEl.style.display = 'none';
+      const showErr = (m) => {
+        if (errEl) {
+          errEl.style.background = 'var(--bg-elevated)';
+          errEl.style.borderColor = 'var(--border)';
+          errEl.style.color = 'var(--text-primary)';
+          errEl.textContent = m;
+          errEl.style.display = 'block';
+        }
+        haptic('error');
+      };
+      if (errEl) errEl.style.display = 'none';
       const displayName = document.getElementById('reg-name').value.trim();
       const username = document.getElementById('reg-username').value.trim().toLowerCase();
       const gender = (document.getElementById('reg-gender')?.value || regGender || '').trim();
@@ -7272,33 +7299,66 @@ function renderAuth() {
       if (gender !== 'male' && gender !== 'female') return showErr('Please select your gender to create an account.');
       const _uVal = validateUsernameLocal(username);
       if (!_uVal.ok) return showErr(_uVal.message.replace(/^✗\s*/, ''));
-      const _uCheck = await checkUsernameAvailabilityRemote(username, null);
-      if (!_uCheck.available) return showErr(_uCheck.reason === 'reserved' ? 'That username is reserved.' : 'Already taken');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr('Please enter a valid email address.');
-      if (state.users.some(u => u.email && u.email.toLowerCase() === email)) return showErr('An account with that email already exists.');
-      if (pw.length < 8) return showErr('Password must be at least 8 characters.');
-      if (pw !== pw2) return showErr('Passwords do not match.');
       const btn = document.getElementById('reg-submit');
-      btn.disabled = true; btn.textContent = 'Creating account...';
+      _regSubmitting = true;
+      if (btn) { btn.disabled = true; btn.textContent = 'Checking username...'; }
+      try {
+        const _uCheck = await checkUsernameAvailabilityRemote(username, null);
+        if (!_uCheck.available) {
+          _regSubmitting = false;
+          if (btn) { btn.disabled = false; btn.textContent = 'Create account'; }
+          return showErr(_uCheck.reason === 'reserved' ? 'That username is reserved.' : 'Already taken');
+        }
+      } catch (uEx) {
+        logSupabaseError('checkUsernameAvailabilityRemote', uEx);
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        _regSubmitting = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Create account'; }
+        return showErr('Please enter a valid email address.');
+      }
+      if (pw.length < 8) {
+        _regSubmitting = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Create account'; }
+        return showErr('Password must be at least 8 characters.');
+      }
+      if (pw !== pw2) {
+        _regSubmitting = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Create account'; }
+        return showErr('Passwords do not match.');
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Creating account...'; }
       const sb = getSupabaseClient();
       if (sb) {
         try {
-          const CARBON_REDIRECT_URL = 'https://marzhazann.github.io/carbonmapp/';
+          const redirectUrl = (window.location.origin && window.location.origin.startsWith('http'))
+            ? (window.location.origin + window.location.pathname)
+            : 'https://marzhazann.github.io/carbonmapp/';
           const { data, error } = await sb.auth.signUp({
             email,
             password: pw,
             options: {
-              emailRedirectTo: CARBON_REDIRECT_URL,
+              emailRedirectTo: redirectUrl,
               data: { username, display_name: displayName, full_name: displayName, gender }
             }
           });
           if (error) {
-            btn.disabled = false; btn.textContent = 'Create account';
-            const msg = isUniqueViolationError(error) ? 'Already taken' : (error.message || 'Sign-up failed. Please check your details and try again.');
+            logSupabaseError('auth.signUp', error);
+            _regSubmitting = false;
+            if (btn) { btn.disabled = false; btn.textContent = 'Create account'; }
+            const msg = isUniqueViolationError(error)
+              ? 'An account or username already exists.'
+              : sbFriendlyDbError(error, 'Sign-up failed. Please check your details and try again.');
             return showErr(msg);
           }
+          if (!data?.user) {
+            _regSubmitting = false;
+            if (btn) { btn.disabled = false; btn.textContent = 'Create account'; }
+            return showErr('Sign-up did not return a user account. Please try again.');
+          }
           if (!data.session) {
-            btn.disabled = false; btn.textContent = 'Account created — check email';
+            _regSubmitting = false;
+            if (btn) { btn.disabled = false; btn.textContent = 'Account created — check email'; }
             errEl.style.background = '#111113';
             errEl.style.borderColor = 'rgba(255,255,255,0.45)';
             errEl.style.color = '#FFFFFF';
@@ -7309,29 +7369,52 @@ function renderAuth() {
           }
           let signupAvatarUrl = '';
           if (regAvatarData && regAvatarData.startsWith('data:image/')) {
+            if (btn) btn.textContent = 'Uploading photo...';
             try {
               signupAvatarUrl = await sbUploadProfileMedia(data.user.id, 'avatar', regAvatarData);
             } catch (avErr) {
-              toast('Account created, but avatar upload failed: ' + (avErr?.message || 'Error'), 'error');
+              logSupabaseError('signup.avatarUpload', avErr);
+              toast('Avatar upload failed, continuing with account setup.', 'error');
             }
           }
-          const synced = ensureLocalUserFromSupabase(data.user, { displayName, username, gender, avatarUrl: signupAvatarUrl, allowMessagesFrom: gender === 'female' ? 'women_only' : 'men_only' });
+          const synced = ensureLocalUserFromSupabase(data.user, {
+            displayName,
+            username,
+            gender,
+            avatarUrl: signupAvatarUrl,
+            allowMessagesFrom: gender === 'female' ? 'women_only' : 'men_only'
+          });
+          if (btn) btn.textContent = 'Setting up profile...';
+          // Wait for confirmed profile row creation BEFORE declaring registration successful
+          try {
+            const savedProfile = await sbUpsertProfile(data.session.user, synced, true);
+            if (!savedProfile || savedProfile.id !== data.session.user.id) {
+              throw new Error('Profile creation could not be confirmed.');
+            }
+            if (savedProfile.username) synced.username = savedProfile.username;
+            if (savedProfile.avatar_url) synced.avatarUrl = savedProfile.avatar_url;
+            if (savedProfile.banner_url) synced.bannerUrl = savedProfile.banner_url;
+          } catch (profErr) {
+            logSupabaseError('register.sbUpsertProfile', profErr);
+            _regSubmitting = false;
+            if (btn) { btn.disabled = false; btn.textContent = 'Retry profile setup'; }
+            const friendly = profErr?.friendlyMessage || sbFriendlyDbError(profErr, 'Your account was created, but we could not finish saving your profile. Please try again.');
+            return showErr(friendly);
+          }
           state.sessionUserId = synced.id;
           state.guestMode = false;
           state.route = 'home';
           saveState();
-          try {
-            await sbUpsertProfile(data.user, synced, true);
-          } catch (profErr) {
-            toast('Profile sync error: ' + (profErr?.message || 'Error'), 'error');
-          }
+          _regSubmitting = false;
           toast('Account created!', 'success');
-          await sbFetchPosts(true);
+          if (typeof sbFetchPosts === 'function') await sbFetchPosts(true);
           renderAuth();
           return;
         } catch (ex) {
-          btn.disabled = false; btn.textContent = 'Create account';
-          return showErr(ex?.message || 'Unable to connect to Supabase.');
+          logSupabaseError('register.exception', ex);
+          _regSubmitting = false;
+          if (btn) { btn.disabled = false; btn.textContent = 'Create account'; }
+          return showErr(sbFriendlyDbError(ex, 'Unable to connect right now. Check your internet connection and try again.'));
         }
       }
       const passwordHash = await hashPassword(pw);
@@ -7410,10 +7493,26 @@ function renderAuth() {
           <div id="login-err" style="font-size:13px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:none;"></div>
           <button type="submit" class="btn-primary tap" style="width:100%;margin-top:6px;">Sign in</button>
         </form>
+        <div style="display:flex;align-items:center;gap:10px;margin:16px 0 12px;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;">or</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button type="button" id="login-oauth-google" class="btn-secondary tap oauth-provider-btn" data-provider="google" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;">
+            <span style="font-weight:700;font-size:14px;">G</span><span>Google</span>
+          </button>
+          <button type="button" id="login-oauth-apple" class="btn-secondary tap oauth-provider-btn" data-provider="apple" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px;">
+            <span style="font-size:14px;"></span><span>Apple</span>
+          </button>
+        </div>
         <div style="text-align:center;margin-top:20px;font-size:13px;color:var(--text-secondary);">
           New to CARBON? <button class="tap" style="color:var(--text-primary);font-weight:600;" data-action="auth-go" data-view="register">Create account</button>
         </div>
       </div>`;
+    document.querySelectorAll('#login-oauth-google, #login-oauth-apple').forEach(ob => {
+      ob.addEventListener('click', () => sbSignInWithOAuth(ob.dataset.provider, ob, document.getElementById('login-err')));
+    });
     document.getElementById('form-login')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const ident = document.getElementById('login-id').value.trim().toLowerCase();
@@ -12105,9 +12204,12 @@ function sbBindAuthStateListener(sb) {
       const wasSignedOut = !state.sessionUserId;
       let existingProf = null;
       try {
-        const { data: prof } = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
+        const { data: prof, error: profSelErr } = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
+        if (profSelErr) logSupabaseError('onAuthStateChange.selectProfile', profSelErr);
         existingProf = prof || null;
-      } catch (_) {}
+      } catch (selEx) {
+        logSupabaseError('onAuthStateChange.selectProfileException', selEx);
+      }
 
       const meta = u.user_metadata || {};
       const provider = u.app_metadata?.provider || meta.provider || 'email';
@@ -12115,24 +12217,44 @@ function sbBindAuthStateListener(sb) {
         displayName: existingProf.display_name || existingProf.full_name || '',
         username: existingProf.username || '',
         avatarUrl: existingProf.avatar_url || ''
-      } : {});
+      } : {
+        avatarUrl: meta.avatar_url || meta.picture || ''
+      });
+      let profileConfirmed = !!existingProf;
       if (existingProf) {
         if (existingProf.bio) synced.bio = existingProf.bio;
         if (existingProf.banner_url) synced.bannerUrl = existingProf.banner_url;
         if (existingProf.website) synced.website = existingProf.website;
         if (existingProf.location) synced.location = existingProf.location;
+        if (existingProf.gender) synced.gender = existingProf.gender;
+        if (existingProf.allow_messages_from) synced.allowMessagesFrom = existingProf.allow_messages_from;
         try {
-          await sb.from('profiles').update({
+          const { error: updErr } = await sb.from('profiles').update({
             is_online: true,
             updated_at: new Date().toISOString()
           }).eq('id', u.id);
-        } catch (_) {}
+          if (updErr) logSupabaseError('onAuthStateChange.setOnline', updErr);
+        } catch (updEx) {
+          logSupabaseError('onAuthStateChange.setOnlineException', updEx);
+        }
       } else {
         try {
-          await sbUpsertProfile(u, synced, false);
-        } catch (_) {}
+          const createdProf = await sbUpsertProfile(u, synced, false);
+          if (createdProf && createdProf.id === u.id) {
+            profileConfirmed = true;
+            if (createdProf.username) synced.username = createdProf.username;
+          }
+        } catch (upsertErr) {
+          logSupabaseError('onAuthStateChange.createProfile', upsertErr);
+          if (event === 'SIGNED_IN' && wasSignedOut) {
+            toast(upsertErr?.friendlyMessage || sbFriendlyDbError(upsertErr, 'Signed in, but could not create your profile yet.'), 'error');
+          }
+          // Do not report successful registration until profile creation is confirmed
+          return;
+        }
       }
 
+      if (!profileConfirmed) return;
       state.sessionUserId = synced.id;
       state.guestMode = false;
       saveState();
@@ -12174,52 +12296,246 @@ async function sbUploadProfileMedia(userId, kind, dataUrl) {
   });
 }
 
+const _sbProfileUpsertInFlight = new Map();
+
+function logSupabaseError(context, err) {
+  const details = {
+    context,
+    code: err?.code || null,
+    status: err?.status || null,
+    message: err?.message || String(err || 'Unknown error'),
+    details: err?.details || null,
+    hint: err?.hint || null
+  };
+  console.error(`[CARBON Supabase Error] ${context}:`, details, err);
+  return details;
+}
+
+function sbFriendlyDbError(err, fallback = 'Could not complete your request. Please try again.') {
+  if (!err) return fallback;
+  const code = String(err.code || err.status || '');
+  const rawMsg = String(err.message || '').toLowerCase();
+  if (rawMsg.includes('failed to fetch') || rawMsg.includes('networkerror') || rawMsg.includes('network request failed')) {
+    return 'Network error. Please check your internet connection and try again.';
+  }
+  if (code === '42501' || rawMsg.includes('row-level security')) {
+    return 'Database permission error while saving your profile. Please run fix-profiles-rls-and-constraints.sql in Supabase.';
+  }
+  if (isUniqueViolationError(err)) {
+    if (rawMsg.includes('email')) return 'An account with that email already exists.';
+    return 'That username is already taken. Please choose another one.';
+  }
+  if (code === '23514' || rawMsg.includes('check constraint')) {
+    return 'One of your profile settings failed database validation. Please run fix-profiles-rls-and-constraints.sql in Supabase.';
+  }
+  if (code === '23502' || rawMsg.includes('not-null')) {
+    return 'A required profile field was missing. Please check your details and try again.';
+  }
+  if (code === '23503' || rawMsg.includes('foreign key')) {
+    return 'Account session is not synced yet. Please sign in again.';
+  }
+  if (rawMsg.includes('invalid login credentials')) {
+    return 'Invalid email or password.';
+  }
+  if (rawMsg.includes('user already registered')) {
+    return 'An account with that email already exists. Try signing in instead.';
+  }
+  return err.message ? fallback : fallback;
+}
+
+async function sbSignInWithOAuth(provider, btnEl, errEl) {
+  if (provider !== 'google' && provider !== 'apple') return;
+  const sb = getSupabaseClient();
+  const label = provider === 'google' ? 'Google' : 'Apple';
+  const showOAuthErr = (m) => {
+    if (errEl) {
+      errEl.style.background = 'var(--bg-elevated)';
+      errEl.style.borderColor = 'var(--border)';
+      errEl.style.color = 'var(--text-primary)';
+      errEl.textContent = m;
+      errEl.style.display = 'block';
+    }
+    toast(m, 'error');
+    haptic('error');
+  };
+  if (!sb) {
+    return showOAuthErr('Authentication service is unavailable right now.');
+  }
+  if (btnEl?.dataset?.loading === '1') return;
+  const prevHtml = btnEl ? btnEl.innerHTML : '';
+  if (btnEl) {
+    btnEl.dataset.loading = '1';
+    btnEl.disabled = true;
+    btnEl.innerHTML = `<span class="oauth-mini-spin"></span><span>${label}...</span>`;
+  }
+  if (errEl) errEl.style.display = 'none';
+  try {
+    const redirectTo = (window.location.origin && window.location.origin.startsWith('http'))
+      ? (window.location.origin + window.location.pathname)
+      : 'https://marzhazann.github.io/carbonmapp/';
+    const { error } = await sb.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo }
+    });
+    if (error) {
+      logSupabaseError(`auth.signInWithOAuth.${provider}`, error);
+      if (btnEl) { btnEl.dataset.loading = '0'; btnEl.disabled = false; btnEl.innerHTML = prevHtml; }
+      return showOAuthErr(sbFriendlyDbError(error, `Could not sign in with ${label}. Please try again.`));
+    }
+  } catch (ex) {
+    logSupabaseError(`auth.signInWithOAuth.${provider}.exception`, ex);
+    if (btnEl) { btnEl.dataset.loading = '0'; btnEl.disabled = false; btnEl.innerHTML = prevHtml; }
+    showOAuthErr(sbFriendlyDbError(ex, `Network error starting ${label} sign-in.`));
+  }
+}
+
 async function sbUpsertProfile(authUser, localUser, explicitSave = false) {
   const sb = getSupabaseClient();
-  if (!sb || !authUser) return;
-  const safeRemoteUrl = (u) => {
-    if (!u || typeof u !== 'string') return '';
-    if (u.startsWith('data:') || u.startsWith('blob:') || u.startsWith('file:')) return '';
-    return u;
-  };
-  const payload = {
-    id: authUser.id,
-    username: localUser.username,
-    display_name: localUser.displayName || localUser.username,
-    full_name: localUser.displayName || localUser.username,
-    ...(CARBON_OWNER_IDS.length || CARBON_OWNER_USERNAMES.length || CARBON_OWNER_EMAILS.length ? { is_verified: isOwnerUser(localUser) } : {}),
-    is_online: true,
-    updated_at: new Date().toISOString()
-  };
-  if (explicitSave) {
-    payload.bio = localUser.bio ?? '';
-    payload.avatar_url = safeRemoteUrl(localUser.avatarUrl);
-    payload.banner_url = safeRemoteUrl(localUser.bannerUrl);
-    payload.website = localUser.website ?? '';
-    payload.location = localUser.location ?? '';
-  } else {
-    if (localUser.bio) payload.bio = localUser.bio;
-    if (safeRemoteUrl(localUser.avatarUrl)) payload.avatar_url = safeRemoteUrl(localUser.avatarUrl);
-    if (safeRemoteUrl(localUser.bannerUrl)) payload.banner_url = safeRemoteUrl(localUser.bannerUrl);
-    if (localUser.website) payload.website = localUser.website;
-    if (localUser.location) payload.location = localUser.location;
+  if (!sb || !authUser?.id) return null;
+
+  const userId = authUser.id;
+  if (_sbProfileUpsertInFlight.has(userId)) {
+    return _sbProfileUpsertInFlight.get(userId);
   }
-  if (localUser.gender === 'male' || localUser.gender === 'female') payload.gender = localUser.gender;
-  if (localUser.allowMessagesFrom && localUser.allowMessagesFrom !== 'everyone') payload.allow_messages_from = localUser.allowMessagesFrom;
-  payload.is_private = !!localUser.isPrivate;
-  payload.comments_enabled = localUser.commentsEnabled === true;
-  let { error } = await sb.from('profiles').upsert(payload);
-  if (error && (String(error.message || '').includes('gender') || String(error.message || '').includes('allow_messages_from') || String(error.message || '').includes('is_private') || String(error.message || '').includes('comments_enabled') || error.code === '42703' || error.code === 'PGRST204')) {
-    delete payload.gender;
-    delete payload.allow_messages_from;
-    delete payload.is_private;
-    delete payload.comments_enabled;
-    ({ error } = await sb.from('profiles').upsert(payload));
-  }
-  if (error) {
-    const msg = isUniqueViolationError(error) ? 'Already taken' : `Could not save profile: ${error.message}`;
-    toast(msg, 'error');
-    throw new Error(msg);
+
+  const run = (async () => {
+    // Wait for a valid authenticated session before attempting client-side profile write
+    const { data: sessData, error: sessErr } = await sb.auth.getSession();
+    if (sessErr) logSupabaseError('sbUpsertProfile.getSession', sessErr);
+    const activeUser = sessData?.session?.user;
+    if (!activeUser?.id) {
+      const noSessErr = new Error('No active authenticated session. Please sign in and try again.');
+      noSessErr.code = 'NO_SESSION';
+      noSessErr.friendlyMessage = 'Please sign in first before saving your profile.';
+      throw noSessErr;
+    }
+    if (activeUser.id !== userId) {
+      const mismatchErr = new Error('Authenticated user mismatch.');
+      mismatchErr.code = 'USER_MISMATCH';
+      mismatchErr.friendlyMessage = 'Your session changed. Please refresh and sign in again.';
+      throw mismatchErr;
+    }
+
+    const safeRemoteUrl = (u) => {
+      if (!u || typeof u !== 'string') return '';
+      if (u.startsWith('data:') || u.startsWith('blob:') || u.startsWith('file:')) return '';
+      return u;
+    };
+
+    const meta = activeUser.user_metadata || authUser.user_metadata || {};
+    const email = String(activeUser.email || localUser?.email || authUser.email || '').trim().toLowerCase();
+    const rawUsername = String(localUser?.username || meta.username || meta.user_name || (email ? email.split('@')[0] : '') || 'user')
+      .trim().toLowerCase().replace(/[^a-z0-9._]/g, '');
+    const baseUsername = rawUsername.length >= 3 ? rawUsername.slice(0, 20) : (`user_${userId.slice(0, 6)}`);
+    const displayName = String(localUser?.displayName || meta.display_name || meta.full_name || meta.name || baseUsername).trim();
+
+    // Check if profile already exists to preserve created_at and avoid overwriting optional fields
+    let existing = null;
+    try {
+      const { data: exData, error: exErr } = await sb.from('profiles').select('id, username, created_at').eq('id', userId).maybeSingle();
+      if (exErr) logSupabaseError('sbUpsertProfile.checkExisting', exErr);
+      existing = exData || null;
+    } catch (exCheck) {
+      logSupabaseError('sbUpsertProfile.checkExistingException', exCheck);
+    }
+
+    const nowIso = new Date().toISOString();
+    const payload = {
+      id: userId,
+      username: baseUsername,
+      display_name: displayName || baseUsername,
+      full_name: displayName || baseUsername,
+      is_online: true,
+      updated_at: nowIso
+    };
+    if (email) payload.email = email;
+    if (!existing) payload.created_at = nowIso;
+    if (CARBON_OWNER_IDS.length || CARBON_OWNER_USERNAMES.length || CARBON_OWNER_EMAILS.length) {
+      payload.is_verified = isOwnerUser(localUser || {});
+    }
+
+    const avatarUrl = safeRemoteUrl(localUser?.avatarUrl || meta.avatar_url || meta.picture || '');
+    const bannerUrl = safeRemoteUrl(localUser?.bannerUrl || '');
+    if (explicitSave) {
+      payload.bio = localUser?.bio ?? '';
+      payload.avatar_url = avatarUrl;
+      payload.banner_url = bannerUrl;
+      payload.website = localUser?.website ?? '';
+      payload.location = localUser?.location ?? '';
+    } else {
+      if (localUser?.bio) payload.bio = localUser.bio;
+      if (avatarUrl) payload.avatar_url = avatarUrl;
+      if (bannerUrl) payload.banner_url = bannerUrl;
+      if (localUser?.website) payload.website = localUser.website;
+      if (localUser?.location) payload.location = localUser.location;
+    }
+    if (localUser?.gender === 'male' || localUser?.gender === 'female') payload.gender = localUser.gender;
+    if (localUser?.allowMessagesFrom && ['everyone', 'following', 'followers', 'women_only', 'men_only', 'none'].includes(localUser.allowMessagesFrom)) {
+      payload.allow_messages_from = localUser.allowMessagesFrom;
+    }
+    payload.is_private = !!localUser?.isPrivate;
+    payload.comments_enabled = localUser?.commentsEnabled === true;
+
+    const optionalCols = ['email', 'created_at', 'full_name', 'website', 'location', 'gender', 'allow_messages_from', 'is_private', 'comments_enabled', 'is_verified'];
+    let attemptPayload = { ...payload };
+    let data = null;
+    let error = null;
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const res = await sb.from('profiles').upsert(attemptPayload, { onConflict: 'id' }).select('*').single();
+      data = res.data;
+      error = res.error;
+      if (!error) break;
+
+      const info = logSupabaseError(`sbUpsertProfile.upsert(attempt=${attempt + 1})`, error);
+      const errText = `${info.message || ''} ${info.details || ''} ${info.hint || ''}`.toLowerCase();
+
+      // Missing column fallback (only strip the missing column(s) rather than hiding unrelated errors)
+      if (info.code === '42703' || info.code === 'PGRST204') {
+        let stripped = false;
+        for (const col of optionalCols) {
+          if (col in attemptPayload && errText.includes(col)) {
+            delete attemptPayload[col];
+            stripped = true;
+          }
+        }
+        if (stripped) continue;
+      }
+
+      // Check-constraint conflict on allow_messages_from (e.g., before running SQL fix)
+      if (info.code === '23514' && errText.includes('allow_messages_from') && 'allow_messages_from' in attemptPayload) {
+        delete attemptPayload.allow_messages_from;
+        continue;
+      }
+
+      // Duplicate username conflict on OAuth/new profile creation: retry once with short suffix
+      if (isUniqueViolationError(error) && !existing && !explicitSave && attempt === 0) {
+        const suffix = userId.replace(/-/g, '').slice(0, 4);
+        attemptPayload.username = `${baseUsername.slice(0, 15)}_${suffix}`;
+        continue;
+      }
+
+      break;
+    }
+
+    if (error) {
+      const wrapped = new Error(error.message || 'Database insert failed');
+      wrapped.code = error.code;
+      wrapped.details = error.details;
+      wrapped.hint = error.hint;
+      wrapped.status = error.status;
+      wrapped.originalError = error;
+      wrapped.friendlyMessage = sbFriendlyDbError(error, 'Could not save your profile. Please try again.');
+      throw wrapped;
+    }
+    return data;
+  })();
+
+  _sbProfileUpsertInFlight.set(userId, run);
+  try {
+    return await run;
+  } finally {
+    _sbProfileUpsertInFlight.delete(userId);
   }
 }
 
