@@ -4798,11 +4798,13 @@ html[data-theme="light"] .prayer-tile.active {
   border-color: #FFFFFF !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08) !important;
 }
-.prayer-tile.next *,
-.prayer-tile.active * {
+.prayer-tile.next *:not(.prayer-tile-badge),
+.prayer-tile.active *:not(.prayer-tile-badge) {
   color: #000000 !important;
   opacity: 1 !important;
 }
+.prayer-tile.next .prayer-tile-badge,
+.prayer-tile.active .prayer-tile-badge,
 .prayer-tile-badge {
   display: inline-block;
   margin-top: 3px;
@@ -4812,8 +4814,9 @@ html[data-theme="light"] .prayer-tile.active {
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: #000000;
+  background: #000000 !important;
   color: #FFFFFF !important;
+  opacity: 1 !important;
 }
 
 /* Lock state freeze on document & app underneath */
@@ -5587,12 +5590,23 @@ main.stage {
   var DEV_LOCK_KEY = 'carbon_prayer_lock_dev_v1';
   var LOC_ASKED_KEY = 'carbon_prayer_loc_asked_v1';
   var LIVE_API_KEY = 'carbon_live_prayer_api_v1';
-  var DEFAULT_FALLBACK = { city: 'Colombo', country: 'Sri Lanka', lat: 6.9271, lng: 79.8612, method: 1, school: 0 };
+  var MIGRATION_KEY = 'carbon_prayer_fix_v693_migrated';
+  var DEFAULT_LOCATION = { city: 'Colombo', country: 'Sri Lanka', lat: 6.9271, lng: 79.8612, timeZone: 'Asia/Colombo', source: 'default' };
+  var DEFAULT_FALLBACK = {
+    city: 'Colombo',
+    country: 'Sri Lanka',
+    lat: 6.9271,
+    lng: 79.8612,
+    timeZone: 'Asia/Colombo',
+    method: 99,
+    school: 0,
+    location: Object.assign({}, DEFAULT_LOCATION)
+  };
   var PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
   var SUPABASE_HOST = 'smnkeirtheqgmrnthkiz.supabase.co';
 
-  // Regional method mapping (AlAdhan / Adhan IDs)
-  // 1=Karachi, 2=ISNA, 3=MWL, 4=UmmAlQura, 5=Egyptian, 7=Tehran, 8=Gulf, 11=Singapore, 13=Turkey
+  // Regional method mapping (AlAdhan / Adhan IDs; 99 = Sri Lanka custom Fajr 19.5° / Isha 18°)
+  // 1=Karachi, 2=ISNA, 3=MWL, 4=UmmAlQura, 5=Egyptian, 7=Tehran, 8=Gulf, 11=Singapore, 13=Turkey, 99=Sri Lanka
   var METHOD_PARAMS = {
     1:  { name: 'Karachi',     fajr: 18,   isha: 18,   ishaInterval: 0,  maghribOffset: 0 },
     2:  { name: 'ISNA',        fajr: 15,   isha: 15,   ishaInterval: 0,  maghribOffset: 0 },
@@ -5602,12 +5616,67 @@ main.stage {
     7:  { name: 'Tehran',      fajr: 17.7, isha: 14,   ishaInterval: 0,  maghribOffset: 0 },
     8:  { name: 'Gulf',        fajr: 19.5, isha: 0,    ishaInterval: 90, maghribOffset: 0 },
     11: { name: 'Singapore',   fajr: 20,   isha: 18,   ishaInterval: 0,  maghribOffset: 0 },
-    13: { name: 'Turkey',      fajr: 18,   isha: 17,   ishaInterval: 0,  maghribOffset: 0 }
+    13: { name: 'Turkey',      fajr: 18,   isha: 17,   ishaInterval: 0,  maghribOffset: 0 },
+    99: { name: 'Sri Lanka',   fajr: 19.5, isha: 18,   ishaInterval: 0,  maghribOffset: 0 }
   };
+
+  function isInvalidOrBadCoords(lat, lng) {
+    if (typeof lat !== 'number' || typeof lng !== 'number' || !isFinite(lat) || !isFinite(lng)) return true;
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return true;
+    // Explicitly reject bogus saved test coordinates (Nigeria)
+    if (Math.abs(lat - 8.8889) < 0.02 && Math.abs(lng - 7.7778) < 0.02) return true;
+    return false;
+  }
+
+  function isSriLankaCoords(lat, lng) {
+    return typeof lat === 'number' && typeof lng === 'number' && isFinite(lat) && isFinite(lng) &&
+      lat >= 5.8 && lat <= 9.95 && lng >= 79.4 && lng <= 82.05;
+  }
+
+  function isSriLankaText(city, country) {
+    return /sri\s*lanka/i.test(String(country || '')) ||
+      /\bcolombo\b|\bkandy\b|\bgalle\b|\bjaffna\b|\bnegombo\b|\bdehiwala\b|\bmoratuwa\b|\bbatticaloa\b|\btrincomalee\b|\banuradhapura\b|\bmatara\b|\bkurunegala\b|\bkalutara\b|\bkegalle\b|\brathnapura\b|\bmatale\b|\bbadulla\b/i.test(String(city || ''));
+  }
+
+  function resolveTimeZoneForLocation(country, lat, lng, preferredTz) {
+    if (isSriLankaText('', country) || isSriLankaCoords(lat, lng)) return 'Asia/Colombo';
+    if (preferredTz && typeof preferredTz === 'string') {
+      try { Intl.DateTimeFormat(undefined, { timeZone: preferredTz }); return preferredTz; } catch (_) {}
+    }
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Colombo'; } catch (_) { return 'Asia/Colombo'; }
+  }
+
+  function sanitizeLocationObj(p) {
+    var srcLoc = (p && p.location && typeof p.location === 'object') ? p.location : null;
+    var city = srcLoc && srcLoc.city != null ? String(srcLoc.city).trim() : (p && p.city != null ? String(p.city).trim() : '');
+    var country = srcLoc && srcLoc.country != null ? String(srcLoc.country).trim() : (p && p.country != null ? String(p.country).trim() : '');
+    var latRaw = srcLoc && srcLoc.lat != null ? Number(srcLoc.lat) : (p && p.lat != null ? Number(p.lat) : NaN);
+    var lngRaw = srcLoc && srcLoc.lng != null ? Number(srcLoc.lng) : (p && p.lng != null ? Number(p.lng) : NaN);
+    var source = (srcLoc && srcLoc.source) || (p && p.locationSource) || 'default';
+    var tz = (srcLoc && srcLoc.timeZone) || (p && p.timeZone) || '';
+
+    var bad = isInvalidOrBadCoords(latRaw, lngRaw);
+    var labelIsSL = isSriLankaText(city, country);
+    // Prevent label/coordinate disagreement (e.g. "Colombo, Sri Lanka" with Nigeria coords)
+    if (bad || (labelIsSL && !isSriLankaCoords(latRaw, lngRaw))) {
+      return Object.assign({}, DEFAULT_LOCATION);
+    }
+    var finalCountry = country || (isSriLankaCoords(latRaw, lngRaw) ? 'Sri Lanka' : '');
+    var finalCity = city || (isSriLankaCoords(latRaw, lngRaw) ? 'Colombo' : 'Current Location');
+    return {
+      city: finalCity,
+      country: finalCountry,
+      lat: latRaw,
+      lng: lngRaw,
+      timeZone: resolveTimeZoneForLocation(finalCountry, latRaw, lngRaw, tz),
+      source: source
+    };
+  }
 
   function detectMethodForRegion(country, lat, lng) {
     var c = String(country || '').toLowerCase();
-    if (/sri lanka|india|pakistan|bangladesh|nepal|afghanistan|maldives/.test(c)) return 1; // Karachi
+    if (/sri\s*lanka/.test(c) || isSriLankaCoords(lat, lng)) return 99; // Sri Lanka: Fajr 19.5°, Isha 18°
+    if (/india|pakistan|bangladesh|nepal|afghanistan|maldives/.test(c)) return 1; // Karachi
     if (/saudi|makkah|mecca|medina|madinah|yemen/.test(c)) return 4; // Umm al-Qura
     if (/united arab emirates|uae|dubai|abu dhabi|qatar|bahrain|kuwait|oman/.test(c)) return 8; // Gulf
     if (/egypt|sudan|libya/.test(c)) return 5; // Egyptian
@@ -5617,7 +5686,7 @@ main.stage {
     if (/united states|usa|canada|north america|mexico/.test(c)) return 2; // ISNA
     // Coordinate heuristic fallback
     if (typeof lat === 'number' && typeof lng === 'number') {
-      if (lat >= 5 && lat <= 37 && lng >= 60 && lng <= 98) return 1; // South Asia (incl. Sri Lanka)
+      if (lat >= 5 && lat <= 37 && lng >= 60 && lng <= 98) return 1; // South Asia
       if (lat >= 12 && lat <= 32 && lng >= 34 && lng <= 60) return 4; // Arabian Peninsula
       if (lat >= -10 && lat <= 8 && lng >= 95 && lng <= 141) return 11; // SE Asia
       if (lat >= 24 && lat <= 60 && lng >= -140 && lng <= -52) return 2; // North America
@@ -5625,18 +5694,129 @@ main.stage {
     return 3; // Muslim World League (global default)
   }
 
+  function getTzOffsetHours(timeZone, dateObj) {
+    if (timeZone === 'Asia/Colombo') return 5.5;
+    try {
+      var ref = dateObj || new Date();
+      var parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: timeZone,
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(ref);
+      var map = {};
+      parts.forEach(function (pt) { map[pt.type] = Number(pt.value); });
+      var asUtc = Date.UTC(map.year, map.month - 1, map.day, map.hour, map.minute, map.second);
+      return (asUtc - ref.getTime()) / 3600000;
+    } catch (_) {
+      return -(dateObj || new Date()).getTimezoneOffset() / 60;
+    }
+  }
+
+  function getZonedDateParts(dateObj, timeZone) {
+    var ref = dateObj || new Date();
+    try {
+      var parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: timeZone || 'Asia/Colombo',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        weekday: 'short',
+        hourCycle: 'h23'
+      }).formatToParts(ref);
+      var map = {};
+      parts.forEach(function (pt) { map[pt.type] = pt.value; });
+      return {
+        year: Number(map.year),
+        month: Number(map.month),
+        day: Number(map.day),
+        hour: Number(map.hour),
+        minute: Number(map.minute),
+        second: Number(map.second),
+        isFriday: map.weekday === 'Fri'
+      };
+    } catch (_) {
+      return {
+        year: ref.getFullYear(),
+        month: ref.getMonth() + 1,
+        day: ref.getDate(),
+        hour: ref.getHours(),
+        minute: ref.getMinutes(),
+        second: ref.getSeconds(),
+        isFriday: ref.getDay() === 5
+      };
+    }
+  }
+
+  function zonedWallTimeToDate(y, m, d, totalMinutesFromMidnight, timeZone) {
+    var offHours = getTzOffsetHours(timeZone, new Date(Date.UTC(y, m - 1, d, 12, 0, 0)));
+    var utcMs = Date.UTC(y, m - 1, d, 0, 0, 0, 0) + (totalMinutesFromMidnight * 60000) - (offHours * 3600000);
+    return new Date(utcMs);
+  }
+
+  // One-time migration: remove bogus 8.8889/7.7778 saved coords, discard stale cached schedules
+  // and any old lock state saved from the wrong times. Never runs again after MIGRATION_KEY is set,
+  // so refreshing never bypasses a real active lock.
+  function runOneTimePrayerMigration() {
+    try {
+      if (localStorage.getItem(MIGRATION_KEY) === '1') return;
+      // Clear cached live API schedule and any old saved lock keys once
+      localStorage.removeItem(LIVE_API_KEY);
+      localStorage.removeItem(DEV_LOCK_KEY);
+      localStorage.removeItem('carbon_prayer_lock_state_v1');
+
+      var raw = JSON.parse(localStorage.getItem(ISLAMIC_STORAGE_KEY) || '{}');
+      if (raw && typeof raw === 'object') {
+        var p = raw.prayer && typeof raw.prayer === 'object' ? raw.prayer : {};
+        var loc = sanitizeLocationObj(p);
+        p.location = loc;
+        p.city = loc.city;
+        p.country = loc.country;
+        p.lat = loc.lat;
+        p.lng = loc.lng;
+        p.timeZone = loc.timeZone;
+        if (loc.country === 'Sri Lanka' || isSriLankaCoords(loc.lat, loc.lng)) {
+          p.method = 99;
+          p.school = 0;
+          p.methodAuto = true;
+        }
+        p.timings = null;
+        p.fetchedDate = null;
+        p.lastAlertKey = null;
+        raw.prayer = p;
+        localStorage.setItem(ISLAMIC_STORAGE_KEY, JSON.stringify(raw));
+      }
+      localStorage.setItem(MIGRATION_KEY, '1');
+    } catch (_) {
+      try { localStorage.setItem(MIGRATION_KEY, '1'); } catch (__) {}
+    }
+  }
+  runOneTimePrayerMigration();
+
   function readSavedPrayerSettings() {
-    var base = Object.assign({}, DEFAULT_FALLBACK, { adjustments: { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 } });
+    var base = Object.assign({}, DEFAULT_FALLBACK, {
+      location: Object.assign({}, DEFAULT_LOCATION),
+      adjustments: { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 }
+    });
     try {
       var raw = JSON.parse(localStorage.getItem(ISLAMIC_STORAGE_KEY) || '{}');
       var p = raw && raw.prayer ? raw.prayer : {};
-      if (p.city) base.city = String(p.city);
-      if (p.country) base.country = String(p.country);
-      if (typeof p.lat === 'number' && isFinite(p.lat)) base.lat = p.lat;
-      if (typeof p.lng === 'number' && isFinite(p.lng)) base.lng = p.lng;
-      if (p.method != null && METHOD_PARAMS[Number(p.method)]) base.method = Number(p.method);
-      else base.method = detectMethodForRegion(base.country, base.lat, base.lng);
-      base.school = Number(p.school) === 1 ? 1 : 0;
+      var loc = sanitizeLocationObj(p);
+      base.location = loc;
+      base.city = loc.city;
+      base.country = loc.country;
+      base.lat = loc.lat;
+      base.lng = loc.lng;
+      base.timeZone = loc.timeZone;
+      if (isSriLankaText(loc.city, loc.country) || isSriLankaCoords(loc.lat, loc.lng)) {
+        base.method = 99;
+        base.school = 0;
+      } else if (p.method != null && METHOD_PARAMS[Number(p.method)]) {
+        base.method = Number(p.method);
+        base.school = Number(p.school) === 1 ? 1 : 0;
+      } else {
+        base.method = detectMethodForRegion(base.country, base.lat, base.lng);
+        base.school = Number(p.school) === 1 ? 1 : 0;
+      }
       if (p.adjustments && typeof p.adjustments === 'object') {
         PRAYERS.forEach(function (k) {
           var v = Number(p.adjustments[k]);
@@ -5785,27 +5965,37 @@ main.stage {
     return d;
   }
 
-  function calculatePrayerTimesLocal(dateObj, lat, lng, methodId, school, adjustments) {
-    var params = METHOD_PARAMS[Number(methodId)] || METHOD_PARAMS[3];
+  function calculatePrayerTimesLocal(dateObj, lat, lng, methodId, school, adjustments, timeZone) {
+    if (isInvalidOrBadCoords(lat, lng)) {
+      lat = DEFAULT_LOCATION.lat;
+      lng = DEFAULT_LOCATION.lng;
+      timeZone = DEFAULT_LOCATION.timeZone;
+      methodId = 99;
+      school = 0;
+    }
+    var tz = resolveTimeZoneForLocation('', lat, lng, timeZone);
+    var mId = isSriLankaCoords(lat, lng) ? 99 : Number(methodId);
+    var effSchool = isSriLankaCoords(lat, lng) ? 0 : (Number(school) === 1 ? 1 : 0);
+    var params = METHOD_PARAMS[mId] || METHOD_PARAMS[3];
     var adj = adjustments || {};
-    var y = dateObj.getFullYear();
-    var m = dateObj.getMonth() + 1;
-    var day = dateObj.getDate();
+    var zp = getZonedDateParts(dateObj, tz);
+    var y = zp.year;
+    var m = zp.month;
+    var day = zp.day;
 
-    // 0. Prefer verified live AlAdhan API timings for today when location/method/school match
+    // 0. Prefer verified live AlAdhan API timings for today when location/method/school/tz match
     try {
       var liveRaw = JSON.parse(localStorage.getItem(LIVE_API_KEY) || 'null');
       var dateKey = y + '-' + String(m).padStart(2, '0') + '-' + String(day).padStart(2, '0');
-      var locKey = dateKey + '|' + Number(lat).toFixed(2) + '|' + Number(lng).toFixed(2) + '|' + Number(methodId) + '|' + (Number(school) === 1 ? 1 : 0);
+      var locKey = dateKey + '|' + Number(lat).toFixed(4) + '|' + Number(lng).toFixed(4) + '|' + mId + '|' + effSchool + '|' + tz;
       if (liveRaw && liveRaw.key === locKey && liveRaw.timings && liveRaw.timings.Fajr && liveRaw.timings.Asr && liveRaw.timings.Maghrib && liveRaw.timings.Isha) {
         function parseLiveHHMM(str, adjMin) {
           var clean = String(str || '').trim().split(' ')[0];
           var parts = clean.split(':');
           var hh = Number(parts[0]), mm = Number(parts[1]);
           if (!isFinite(hh) || !isFinite(mm)) return null;
-          var dt = new Date(y, m - 1, day, hh, mm, 0, 0);
-          if (adjMin) dt.setMinutes(dt.getMinutes() + (Number(adjMin) || 0));
-          return dt;
+          var totalMin = hh * 60 + mm + (Number(adjMin) || 0);
+          return zonedWallTimeToDate(y, m, day, totalMin, tz);
         }
         var liveOut = {
           Fajr: parseLiveHHMM(liveRaw.timings.Fajr, adj.Fajr),
@@ -5814,6 +6004,7 @@ main.stage {
           Asr: parseLiveHHMM(liveRaw.timings.Asr, adj.Asr),
           Maghrib: parseLiveHHMM(liveRaw.timings.Maghrib, adj.Maghrib),
           Isha: parseLiveHHMM(liveRaw.timings.Isha, adj.Isha),
+          timeZone: tz,
           engine: 'aladhan-live'
         };
         if (liveOut.Fajr && liveOut.Dhuhr && liveOut.Asr && liveOut.Maghrib && liveOut.Isha) {
@@ -5827,7 +6018,7 @@ main.stage {
       try {
         var coords = new window.adhan.Coordinates(lat, lng);
         var adhanParams;
-        switch (Number(methodId)) {
+        switch (mId) {
           case 1:  adhanParams = window.adhan.CalculationMethod.Karachi(); break;
           case 2:  adhanParams = window.adhan.CalculationMethod.NorthAmerica(); break;
           case 4:  adhanParams = window.adhan.CalculationMethod.UmmAlQura(); break;
@@ -5836,9 +6027,14 @@ main.stage {
           case 8:  adhanParams = window.adhan.CalculationMethod.Dubai(); break;
           case 11: adhanParams = window.adhan.CalculationMethod.Singapore(); break;
           case 13: adhanParams = window.adhan.CalculationMethod.Turkey(); break;
+          case 99:
+            adhanParams = window.adhan.CalculationMethod.Other();
+            adhanParams.fajrAngle = 19.5;
+            adhanParams.ishaAngle = 18;
+            break;
           default: adhanParams = window.adhan.CalculationMethod.MuslimWorldLeague(); break;
         }
-        adhanParams.madhab = Number(school) === 1 ? window.adhan.Madhab.Hanafi : window.adhan.Madhab.Shafi;
+        adhanParams.madhab = effSchool === 1 ? window.adhan.Madhab.Hanafi : window.adhan.Madhab.Shafi;
         if (adhanParams.adjustments) {
           adhanParams.adjustments.fajr = Number(adj.Fajr) || 0;
           adhanParams.adjustments.dhuhr = Number(adj.Dhuhr) || 0;
@@ -5846,7 +6042,7 @@ main.stage {
           adhanParams.adjustments.maghrib = Number(adj.Maghrib) || 0;
           adhanParams.adjustments.isha = Number(adj.Isha) || 0;
         }
-        var pt = new window.adhan.PrayerTimes(coords, new Date(y, m - 1, day), adhanParams);
+        var pt = new window.adhan.PrayerTimes(coords, new Date(Date.UTC(y, m - 1, day, 12, 0, 0)), adhanParams);
         return {
           Fajr: roundToMinute(pt.fajr),
           Sunrise: roundToMinute(pt.sunrise),
@@ -5854,30 +6050,29 @@ main.stage {
           Asr: roundToMinute(pt.asr),
           Maghrib: roundToMinute(pt.maghrib),
           Isha: roundToMinute(pt.isha),
+          timeZone: tz,
           engine: 'adhan-lib'
         };
       } catch (_) {}
     }
 
-    // 2. Fallback: exact astronomical calculation matching Adhan library
-    var tzOffsetHours = -dateObj.getTimezoneOffset() / 60;
+    // 2. Fallback: exact astronomical calculation matching Adhan library in target timezone
+    var tzOffsetHours = getTzOffsetHours(tz, new Date(Date.UTC(y, m - 1, day, 12, 0, 0)));
     var jd0 = julianDate(y, m, day) - lng / (15 * 24);
     var noon = fixHour(12 - sunPosition(jd0 + 0.5).eqt);
     var dhuhrH = noon + tzOffsetHours - lng / 15;
     var sunriseH = dhuhrH - solarHourAngle(jd0 + 0.25, lat, 0.833);
     var sunsetH = dhuhrH + solarHourAngle(jd0 + 0.75, lat, 0.833);
     var fajrH = dhuhrH - solarHourAngle(jd0 + 0.2, lat, params.fajr);
-    var asrH = dhuhrH + asrHourAngle(jd0 + 0.6, lat, Number(school) === 1 ? 2 : 1);
+    var asrH = dhuhrH + asrHourAngle(jd0 + 0.6, lat, effSchool === 1 ? 2 : 1);
     var maghribH = sunsetH + (params.maghribOffset || 0) / 60;
     var ishaH = params.ishaInterval > 0
       ? maghribH + params.ishaInterval / 60
       : dhuhrH + solarHourAngle(jd0 + 0.85, lat, params.isha);
 
     function hoursToDate(h, adjMin) {
-      var base = new Date(y, m - 1, day, 0, 0, 0, 0);
       var totalMin = Math.round(h * 60) + (Number(adjMin) || 0);
-      base.setMinutes(totalMin);
-      return base;
+      return zonedWallTimeToDate(y, m, day, totalMin, tz);
     }
 
     return {
@@ -5887,34 +6082,46 @@ main.stage {
       Asr: hoursToDate(asrH, adj.Asr),
       Maghrib: hoursToDate(maghribH, adj.Maghrib),
       Isha: hoursToDate(ishaH, adj.Isha),
+      timeZone: tz,
       engine: 'adhan-solar-fallback'
     };
   }
 
-  function getPrayerDisplayName(key, dateObj) {
-    if (key === 'Dhuhr' && dateObj && dateObj.getDay() === 5) return "Jumu'ah";
+  function getActiveTimeZone() {
+    var cfg = readSavedPrayerSettings();
+    return cfg.timeZone || 'Asia/Colombo';
+  }
+
+  function getPrayerDisplayName(key, dateObj, timeZone) {
+    if (key === 'Dhuhr' && dateObj) {
+      var tz = timeZone || getActiveTimeZone();
+      if (getZonedDateParts(dateObj, tz).isFriday) return "Jumu'ah";
+    }
     return key;
   }
 
-  function formatHHMM24(d) {
+  function formatHHMM24(d, timeZone) {
     if (!d) return '--:--';
-    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    var zp = getZonedDateParts(d, timeZone || getActiveTimeZone());
+    return String(zp.hour).padStart(2, '0') + ':' + String(zp.minute).padStart(2, '0');
   }
 
-  function formatTime12(d) {
+  function formatTime12(d, timeZone) {
     if (!d) return '--:--';
-    var h = d.getHours();
-    var m = String(d.getMinutes()).padStart(2, '0');
+    var zp = getZonedDateParts(d, timeZone || getActiveTimeZone());
+    var h = zp.hour;
+    var m = String(zp.minute).padStart(2, '0');
     var ampm = h >= 12 ? 'PM' : 'AM';
     h = h % 12 || 12;
     return h + ':' + m + ' ' + ampm;
   }
 
-  function formatTime12WithSec(d) {
+  function formatTime12WithSec(d, timeZone) {
     if (!d) return '--:--:--';
-    var h = d.getHours();
-    var m = String(d.getMinutes()).padStart(2, '0');
-    var s = String(d.getSeconds()).padStart(2, '0');
+    var zp = getZonedDateParts(d, timeZone || getActiveTimeZone());
+    var h = zp.hour;
+    var m = String(zp.minute).padStart(2, '0');
+    var s = String(zp.second).padStart(2, '0');
     var ampm = h >= 12 ? 'PM' : 'AM';
     h = h % 12 || 12;
     return h + ':' + m + ':' + s + ' ' + ampm;
@@ -5961,15 +6168,15 @@ main.stage {
       }
     }
 
-    // 2. Check real prayer times (today + yesterday in case lock crosses midnight)
+    // 2. Check real prayer times (today + yesterday in target timezone in case lock crosses midnight)
     var cfg = readSavedPrayerSettings();
     var days = [
-      new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() - 1),
-      new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate())
+      new Date(nowMs - 24 * 3600 * 1000),
+      new Date(nowMs)
     ];
     for (var di = 0; di < days.length; di++) {
       var dayDate = days[di];
-      var pt = calculatePrayerTimesLocal(dayDate, cfg.lat, cfg.lng, cfg.method, cfg.school, cfg.adjustments);
+      var pt = calculatePrayerTimesLocal(dayDate, cfg.lat, cfg.lng, cfg.method, cfg.school, cfg.adjustments, cfg.timeZone);
       for (var pi = 0; pi < PRAYERS.length; pi++) {
         var key = PRAYERS[pi];
         var startDate = pt[key];
@@ -5979,7 +6186,7 @@ main.stage {
         if (nowMs >= startMs && nowMs < endMs) {
           return {
             prayerKey: key,
-            displayName: getPrayerDisplayName(key, startDate),
+            displayName: getPrayerDisplayName(key, startDate, cfg.timeZone),
             startMs: startMs,
             endMs: endMs,
             durationMs: LOCK_DURATION_MS,
@@ -6227,7 +6434,14 @@ main.stage {
     DEV_LOCK_DURATION_MS: DEV_LOCK_DURATION_MS,
     PRAYERS: PRAYERS,
     METHOD_PARAMS: METHOD_PARAMS,
+    DEFAULT_LOCATION: DEFAULT_LOCATION,
     DEFAULT_FALLBACK: DEFAULT_FALLBACK,
+    isInvalidOrBadCoords: isInvalidOrBadCoords,
+    isSriLankaCoords: isSriLankaCoords,
+    isSriLankaText: isSriLankaText,
+    sanitizeLocationObj: sanitizeLocationObj,
+    resolveTimeZoneForLocation: resolveTimeZoneForLocation,
+    getZonedDateParts: getZonedDateParts,
     detectMethodForRegion: detectMethodForRegion,
     calculatePrayerTimesLocal: calculatePrayerTimesLocal,
     getPrayerDisplayName: getPrayerDisplayName,
@@ -12502,16 +12716,29 @@ async function sbPushUserSettings() {
       user_id: me.id,
       settings: state.settings || {},
       inner_circles: Array.isArray(state.innerCircles) ? state.innerCircles : [],
-      prayer_settings: (typeof islamicState !== 'undefined' && islamicState.prayer) ? {
-        city: islamicState.prayer.city || 'Colombo',
-        country: islamicState.prayer.country || 'Sri Lanka',
-        lat: islamicState.prayer.lat ?? null,
-        lng: islamicState.prayer.lng ?? null,
-        method: islamicState.prayer.method ?? 3,
-        school: islamicState.prayer.school ?? 0,
-        muteEnabled: !!islamicState.prayer.muteEnabled,
-        alertsEnabled: !!islamicState.prayer.alertsEnabled
-      } : {},
+      prayer_settings: (typeof islamicState !== 'undefined' && islamicState.prayer) ? (() => {
+        const loc = window.CarbonPrayerLock ? window.CarbonPrayerLock.sanitizeLocationObj(islamicState.prayer) : {
+          city: islamicState.prayer.city || 'Colombo',
+          country: islamicState.prayer.country || 'Sri Lanka',
+          lat: typeof islamicState.prayer.lat === 'number' ? islamicState.prayer.lat : 6.9271,
+          lng: typeof islamicState.prayer.lng === 'number' ? islamicState.prayer.lng : 79.8612,
+          timeZone: islamicState.prayer.timeZone || 'Asia/Colombo',
+          source: (islamicState.prayer.location && islamicState.prayer.location.source) || 'default'
+        };
+        return {
+          location: loc,
+          city: loc.city,
+          country: loc.country,
+          lat: loc.lat,
+          lng: loc.lng,
+          timeZone: loc.timeZone,
+          method: islamicState.prayer.method ?? 99,
+          school: islamicState.prayer.school ?? 0,
+          adjustments: islamicState.prayer.adjustments || { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 },
+          muteEnabled: !!islamicState.prayer.muteEnabled,
+          alertsEnabled: !!islamicState.prayer.alertsEnabled
+        };
+      })() : {},
       updated_at: new Date().toISOString()
     };
     const { error } = await sb.from('user_settings').upsert(payload, { onConflict: 'user_id' });
@@ -12540,8 +12767,25 @@ async function sbPullUserSettings() {
         state.innerCircles = data.inner_circles;
       }
       if (data.prayer_settings && typeof data.prayer_settings === 'object' && typeof islamicState !== 'undefined') {
-        islamicState.prayer = { ...(islamicState.prayer || {}), ...data.prayer_settings };
+        const incoming = data.prayer_settings;
+        const cleanLoc = window.CarbonPrayerLock
+          ? window.CarbonPrayerLock.sanitizeLocationObj(incoming)
+          : { city: 'Colombo', country: 'Sri Lanka', lat: 6.9271, lng: 79.8612, timeZone: 'Asia/Colombo', source: 'default' };
+        islamicState.prayer = {
+          ...(islamicState.prayer || {}),
+          ...incoming,
+          location: cleanLoc,
+          city: cleanLoc.city,
+          country: cleanLoc.country,
+          lat: cleanLoc.lat,
+          lng: cleanLoc.lng,
+          timeZone: cleanLoc.timeZone
+        };
+        if (typeof ensurePrayerDefaults === 'function') ensurePrayerDefaults();
+        if (typeof saveIslamicState === 'function') saveIslamicState();
+        if (typeof fetchPrayerTimes === 'function') fetchPrayerTimes(true);
         if (typeof updateHomePrayerCard === 'function') updateHomePrayerCard();
+        if (window.CarbonPrayerLock) window.CarbonPrayerLock.evaluateLock();
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (typeof renderShellChrome === 'function') renderShellChrome();
@@ -15741,12 +15985,15 @@ if (_p7PrevRenderMessages) {
 const CARBON_ISLAMIC_KEY = 'carbon_islamic_v5';
 const islamicState = Object.assign({
   prayer: {
+    location: { city: 'Colombo', country: 'Sri Lanka', lat: 6.9271, lng: 79.8612, timeZone: 'Asia/Colombo', source: 'default' },
     city: 'Colombo',
     country: 'Sri Lanka',
-    lat: null,
-    lng: null,
-    method: 2, // ISNA default (user can switch to MWL, Makkah, Karachi, Egypt, etc.)
+    lat: 6.9271,
+    lng: 79.8612,
+    timeZone: 'Asia/Colombo',
+    method: 99, // Sri Lanka default (Fajr 19.5°, Isha 18°, Shafi'i)
     school: 0, // 0 = Standard (Shafi/Maliki/Hanbali), 1 = Hanafi
+    adjustments: { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 },
     muteEnabled: false,
     timings: null,
     fetchedDate: null
@@ -15808,6 +16055,7 @@ function todayISO() { return new Date().toISOString().slice(0, 10); }
 
 /* ---------------- STEP 2: PRAYER TIMES & QIBLA (Adhan Library + Lock) ---------------- */
 const PRAYER_METHODS = [
+  [99, 'Sri Lanka (Fajr 19.5° / Isha 18°)'],
   [1, 'Univ. of Islamic Sciences (Karachi)'],
   [3, 'Muslim World League (MWL)'],
   [2, 'ISNA (North America)'],
@@ -15820,13 +16068,32 @@ const PRAYER_METHODS = [
 ];
 const PRAYER_ORDER = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
+function setPrayerLocationAtomic(locObj) {
+  const p = islamicState.prayer;
+  if (!p) return null;
+  const clean = window.CarbonPrayerLock
+    ? window.CarbonPrayerLock.sanitizeLocationObj(locObj)
+    : {
+        city: (locObj && locObj.city) || 'Colombo',
+        country: (locObj && locObj.country) || 'Sri Lanka',
+        lat: (locObj && typeof locObj.lat === 'number' && isFinite(locObj.lat)) ? locObj.lat : 6.9271,
+        lng: (locObj && typeof locObj.lng === 'number' && isFinite(locObj.lng)) ? locObj.lng : 79.8612,
+        timeZone: (locObj && locObj.timeZone) || 'Asia/Colombo',
+        source: (locObj && locObj.source) || 'default'
+      };
+  p.location = clean;
+  p.city = clean.city;
+  p.country = clean.country;
+  p.lat = clean.lat;
+  p.lng = clean.lng;
+  p.timeZone = clean.timeZone;
+  return clean;
+}
+
 function ensurePrayerDefaults() {
   const p = islamicState.prayer;
   if (!p) return;
-  if (!p.city) p.city = 'Colombo';
-  if (!p.country) p.country = 'Sri Lanka';
-  if (typeof p.lat !== 'number' || !isFinite(p.lat)) p.lat = 6.9271;
-  if (typeof p.lng !== 'number' || !isFinite(p.lng)) p.lng = 79.8612;
+  const loc = setPrayerLocationAtomic(p);
   if (!p.adjustments || typeof p.adjustments !== 'object') {
     p.adjustments = { Fajr: 0, Dhuhr: 0, Asr: 0, Maghrib: 0, Isha: 0 };
   }
@@ -15834,11 +16101,19 @@ function ensurePrayerDefaults() {
     const v = Number(p.adjustments[k]);
     p.adjustments[k] = isFinite(v) ? Math.max(-60, Math.min(60, Math.round(v))) : 0;
   });
-  if (p.method == null || p.methodAuto !== false) {
+  const inSriLanka = window.CarbonPrayerLock
+    ? (window.CarbonPrayerLock.isSriLankaCoords(loc.lat, loc.lng) || window.CarbonPrayerLock.isSriLankaText(loc.city, loc.country))
+    : (loc.country === 'Sri Lanka');
+  if (inSriLanka) {
+    p.method = 99;
+    p.school = 0;
+    p.timeZone = 'Asia/Colombo';
+    p.location.timeZone = 'Asia/Colombo';
+  } else if (p.method == null || p.methodAuto !== false) {
     if (window.CarbonPrayerLock) {
-      p.method = window.CarbonPrayerLock.detectMethodForRegion(p.country, p.lat, p.lng);
+      p.method = window.CarbonPrayerLock.detectMethodForRegion(loc.country, loc.lat, loc.lng);
     } else if (p.method == null) {
-      p.method = 1;
+      p.method = 3;
     }
   }
   if (typeof p.school !== 'number') p.school = 0;
@@ -15847,6 +16122,10 @@ ensurePrayerDefaults();
 
 function getPrayerLabel(name, dateObj) {
   const d = dateObj || (window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date());
+  const tz = (islamicState.prayer && islamicState.prayer.timeZone) || 'Asia/Colombo';
+  if (window.CarbonPrayerLock) {
+    return window.CarbonPrayerLock.getPrayerDisplayName(name, d, tz);
+  }
   if (name === 'Dhuhr' && d.getDay() === 5) return "Jumu'ah";
   return name;
 }
@@ -15856,7 +16135,7 @@ function getComputedTodayPrayerDates(dateObj) {
   const p = islamicState.prayer;
   const now = dateObj || (window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date());
   if (window.CarbonPrayerLock) {
-    return window.CarbonPrayerLock.calculatePrayerTimesLocal(now, p.lat, p.lng, p.method, p.school, p.adjustments);
+    return window.CarbonPrayerLock.calculatePrayerTimesLocal(now, p.lat, p.lng, p.method, p.school, p.adjustments, p.timeZone);
   }
   return null;
 }
@@ -15901,16 +16180,17 @@ function getNextPrayerInfo() {
         };
       }
     }
-    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const tomorrow = new Date(now.getTime() + 24 * 3600 * 1000);
     const ptTomorrow = getComputedTodayPrayerDates(tomorrow);
     if (ptTomorrow && ptTomorrow.Fajr) {
       return {
         key: 'Fajr',
         name: 'Fajr',
-        time: window.CarbonPrayerLock.formatTime12(ptTomorrow.Fajr),
-        time24: window.CarbonPrayerLock.formatHHMM24(ptTomorrow.Fajr),
+        time: window.CarbonPrayerLock.formatTime12(ptTomorrow.Fajr, islamicState.prayer.timeZone),
+        time24: window.CarbonPrayerLock.formatHHMM24(ptTomorrow.Fajr, islamicState.prayer.timeZone),
         ms: ptTomorrow.Fajr.getTime() - now.getTime(),
-        isActive: false
+        isActive: false,
+        isTomorrow: true
       };
     }
   }
@@ -15995,6 +16275,11 @@ async function geocodeCityCountry(city, country) {
 
 function getLocalDateKey(dateObj) {
   const d = dateObj || new Date();
+  const tz = (typeof islamicState !== 'undefined' && islamicState.prayer && islamicState.prayer.timeZone) || 'Asia/Colombo';
+  if (window.CarbonPrayerLock && typeof window.CarbonPrayerLock.getZonedDateParts === 'function') {
+    const zp = window.CarbonPrayerLock.getZonedDateParts(d, tz);
+    return `${zp.year}-${String(zp.month).padStart(2, '0')}-${String(zp.day).padStart(2, '0')}`;
+  }
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
@@ -16010,17 +16295,21 @@ let _fetchingLivePrayer = false;
 async function fetchPrayerTimes(force = false) {
   ensurePrayerDefaults();
   const p = islamicState.prayer;
+  const tz = p.timeZone || getDeviceTimezone();
   const now = window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date();
-  const dateKey = getLocalDateKey(now);
-  const dd = String(now.getDate()).padStart(2, '0');
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const yyyy = now.getFullYear();
-  const locKey = `${dateKey}|${Number(p.lat).toFixed(2)}|${Number(p.lng).toFixed(2)}|${Number(p.method)}|${Number(p.school) === 1 ? 1 : 0}`;
+  const zp = window.CarbonPrayerLock ? window.CarbonPrayerLock.getZonedDateParts(now, tz) : { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+  const dateKey = `${zp.year}-${String(zp.month).padStart(2, '0')}-${String(zp.day).padStart(2, '0')}`;
+  const dd = String(zp.day).padStart(2, '0');
+  const mm = String(zp.month).padStart(2, '0');
+  const yyyy = zp.year;
+  const effMethod = Number(p.method);
+  const effSchool = Number(p.school) === 1 ? 1 : 0;
+  const locKey = `${dateKey}|${Number(p.lat).toFixed(4)}|${Number(p.lng).toFixed(4)}|${effMethod}|${effSchool}|${tz}`;
 
   // 1. Instant local/cached paint so card is never blank
   const ptLocal = getComputedTodayPrayerDates(now);
   if (ptLocal) {
-    const fm = (d) => window.CarbonPrayerLock ? window.CarbonPrayerLock.formatHHMM24(d) : '--:--';
+    const fm = (d) => window.CarbonPrayerLock ? window.CarbonPrayerLock.formatHHMM24(d, tz) : '--:--';
     p.timings = {
       Fajr: fm(ptLocal.Fajr),
       Sunrise: fm(ptLocal.Sunrise),
@@ -16035,7 +16324,7 @@ async function fetchPrayerTimes(force = false) {
     if (window.CarbonPrayerLock) window.CarbonPrayerLock.evaluateLock();
   }
 
-  // 2. Skip network call only if we already have fresh live AlAdhan timings for this exact day/location/method/school
+  // 2. Skip network call only if we already have fresh live AlAdhan timings for this exact day/location/method/school/tz
   try {
     const cachedLive = JSON.parse(localStorage.getItem('carbon_live_prayer_api_v1') || 'null');
     if (!force && cachedLive && cachedLive.key === locKey && (Date.now() - (cachedLive.fetchedAt || 0) < 6 * 3600 * 1000)) {
@@ -16049,10 +16338,12 @@ async function fetchPrayerTimes(force = false) {
   if (_fetchingLivePrayer) return p.timings;
   _fetchingLivePrayer = true;
   try {
-    const tz = getDeviceTimezone();
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
-    const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${encodeURIComponent(p.lat)}&longitude=${encodeURIComponent(p.lng)}&method=${encodeURIComponent(p.method)}&school=${Number(p.school) === 1 ? 1 : 0}&timezonestring=${encodeURIComponent(tz)}`;
+    const methodQuery = effMethod === 99
+      ? 'method=99&methodSettings=19.5,null,18'
+      : `method=${encodeURIComponent(effMethod)}`;
+    const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${encodeURIComponent(p.lat)}&longitude=${encodeURIComponent(p.lng)}&${methodQuery}&school=${effSchool}&timezonestring=${encodeURIComponent(tz)}`;
     const nativeFetch = window.__carbonNativeFetch || window.fetch.bind(window);
     const res = await nativeFetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
     if (timer) clearTimeout(timer);
@@ -16166,26 +16457,29 @@ function requestDeviceLocationAndSync(silent = false) {
       if (window.CarbonPrayerLock) window.CarbonPrayerLock.setLocAsked();
       const ipGeo = await detectLocationByIP();
       if (ipGeo) {
-        p.lat = ipGeo.lat;
-        p.lng = ipGeo.lng;
-        p.city = ipGeo.city;
-        p.country = ipGeo.country;
+        const tz = window.CarbonPrayerLock ? window.CarbonPrayerLock.resolveTimeZoneForLocation(ipGeo.country, ipGeo.lat, ipGeo.lng, '') : getDeviceTimezone();
+        setPrayerLocationAtomic({
+          city: ipGeo.city,
+          country: ipGeo.country,
+          lat: ipGeo.lat,
+          lng: ipGeo.lng,
+          timeZone: tz,
+          source: 'ip'
+        });
         if (p.methodAuto !== false && window.CarbonPrayerLock) {
           p.method = window.CarbonPrayerLock.detectMethodForRegion(p.country, p.lat, p.lng);
         }
+        try { localStorage.removeItem('carbon_live_prayer_api_v1'); } catch (_) {}
         saveIslamicState();
         await fetchPrayerTimes(true);
         if (!silent) toast(`Location set to ${p.city}${p.country ? ', ' + p.country : ''}`, 'prayer-force');
         resolve(true);
         return;
       }
-      if (!p.city || p.city === 'Current Location') {
-        p.city = 'Colombo';
-        p.country = 'Sri Lanka';
-        p.lat = 6.9271;
-        p.lng = 79.8612;
-        p.method = 1;
-      }
+      setPrayerLocationAtomic({ city: 'Colombo', country: 'Sri Lanka', lat: 6.9271, lng: 79.8612, timeZone: 'Asia/Colombo', source: 'default' });
+      p.method = 99;
+      p.school = 0;
+      try { localStorage.removeItem('carbon_live_prayer_api_v1'); } catch (_) {}
       saveIslamicState();
       await fetchPrayerTimes(true);
       if (!silent) toast(`Using ${p.city}${p.country ? ', ' + p.country : ''} for prayer times`, 'info');
@@ -16199,15 +16493,25 @@ function requestDeviceLocationAndSync(silent = false) {
     navigator.geolocation.getCurrentPosition(async pos => {
       ensurePrayerDefaults();
       const p = islamicState.prayer;
-      p.lat = pos.coords.latitude;
-      p.lng = pos.coords.longitude;
-      const geo = await reverseGeocodeCoords(p.lat, p.lng);
-      p.city = geo.city || p.city || 'Colombo';
-      p.country = geo.country || p.country || 'Sri Lanka';
+      const gLat = pos.coords.latitude;
+      const gLng = pos.coords.longitude;
+      const geo = await reverseGeocodeCoords(gLat, gLng);
+      const city = geo.city || 'GPS Location';
+      const country = geo.country || '';
+      const tz = window.CarbonPrayerLock ? window.CarbonPrayerLock.resolveTimeZoneForLocation(country, gLat, gLng, '') : getDeviceTimezone();
+      setPrayerLocationAtomic({
+        city: city,
+        country: country,
+        lat: gLat,
+        lng: gLng,
+        timeZone: tz,
+        source: 'gps'
+      });
       if (p.methodAuto !== false && window.CarbonPrayerLock) {
         p.method = window.CarbonPrayerLock.detectMethodForRegion(p.country, p.lat, p.lng);
       }
       if (window.CarbonPrayerLock) window.CarbonPrayerLock.setLocAsked();
+      try { localStorage.removeItem('carbon_live_prayer_api_v1'); } catch (_) {}
       saveIslamicState();
       await fetchPrayerTimes(true);
       if (!silent) toast(`Location set to ${p.city}${p.country ? ', ' + p.country : ''}`, 'prayer-force');
@@ -16571,7 +16875,7 @@ function openPrayerAndQiblaModal() {
             <div class="prayer-tile ${isHighlight ? (next.isActive ? 'active' : 'next') : ''}">
               <div style="font-size:11px;font-weight:700;opacity:0.85;">${disp}</div>
               <div style="font-size:14px;font-weight:800;margin-top:2px;">${fm12(pt && pt[key])}</div>
-              ${isHighlight ? `<div class="prayer-tile-badge">${next.isActive ? 'NOW' : 'NEXT'}</div>` : ''}
+              ${isHighlight ? `<div class="prayer-tile-badge">${next.isActive ? 'NOW' : (next.isTomorrow ? 'TMR' : 'NEXT')}</div>` : ''}
             </div>
           `;
         }).join('')}
@@ -16787,19 +17091,23 @@ function openPrayerAndQiblaModal() {
   document.getElementById('pr-save-city')?.addEventListener('click', async () => {
     const city = (document.getElementById('pr-city').value || '').trim() || 'Colombo';
     const country = (document.getElementById('pr-country').value || '').trim() || 'Sri Lanka';
-    p.city = city;
-    p.country = country;
     const coords = await geocodeCityCountry(city, country);
+    let nextLoc = null;
     if (coords && isFinite(coords.lat) && isFinite(coords.lng)) {
-      p.lat = coords.lat;
-      p.lng = coords.lng;
+      const tz = window.CarbonPrayerLock ? window.CarbonPrayerLock.resolveTimeZoneForLocation(country, coords.lat, coords.lng, '') : getDeviceTimezone();
+      nextLoc = { city, country, lat: coords.lat, lng: coords.lng, timeZone: tz, source: 'manual' };
     } else if (/colombo/i.test(city)) {
-      p.lat = 6.9271; p.lng = 79.8612;
+      nextLoc = { city: 'Colombo', country: 'Sri Lanka', lat: 6.9271, lng: 79.8612, timeZone: 'Asia/Colombo', source: 'default' };
+    } else {
+      toast(`Could not find coordinates for ${city}`, 'error');
+      return;
     }
+    setPrayerLocationAtomic(nextLoc);
     p.method = Number(document.getElementById('pr-method').value);
     p.methodAuto = false;
     p.school = Number(document.getElementById('pr-school').value);
     p.muteEnabled = !!document.getElementById('pr-mute').checked;
+    try { localStorage.removeItem('carbon_live_prayer_api_v1'); } catch (_) {}
     saveIslamicState();
     await fetchPrayerTimes(true);
     toast(`Prayer times updated for ${p.city}`, 'prayer-force');
