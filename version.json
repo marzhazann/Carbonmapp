@@ -1,4 +1,4 @@
 {
-  "version": "4.9.1",
-  "notes": "Cloudinary unsigned media uploads (gwelyuio / Carbon), pre-upload compression, and 30-second video limit. Supabase kept for auth and database."
+  "version": "4.9.7",
+  "notes": "Strict top-only pull-to-refresh with single spinner (native double spinner disabled) plus ultra-smooth staggered animations across cards, tabs, modals, chats, stories, and buttons."
 }

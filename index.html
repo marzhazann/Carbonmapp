@@ -2779,6 +2779,400 @@ html {
   margin-left: 4px;
 }
 
+
+/* ===== v4.9.3: Clean Floating Tab Bar (no box), Full Post Outlines, Soft & Smooth Obsidian UI ===== */
+:root, [data-theme="dark"], [data-theme="oled"], [data-theme="graphite"], [data-theme="light"] {
+  --bg-page: #000000 !important;
+  --bg-card: #08080B !important;
+  --bg-elevated: #0E0E13 !important;
+  --text-primary: #FFFFFF !important;
+  --text-secondary: #A1A1AA !important;
+  --text-muted: #71717A !important;
+  --border: rgba(255,255,255,0.12) !important;
+  --accent: #FFFFFF !important;
+  --accent-inv: #000000 !important;
+}
+html, body {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+/* Soft, smooth transitions across interactive surfaces */
+.tap, .btn-primary, .btn-secondary, .nav-btn, .post-card, .settings-card, .chat-bubble-ref, .chip, .feed-pill {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, box-shadow 0.32s ease, border-color 0.28s ease, background-color 0.28s ease !important;
+}
+.tap:active, .btn-primary:active, .btn-secondary:active, .nav-btn:active {
+  transform: scale(0.965);
+}
+
+/* Show full rounded post outline on all 4 sides */
+#feed-stream {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  box-sizing: border-box !important;
+}
+#feed-stream .post-card {
+  width: 100% !important;
+  margin: 0 0 18px 0 !important;
+  border-radius: 26px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+#feed-stream .post-card .post-media,
+#feed-stream .post-card .post-media-wrap,
+#feed-stream .post-card > img,
+#feed-stream .post-card > video {
+  border-radius: 20px !important;
+}
+
+/* Soft luminous frosted-rim bubble card effect */
+.post-card,
+.settings-card,
+.profile-header-card,
+.modal-card,
+.sheet-card {
+  background: radial-gradient(125% 95% at 50% 0%, rgba(255,255,255,0.10) 0%, rgba(14,14,18,0.92) 48%, #060608 100%) !important;
+  border: 1px solid rgba(255,255,255,0.17) !important;
+  border-radius: 26px !important;
+  box-shadow:
+    inset 0 0 24px rgba(255,255,255,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.24),
+    inset 0 -16px 26px -18px rgba(255,255,255,0.12),
+    0 16px 36px -18px rgba(0,0,0,0.88) !important;
+  backdrop-filter: blur(24px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(135%) !important;
+}
+
+/* Soft bubble card glow on chat bubbles */
+.chat-bubble-ref {
+  border-radius: 22px !important;
+  box-shadow:
+    inset 0 0 16px rgba(255,255,255,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.22),
+    0 8px 22px -10px rgba(0,0,0,0.78) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+}
+.chat-bubble-mine-bw {
+  background: radial-gradient(130% 130% at 20% 0%, rgba(255,255,255,0.22) 0%, rgba(32,32,39,0.94) 55%, #0C0C10 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255,255,255,0.24) !important;
+}
+.chat-bubble-theirs-bw {
+  background: radial-gradient(130% 130% at 80% 0%, rgba(255,255,255,0.14) 0%, rgba(16,16,20,0.94) 55%, #060608 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255,255,255,0.15) !important;
+}
+
+/* Smooth white Edit profile button with sweeping BLACK wave shimmer */
+@keyframes carbonBlackWave {
+  0%   { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  20%  { opacity: 0.9; }
+  80%  { opacity: 0.9; }
+  100% { transform: translateX(340%) skewX(-22deg); opacity: 0; }
+}
+.edit-profile-white-btn {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border: 1px solid rgba(255,255,255,0.92) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 22px rgba(255,255,255,0.18), inset 0 1px 0 rgba(255,255,255,1) !important;
+}
+.edit-profile-white-btn > span { position: relative; z-index: 2; color: #000000 !important; }
+.edit-profile-white-btn::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  left: 0;
+  width: 40%;
+  height: 160%;
+  background: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.06) 28%, rgba(0,0,0,0.22) 50%, rgba(0,0,0,0.06) 72%, transparent 100%);
+  animation: carbonBlackWave 3.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Smooth page transition when switching tabs */
+@keyframes carbonRouteEnter {
+  0%   { opacity: 0.01; transform: translate3d(0, 8px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.carbon-route-enter {
+  animation: carbonRouteEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Gliding active indicator inside bottom tab bar (exact concentric circle math, zero clipping) */
+#bottom-nav .nav-pill-group {
+  pointer-events: auto !important;
+  position: relative !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, 48px) !important;
+  gap: 0 !important;
+  padding: 6px !important;
+  height: 62px !important;
+  align-items: center !important;
+  justify-items: center !important;
+  border-radius: 999px !important;
+  background: radial-gradient(110% 120% at 50% 0%, rgba(255,255,255,0.14) 0%, rgba(10,10,14,0.88) 60%, rgba(4,4,6,0.94) 100%) !important;
+  border: 1px solid rgba(255,255,255,0.16) !important;
+  box-shadow:
+    inset 0 0 22px rgba(255,255,255,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.28),
+    0 12px 32px rgba(0,0,0,0.68) !important;
+  backdrop-filter: blur(26px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(150%) !important;
+  isolation: isolate !important;
+}
+#bottom-nav .nav-active-glider {
+  position: absolute !important;
+  box-sizing: border-box !important;
+  top: 6px !important;
+  left: 6px !important;
+  bottom: auto !important;
+  width: 48px !important;
+  height: 48px !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  border: 1.5px solid rgba(255,255,255,0.9) !important;
+  background: rgba(255,255,255,0.10) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 0 14px rgba(255,255,255,0.14) !important;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  will-change: transform;
+}
+#bottom-nav .nav-pill-btn {
+  position: relative !important;
+  box-sizing: border-box !important;
+  width: 48px !important;
+  height: 48px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  z-index: 2 !important;
+  color: rgba(255,255,255,0.68) !important;
+}
+#bottom-nav .nav-pill-btn.active {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #FFFFFF !important;
+}
+.oauth-mini-spin {
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  animation: carbonSpin 0.65s linear infinite;
+}
+
+/* Remove rectangular box completely from bottom tab bar container */
+#bottom-nav.bottom-nav {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible !important;
+}
+#bottom-nav.bottom-nav::before,
+#bottom-nav.bottom-nav::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Keep the soft white wave smoothly clipped INSIDE the rounded pill group only */
+#bottom-nav .nav-pill-group {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 999px !important;
+  background: radial-gradient(110% 120% at 50% 0%, rgba(255,255,255,0.14) 0%, rgba(10,10,14,0.88) 60%, rgba(4,4,6,0.94) 100%) !important;
+  box-shadow:
+    inset 0 0 22px rgba(255,255,255,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.28),
+    0 12px 32px rgba(0,0,0,0.68) !important;
+  backdrop-filter: blur(26px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(150%) !important;
+}
+@keyframes carbonTabWave {
+  0%   { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+  22%  { opacity: 0.78; }
+  78%  { opacity: 0.78; }
+  100% { transform: translateX(340%) skewX(-20deg); opacity: 0; }
+}
+#bottom-nav .nav-pill-group::after {
+  content: '' !important;
+  position: absolute !important;
+  top: -20% !important;
+  left: 0 !important;
+  width: 38% !important;
+  height: 140% !important;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.05) 28%, rgba(255,255,255,0.24) 50%, rgba(255,255,255,0.05) 72%, transparent 100%) !important;
+  filter: blur(2px) !important;
+  animation: carbonTabWave 4.4s cubic-bezier(0.37, 0, 0.63, 1) infinite !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+#bottom-nav .nav-pill-group > button { position: relative !important; z-index: 2 !important; }
+
+/* Soft rounded + create button matching the pill */
+#bottom-nav .nav-compose-btn,
+#bottom-nav button[data-action="open-composer"] {
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 0 18px rgba(255,255,255,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.26),
+    0 12px 30px rgba(0,0,0,0.65) !important;
+  backdrop-filter: blur(24px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(145%) !important;
+}
+
+/* Pull-to-refresh pill */
+#carbon-ptr {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translate(-50%, -80px);
+  z-index: 9999;
+  padding: 0;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  opacity: 0;
+}
+#carbon-ptr.visible { opacity: 1; }
+#carbon-ptr .ptr-dot {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid rgba(255,255,255,0.22);
+  border-top-color: #FFFFFF;
+  border-radius: 50%;
+}
+#carbon-ptr.spinning .ptr-dot { animation: carbonSpin 0.7s linear infinite; }
+@keyframes carbonSpin { to { transform: rotate(360deg); } }
+
+/* ===== v4.9.7: Single PTR Spinner Only (disable native bounce spinner) + Ultra-Smooth App Animations ===== */
+html, body {
+  overscroll-behavior-y: none !important;
+  overscroll-behavior-x: none !important;
+}
+#main-stage, #chat-scroll {
+  overscroll-behavior-y: contain;
+}
+
+/* Staggered soft entrance for feed post cards */
+@keyframes carbonCardRise {
+  0%   { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+#feed-stream .post-card {
+  animation: carbonCardRise 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+#feed-stream .post-card:nth-child(1) { animation-delay: 0.02s; }
+#feed-stream .post-card:nth-child(2) { animation-delay: 0.07s; }
+#feed-stream .post-card:nth-child(3) { animation-delay: 0.12s; }
+#feed-stream .post-card:nth-child(4) { animation-delay: 0.16s; }
+#feed-stream .post-card:nth-child(n+5) { animation-delay: 0.2s; }
+
+/* Smooth pop spring for active tab icon */
+@keyframes carbonTabIconPop {
+  0%   { transform: scale(0.78); }
+  55%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+#bottom-nav .nav-pill-btn.active svg,
+#bottom-nav .nav-pill-btn.active img,
+#bottom-nav .nav-pill-btn.active .avatar {
+  animation: carbonTabIconPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+}
+
+/* Springy modal / bottom-sheet entrance */
+@keyframes carbonSheetSpring {
+  0%   { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.modal-card, .sheet-card {
+  animation: carbonSheetSpring 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth soft fade-in for feed/profile media */
+@keyframes carbonMediaFade {
+  0%   { opacity: 0.01; filter: blur(6px); }
+  100% { opacity: 1; filter: blur(0); }
+}
+#feed-stream .post-card img,
+.profile-grid img {
+  animation: carbonMediaFade 0.38s ease both;
+}
+
+/* Smooth profile grid hover/press zoom */
+.profile-grid button, .explore-grid button {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important;
+}
+.profile-grid button:active, .explore-grid button:active {
+  transform: scale(0.95);
+}
+
+/* Subtle breathing halo on story avatars */
+@keyframes carbonStoryPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.22); }
+  50%      { box-shadow: 0 0 0 4px rgba(255,255,255,0.06); }
+}
+.story-ring {
+  animation: carbonStoryPulse 3.2s ease-in-out infinite;
+}
+
+/* Silky chat bubble pop-in */
+@keyframes carbonBubbleIn {
+  0%   { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.95); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.chat-bubble-ref {
+  animation: carbonBubbleIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth settings cards staggered reveal */
+.settings-card {
+  animation: carbonCardRise 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth pill & button micro-lift */
+.btn-primary, .btn-secondary, .feed-pill, .chip {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.26s ease !important;
+}
+.btn-primary:active, .btn-secondary:active, .feed-pill:active, .chip:active {
+  transform: scale(0.94) !important;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  #feed-stream .post-card, .modal-card, .sheet-card, .chat-bubble-ref, .settings-card, .story-ring {
+    animation: none !important;
+  }
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
@@ -3295,12 +3689,9 @@ function addNotification(recipientId, type, description, relatedPostId = null) {
 
 function applyTheme() {
   const s = state.settings || {};
-  let theme = s.theme || 'dark';
-  if (theme === 'system') {
-    theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  }
+  if (s) s.theme = 'oled';
   const root = document.documentElement;
-  root.setAttribute('data-theme', theme);
+  root.setAttribute('data-theme', 'oled');
   root.setAttribute('data-radius', s.cornerStyle || 'balanced');
   root.setAttribute('data-density', s.density || 'comfortable');
   root.setAttribute('data-mono-media', s.monoMedia ? 'true' : 'false');
@@ -3308,9 +3699,8 @@ function applyTheme() {
   root.setAttribute('data-quiet', s.quietHours ? 'true' : 'false');
   root.style.setProperty('--font-base', s.fontSize === 'compact' ? '13px' : s.fontSize === 'large' ? '15.5px' : '14px');
   root.classList.toggle('no-motion', !!s.reducedMotion);
-  const bgMap = { light: '#FAFAFA', oled: '#000000', graphite: '#101214', dark: '#080808' };
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', bgMap[theme] || '#080808');
+  if (meta) meta.setAttribute('content', '#000000');
 }
 
 /* =========================================================
@@ -3852,19 +4242,42 @@ function renderShellChrome() {
 
   // Mobile floating glass bottom nav pill + detached + button (reference UI)
   document.body.classList.toggle('in-chat-thread', r === 'messages' && !!state.activeChatId && window.innerWidth < 900);
-  document.getElementById('bottom-nav').innerHTML = `
-    <div class="nav-pill-group">
-      <button class="nav-pill-btn tap ${r==='messages'?'active':''}" data-action="nav" data-route="messages" aria-label="Chats">
-        ${I.msg(r==='messages')}
-        ${mUnread ? `<span class="dot-badge">${mUnread}</span>` : ''}
-      </button>
-      <button class="nav-pill-btn tap ${r==='home'?'active':''}" data-action="nav" data-route="home" aria-label="Home">${I.home(r==='home')}</button>
-      <button class="nav-pill-btn tap ${r==='explore'||r==='search'?'active':''}" data-action="nav" data-route="explore" aria-label="Explore">${I.compass(r==='explore'||r==='search')}</button>
-      <button class="nav-pill-btn tap ${r==='profile'?'active':''}" data-action="nav" data-route="profile-me" aria-label="Profile">
-        ${me ? avatarHtml(me, 28, r==='profile'?'border:2px solid #0B0B0D;':'') : I.user(r==='profile')}
-      </button>
-    </div>
-    <button class="nav-fab-plus tap" data-action="${r==='messages'?'new-chat-modal':'open-composer'}" aria-label="Create">${I.plus(22)}</button>`;
+  const _bn = document.getElementById('bottom-nav');
+  if (_bn) {
+    const _routes = ['messages', 'home', 'explore', 'profile'];
+    const _activeRoute = (r === 'search') ? 'explore' : r;
+    const _activeIdx = _routes.indexOf(_activeRoute);
+    if (!_bn.querySelector('.nav-pill-group')) {
+      _bn.innerHTML = `
+        <div class="nav-pill-group">
+          <span class="nav-active-glider" aria-hidden="true"></span>
+          <button class="nav-pill-btn tap" data-tab="messages" data-action="nav" data-route="messages" aria-label="Chats"></button>
+          <button class="nav-pill-btn tap" data-tab="home" data-action="nav" data-route="home" aria-label="Home"></button>
+          <button class="nav-pill-btn tap" data-tab="explore" data-action="nav" data-route="explore" aria-label="Explore"></button>
+          <button class="nav-pill-btn tap" data-tab="profile" data-action="nav" data-route="profile-me" aria-label="Profile"></button>
+        </div>
+        <button class="nav-fab-plus tap" data-action="open-composer" aria-label="Create">${I.plus(22)}</button>`;
+    }
+    const _glider = _bn.querySelector('.nav-active-glider');
+    if (_glider) {
+      if (_activeIdx >= 0) {
+        _glider.style.opacity = '1';
+        _glider.style.transform = `translate3d(${_activeIdx * 100}%, 0, 0)`;
+      } else {
+        _glider.style.opacity = '0';
+      }
+    }
+    const _bMsg = _bn.querySelector('[data-tab="messages"]');
+    const _bHome = _bn.querySelector('[data-tab="home"]');
+    const _bExp = _bn.querySelector('[data-tab="explore"]');
+    const _bProf = _bn.querySelector('[data-tab="profile"]');
+    if (_bMsg) { _bMsg.classList.toggle('active', _activeRoute==='messages'); _bMsg.innerHTML = `${I.msg(_activeRoute==='messages')}${mUnread ? `<span class="dot-badge">${mUnread}</span>` : ''}`; }
+    if (_bHome) { _bHome.classList.toggle('active', _activeRoute==='home'); _bHome.innerHTML = I.home(_activeRoute==='home'); }
+    if (_bExp) { _bExp.classList.toggle('active', _activeRoute==='explore'); _bExp.innerHTML = I.compass(_activeRoute==='explore'); }
+    if (_bProf) { _bProf.classList.toggle('active', _activeRoute==='profile'); _bProf.innerHTML = me ? avatarHtml(me, 30, 'border:none;display:block;') : I.user(_activeRoute==='profile'); }
+    const _fab = _bn.querySelector('.nav-fab-plus');
+    if (_fab) _fab.setAttribute('data-action', _activeRoute==='messages' ? 'new-chat-modal' : 'open-composer');
+  }
 
   // Desktop right discovery rail
   const suggested = state.users.filter(u => (!me || u.id !== me.id) && !isBlockedBetween(me?.id, u.id)).slice(0, 4);
@@ -3934,8 +4347,16 @@ function renderApp() {
   renderMain();
 }
 
+let _lastCarbonRoute = '';
 function renderMain() {
   const stage = document.getElementById('main-stage');
+  if (stage && _lastCarbonRoute !== state.route) {
+    _lastCarbonRoute = state.route;
+    stage.classList.remove('carbon-route-enter');
+    void stage.offsetWidth;
+    stage.classList.add('carbon-route-enter');
+    try { window.scrollTo(0, 0); } catch (_) {}
+  }
   switch (state.route) {
     case 'home': return renderHome(stage);
     case 'explore':
@@ -4418,7 +4839,7 @@ function renderProfile(stage, targetId) {
 
         <div style="display:flex;gap:8px;width:100%;align-items:center;">
           ${isMe ? `
-            <button class="btn-secondary tap fx-wave-btn" style="flex:1;min-height:44px;height:44px;padding:0 16px;font-size:14px;font-weight:600;border-radius:12px;border:1px solid rgba(255,255,255,0.22);display:inline-flex;align-items:center;justify-content:center;" data-action="nav" data-route="edit-profile"><span>Edit profile</span></button>
+            <button class="btn-primary tap edit-profile-white-btn" style="flex:1;min-height:44px;height:44px;padding:0 16px;font-size:14px;font-weight:700;border-radius:12px;background:#FFFFFF !important;color:#000000 !important;border:1px solid rgba(255,255,255,0.9);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(255,255,255,0.18);" data-action="nav" data-route="edit-profile"><span>Edit profile</span></button>
             <button class="btn-secondary tap" style="width:44px;min-width:44px;min-height:44px;height:44px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;" data-action="open-qr-profile" data-id="${user.id}" title="QR Profile" aria-label="QR Profile">${I.qr(18)}</button>
             <button class="btn-secondary tap" style="width:44px;min-width:44px;min-height:44px;height:44px;padding:0;border-radius:12px;position:relative;display:inline-flex;align-items:center;justify-content:center;" data-action="own-profile-menu" data-id="${user.id}" title="More options" aria-label="More options">${I.more()}${(state.drafts||[]).length?`<span style="position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:999px;background:#0095F6;"></span>`:''}</button>
           ` : blocked ? `
@@ -5276,16 +5697,7 @@ function renderSettings(stage) {
         <section>
           <div class="settings-label">Appearance & Motion</div>
           <div class="settings-card">
-            <div class="settings-row">
-              <div><div>Theme palette</div><div style="font-size:11px;color:var(--text-muted);">Instant monochrome surface switching</div></div>
-              <select id="set-theme" class="field-input" style="width:auto;padding:6px 10px;font-size:13px;">
-                <option value="dark" ${s.theme==='dark'?'selected':''}>Carbon Dark</option>
-                <option value="oled" ${s.theme==='oled'?'selected':''}>OLED Black</option>
-                <option value="graphite" ${s.theme==='graphite'?'selected':''}>Graphite</option>
-                <option value="light" ${s.theme==='light'?'selected':''}>Studio Light</option>
-                <option value="system" ${s.theme==='system'?'selected':''}>System</option>
-              </select>
-            </div>
+
             <div class="settings-row">
               <span>Text size</span>
               <select id="set-fontsize" class="field-input" style="width:auto;padding:6px 10px;font-size:13px;">
@@ -5742,6 +6154,8 @@ function openComposer(existingDraft = null) {
           let thumbnailUrl = '';
           if (isVideo) {
             mediaType = 'video';
+            const lim = await checkDailyUploadLimit(authUser.id, 'video');
+            if (!lim.ok) throw new Error(lim.message);
             if (!firstMedia.file) throw new Error('Please pick or record a video file first.');
             if (progLabel) progLabel.textContent = 'Uploading video... 0%';
             const up = await sbUploadVideoWithProgress(firstMedia.file, authUser.id, {
@@ -5761,6 +6175,8 @@ function openComposer(existingDraft = null) {
               } catch (_) {}
             }
           } else if (firstMedia && firstMedia.type === 'image' && firstMedia.url) {
+            const lim = await checkDailyUploadLimit(authUser.id, 'image');
+            if (!lim.ok) throw new Error(lim.message);
             if (firstMedia.url.startsWith('file:') || firstMedia.url.startsWith('blob:')) {
               throw new Error('Please choose a photo from your device gallery to upload.');
             }
@@ -7045,18 +7461,21 @@ async function startVoiceRecordingV2(convId) {
   };
   waveTick = setInterval(drawWave, 140);
 
+  let chosenMime = '';
   try {
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorder = new MediaRecorder(stream);
-      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-      mediaRecorder.start();
+      const mimeOptions = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+      chosenMime = mimeOptions.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (_) { return false; } }) || '';
+      mediaRecorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      mediaRecorder.start(250);
     } else {
       useSimulated = true;
     }
-  } catch (_) {
+  } catch (err) {
     useSimulated = true;
-    toast('Mic unavailable — recording simulated voice note', 'info');
+    toast('Microphone permission denied or unavailable.', 'error');
   }
 
   const cleanup = () => {
@@ -7066,7 +7485,9 @@ async function startVoiceRecordingV2(convId) {
   };
 
   document.getElementById('rec-cancel').onclick = () => {
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      try { mediaRecorder.onstop = null; mediaRecorder.stop(); } catch (_) {}
+    }
     cleanup();
   };
   document.getElementById('rec-stop-send').onclick = () => {
@@ -7074,12 +7495,17 @@ async function startVoiceRecordingV2(convId) {
     const waveSnapshot = capturedWave.length >= 6 ? capturedWave.slice(0, 16) : [6,12,18,10,20,14,9,17,13,8,15,11];
     if (useSimulated || !mediaRecorder) {
       cleanup();
-      pushMessage(convId, { type: 'voice', duration, waveform: waveSnapshot, mediaUrl: null, content: '' });
-      toast('Voice message sent', 'success');
+      toast('Could not record voice note. Allow microphone access and try again.', 'error');
       return;
     }
     mediaRecorder.onstop = () => {
-      const blob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+      const mime = (mediaRecorder.mimeType || chosenMime || 'audio/webm').split(';')[0];
+      const blob = new Blob(chunks, { type: mime });
+      if (!blob.size) {
+        cleanup();
+        toast('Recording was empty. Hold a bit longer and try again.', 'error');
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         pushMessage(convId, { type: 'voice', duration, waveform: waveSnapshot, mediaUrl: reader.result, content: '' });
@@ -7088,8 +7514,18 @@ async function startVoiceRecordingV2(convId) {
       reader.readAsDataURL(blob);
       cleanup();
     };
-    mediaRecorder.stop();
+    try { mediaRecorder.stop(); } catch (_) { cleanup(); }
   };
+}
+
+function resolvePlayableAudioUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  if (rawUrl.includes('res.cloudinary.com') && rawUrl.includes('/video/upload/') && !rawUrl.includes('/f_mp3/')) {
+    return rawUrl
+      .replace('/video/upload/', '/video/upload/f_mp3/')
+      .replace(/\.(webm|ogg|m4a|wav|aac)(\?.*)?$/i, '.mp3$2');
+  }
+  return rawUrl;
 }
 
 function togglePlayVoiceV2(msgId) {
@@ -7109,17 +7545,48 @@ function togglePlayVoiceV2(msgId) {
   if (activeAudio) { try { activeAudio.pause(); } catch (_) {} activeAudio = null; }
 
   if (m.mediaUrl) {
-    try {
-      activeAudio = new Audio(m.mediaUrl);
-      activeAudio.playbackRate = speed;
-      activeAudioMsgId = msgId;
-      activeAudio.onended = () => { activeAudioMsgId = null; activeAudio = null; renderMain(); };
-      activeAudio.play().catch(() => { startSimVoicePlay(msgId, m.duration || 5, speed); });
-      renderMain();
-      return;
-    } catch (_) {}
+    const primaryUrl = resolvePlayableAudioUrl(m.mediaUrl);
+    const tryPlay = (url, allowFallback) => {
+      try {
+        const audio = new Audio();
+        audio.src = url;
+        audio.preload = 'auto';
+        audio.playsInline = true;
+        audio.playbackRate = speed;
+        activeAudio = audio;
+        activeAudioMsgId = msgId;
+        audio.onended = () => {
+          if (activeAudio === audio) { activeAudioMsgId = null; activeAudio = null; renderMain(); }
+        };
+        audio.onerror = () => {
+          if (allowFallback && url !== m.mediaUrl) {
+            tryPlay(m.mediaUrl, false);
+          } else {
+            activeAudioMsgId = null; activeAudio = null;
+            toast('Could not play this voice message.', 'error');
+            renderMain();
+          }
+        };
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            if (allowFallback && url !== m.mediaUrl) tryPlay(m.mediaUrl, false);
+            else {
+              activeAudioMsgId = null; activeAudio = null;
+              toast('Tap play again to hear the voice message.', 'error');
+              renderMain();
+            }
+          });
+        }
+        renderMain();
+      } catch (_) {
+        toast('Audio playback failed on this device.', 'error');
+      }
+    };
+    tryPlay(primaryUrl, true);
+    return;
   }
-  startSimVoicePlay(msgId, m.duration || 5, speed);
+  toast('No audio file attached to this voice message.', 'error');
 }
 
 function startSimVoicePlay(msgId, duration, speed) {
@@ -7878,12 +8345,53 @@ function sbBindAuthStateListener(sb) {
       return;
     }
     if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
-      const synced = ensureLocalUserFromSupabase(session.user);
+      const u = session.user;
+      const wasSignedOut = !state.sessionUserId;
+      let existingProf = null;
+      try {
+        const { data: prof } = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
+        existingProf = prof || null;
+      } catch (_) {}
+
+      const meta = u.user_metadata || {};
+      const provider = u.app_metadata?.provider || meta.provider || 'email';
+      const synced = ensureLocalUserFromSupabase(u, existingProf ? {
+        displayName: existingProf.display_name || existingProf.full_name || '',
+        username: existingProf.username || '',
+        avatarUrl: existingProf.avatar_url || ''
+      } : {});
+      if (existingProf) {
+        if (existingProf.bio) synced.bio = existingProf.bio;
+        if (existingProf.banner_url) synced.bannerUrl = existingProf.banner_url;
+        if (existingProf.website) synced.website = existingProf.website;
+        if (existingProf.location) synced.location = existingProf.location;
+        try {
+          await sb.from('profiles').update({
+            is_online: true,
+            updated_at: new Date().toISOString()
+          }).eq('id', u.id);
+        } catch (_) {}
+      } else {
+        try {
+          await sbUpsertProfile(u, synced, false);
+        } catch (_) {}
+      }
+
       state.sessionUserId = synced.id;
       state.guestMode = false;
       saveState();
-      await sbUpsertProfile(session.user, synced);
-      sbStartRealtime(session.user.id);
+      sbStartRealtime(u.id);
+
+      if (event === 'SIGNED_IN' && wasSignedOut) {
+        state.route = 'home';
+        if (window.location.hash && window.location.hash.includes('access_token')) {
+          try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+        }
+        toast(existingProf ? `Welcome back, @${synced.username}` : `Signed in with ${provider === 'apple' ? 'Apple' : provider === 'google' ? 'Google' : 'email'}!`, 'success');
+        if (typeof sbFetchPosts === 'function') sbFetchPosts(true);
+        if (typeof sbSyncFollows === 'function') sbSyncFollows();
+        if (typeof renderAuth === 'function') renderAuth();
+      }
     }
   });
 }
@@ -8411,7 +8919,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '4.9.1';
+const CARBON_APP_VERSION = '4.9.7';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -10170,6 +10678,8 @@ const CARBON_CLOUDINARY_CLOUD_NAME = 'gwelyuio';
 const CARBON_CLOUDINARY_UPLOAD_PRESET = 'Carbon';
 const CARBON_CLOUDINARY_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CARBON_CLOUDINARY_CLOUD_NAME}/auto/upload`;
 const CARBON_MAX_VIDEO_SECONDS = 30;
+const CARBON_MAX_DAILY_VIDEOS = 2;
+const CARBON_MAX_DAILY_PHOTOS = 10;
 const CARBON_MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB safety cap before upload
 const CARBON_COMPRESS_VIDEO_THRESHOLD = 12 * 1024 * 1024; // 12 MB
 
@@ -10364,6 +10874,37 @@ function generateVideoThumbnail(file) {
       resolve('');
     }
   });
+}
+
+async function checkDailyUploadLimit(authUserId, mediaType) {
+  const sb = getSupabaseClient();
+  if (!sb || !authUserId) return { ok: true };
+  try {
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    const isoStart = startOfDay.toISOString();
+    const limit = mediaType === 'video' ? CARBON_MAX_DAILY_VIDEOS : CARBON_MAX_DAILY_PHOTOS;
+    const { data, error } = await sb
+      .from('posts')
+      .select('id, media_type')
+      .eq('user_id', authUserId)
+      .gte('created_at', isoStart);
+    if (error || !Array.isArray(data)) return { ok: true };
+    const count = data.filter(p => mediaType === 'video' ? p.media_type === 'video' : p.media_type !== 'video').length;
+    if (count >= limit) {
+      return {
+        ok: false,
+        count,
+        limit,
+        message: mediaType === 'video'
+          ? `Daily limit reached: you can upload ${limit} videos per day (max ${CARBON_MAX_VIDEO_SECONDS}s each). Try again tomorrow.`
+          : `Daily limit reached: you can upload ${limit} photos per day. Try again tomorrow.`
+      };
+    }
+    return { ok: true, count, limit };
+  } catch (_) {
+    return { ok: true };
+  }
 }
 
 async function sbUploadVideoWithProgress(file, userId, { onProgress, onCancelRef } = {}) {
@@ -11219,6 +11760,114 @@ if (_p7PrevRenderMessages) {
   };
 }
 
+</script>
+
+
+
+<script>
+(function initCarbonPullToRefresh() {
+  if (window.__carbonPtrInit) return;
+  window.__carbonPtrInit = true;
+  const pill = document.createElement('div');
+  pill.id = 'carbon-ptr';
+  pill.innerHTML = '<span class="ptr-dot"></span>';
+  document.body.appendChild(pill);
+
+  let startX = 0;
+  let startY = 0;
+  let startedAtTop = false;
+  let pulling = false;
+  let refreshing = false;
+  let dist = 0;
+  const THRESHOLD = 80;
+
+  const isInsideBlockedArea = (target) => {
+    if (!target || !target.closest) return false;
+    return !!target.closest('.modal-card, .sheet-card, #modal-root:not(:empty), #story-root:not(:empty), input, textarea, select, [data-story-bar], .no-scrollbar');
+  };
+
+  const getScrollTop = () => {
+    const chat = document.getElementById('chat-scroll');
+    if (chat && document.body.classList.contains('in-chat-thread')) return Math.round(chat.scrollTop || 0);
+    const main = document.getElementById('main-stage');
+    const docTop = Math.round(document.scrollingElement ? document.scrollingElement.scrollTop : 0);
+    const winTop = Math.round(window.scrollY || window.pageYOffset || 0);
+    const mainTop = main ? Math.round(main.scrollTop || 0) : 0;
+    return Math.max(docTop, winTop, mainTop);
+  };
+
+  window.addEventListener('touchstart', (e) => {
+    if (refreshing || e.touches.length !== 1) return;
+    if (isInsideBlockedArea(e.target)) { startedAtTop = false; pulling = false; return; }
+    if (getScrollTop() <= 0) {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      startedAtTop = true;
+      pulling = false;
+      dist = 0;
+    } else {
+      startedAtTop = false;
+      pulling = false;
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!startedAtTop || refreshing || e.touches.length !== 1) return;
+    if (getScrollTop() > 0) {
+      startedAtTop = false;
+      pulling = false;
+      dist = 0;
+      pill.classList.remove('visible');
+      pill.style.transform = 'translate(-50%, -80px)';
+      return;
+    }
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (dy < 16 || Math.abs(dy) < Math.abs(dx) * 1.5) {
+      return;
+    }
+    pulling = true;
+    dist = Math.min((dy - 16) * 0.62, 108);
+    pill.classList.add('visible');
+    const rot = Math.round(dist * 3.2);
+    const dot = pill.querySelector('.ptr-dot');
+    if (dot && !pill.classList.contains('spinning')) {
+      dot.style.transform = `rotate(${rot}deg)`;
+    }
+    pill.style.transform = `translate(-50%, ${Math.round(Math.min(dist - 28, 30))}px)`;
+  }, { passive: true });
+
+  window.addEventListener('touchend', async () => {
+    if (!pulling || refreshing) { startedAtTop = false; pulling = false; dist = 0; return; }
+    startedAtTop = false;
+    pulling = false;
+    if (dist >= THRESHOLD) {
+      refreshing = true;
+      const dot = pill.querySelector('.ptr-dot');
+      if (dot) dot.style.transform = '';
+      pill.classList.add('visible', 'spinning');
+      pill.style.transform = 'translate(-50%, 14px)';
+      try {
+        const jobs = [];
+        if (typeof sbFetchPosts === 'function') jobs.push(sbFetchPosts(true));
+        if (typeof sbSyncFollows === 'function') jobs.push(sbSyncFollows());
+        if (typeof sbFetchProfiles === 'function') jobs.push(sbFetchProfiles());
+        if (typeof sbFetchMessages === 'function' && state?.activeChatId) jobs.push(sbFetchMessages(state.activeChatId));
+        await Promise.allSettled(jobs);
+        if (typeof renderMain === 'function') renderMain();
+      } catch (_) {}
+      setTimeout(() => {
+        refreshing = false;
+        pill.classList.remove('visible', 'spinning');
+        pill.style.transform = 'translate(-50%, -80px)';
+      }, 380);
+    } else {
+      pill.classList.remove('visible');
+      pill.style.transform = 'translate(-50%, -80px)';
+    }
+    dist = 0;
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>
