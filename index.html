@@ -6270,10 +6270,10 @@ function openCommentsModal(postId) {
                 <div style="display:flex;gap:10px;align-items:flex-start;">
                   ${avatarHtml(u, 32)}
                   <div style="flex:1;font-size:13px;">
-                    <div><strong>${esc(u?.username || 'user')}</strong> <span style="color:var(--text-muted);font-size:11px;">${relTime(c.createdAt)}</span></div>
+                    <div><strong>${esc(u?.displayName || u?.username || c.authorName || c.authorUsername || 'member')}</strong> <span style="color:var(--text-muted);font-size:11px;">${relTime(c.createdAt)}</span></div>
                     <div style="margin-top:2px;line-height:1.4;">${esc(c.content)}</div>
                     <div style="display:flex;gap:12px;margin-top:4px;font-size:11px;color:var(--text-muted);">
-                      <button class="cm-reply" data-id="${c.id}" data-user="${esc(u?.username || '')}">Reply</button>
+                      <button class="cm-reply" data-id="${c.id}" data-user="${esc(u?.username || c.authorUsername || '')}">Reply</button>
                       ${me && c.userId === me.id ? `<button class="cm-del" data-id="${c.id}">Delete</button>` : ''}
                     </div>
                   </div>
@@ -6282,7 +6282,7 @@ function openCommentsModal(postId) {
                   const ru = getUser(r.userId);
                   return `<div style="display:flex;gap:8px;margin-left:40px;margin-top:8px;font-size:12px;">
                     ${avatarHtml(ru, 24)}
-                    <div><strong>${esc(ru?.username || 'user')}</strong> ${esc(r.content)} ${me && r.userId === me.id ? `<button class="cm-del" data-id="${r.id}" style="color:var(--text-muted);margin-left:6px;">Delete</button>` : ''}</div>
+                    <div><strong>${esc(ru?.displayName || ru?.username || r.authorName || r.authorUsername || 'member')}</strong> ${esc(r.content)} ${me && r.userId === me.id ? `<button class="cm-del" data-id="${r.id}" style="color:var(--text-muted);margin-left:6px;">Delete</button>` : ''}</div>
                   </div>`;
                 }).join('')}
               </div>`;
@@ -8155,12 +8155,7 @@ async function sbDeletePost(postId, storagePath) {
   try {
     const { error } = await sb.from('posts').delete().eq('id', postId);
     if (error) throw error;
-    const deletedPost = sbPosts.find(p => p.id === postId);
-    const imgUrl = deletedPost?.media?.[0]?.url || '';
-    const bucket = imgUrl.includes('/object/public/post-images/') ? 'post-images' : 'posts';
-    if (storagePath) {
-      await sb.storage.from(bucket).remove([storagePath]).catch(() => {});
-    }
+    // Media is stored exclusively on Cloudinary (never Supabase Storage).
     sbPosts = sbPosts.filter(p => p.id !== postId);
     state.posts = sbPosts.slice();
     toast('Post deleted', 'success');
@@ -8919,7 +8914,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '4.9.7';
+const CARBON_APP_VERSION = '4.9.8';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -11180,7 +11175,8 @@ function openPostShareSheet(postId) {
         <input id="share-note-inp" class="field-input" type="text" placeholder="Write a message (optional)..." value="${esc(note)}" style="font-size:16px;border-radius:999px;padding:10px 14px;" />
         <div style="display:flex;gap:8px;">
           <button type="button" id="share-copy-link" class="btn-secondary tap" style="flex:0.8;font-size:13px;">Copy link</button>
-          <button type="button" id="share-send-btn" class="btn-primary tap" style="flex:1.4;font-size:13px;" ${selectedIds.size === 0 ? 'disabled' : ''}>Send${selectedIds.size ? ` (${selectedIds.size})` : ''}</button>
+          <button type="button" id="share-native-btn" class="btn-secondary tap" style="flex:0.8;font-size:13px;">Share</button>
+          <button type="button" id="share-send-btn" class="btn-primary tap" style="flex:1.2;font-size:13px;" ${selectedIds.size === 0 ? 'disabled' : ''}>Send${selectedIds.size ? ` (${selectedIds.size})` : ''}</button>
         </div>
       </div>`);
 
@@ -11202,7 +11198,24 @@ function openPostShareSheet(postId) {
       });
     });
     document.getElementById('share-copy-link')?.addEventListener('click', () => {
-      copyText(`${location.origin || 'https://carbon.app'}/#/post/${post.id}`, 'Post link copied');
+      const shareUrl = `${location.origin || 'https://carbon.app'}${location.pathname || '/'}#/post/${post.id}`;
+      copyText(shareUrl, 'Post link copied');
+    });
+    document.getElementById('share-native-btn')?.addEventListener('click', async () => {
+      const shareUrl = `${location.origin || 'https://carbon.app'}${location.pathname || '/'}#/post/${post.id}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: isReel ? `Reel by @${author.username || 'creator'} on CARBON` : `Post by @${author.username || 'creator'} on CARBON`,
+            text: (post.caption || '').slice(0, 120),
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyText(shareUrl, 'Post link copied');
     });
     document.getElementById('share-send-btn')?.addEventListener('click', () => {
       if (selectedIds.size === 0) return;
@@ -11323,8 +11336,23 @@ function syncOnlineIdsFromChannel() {
   applyPresenceToDOM();
 }
 
+function _carbonTouchProfilePresence(userId, online) {
+  const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+  if (!sb || !userId) return;
+  try {
+    sb.from('profiles')
+      .update({ is_online: !!online, last_seen_at: new Date().toISOString() })
+      .eq('id', userId)
+      .then(() => {})
+      .catch(() => {});
+  } catch (_) {}
+}
+
 function stopCarbonPresence() {
   const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+  if (_carbonPresenceUserId) {
+    _carbonTouchProfilePresence(_carbonPresenceUserId, false);
+  }
   if (_carbonPresenceChannel) {
     try { _carbonPresenceChannel.untrack(); } catch (_) {}
     try { if (sb) sb.removeChannel(_carbonPresenceChannel); } catch (_) {}
@@ -11356,6 +11384,7 @@ function startCarbonPresence(userId) {
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED' && document.visibilityState === 'visible' && navigator.onLine !== false) {
           try { await ch.track({ user_id: userId, online_at: new Date().toISOString() }); } catch (_) {}
+          _carbonTouchProfilePresence(userId, true);
         }
       });
     _carbonPresenceChannel = ch;
@@ -11867,6 +11896,30 @@ if (_p7PrevRenderMessages) {
     }
     dist = 0;
   }, { passive: true });
+})();
+</script>
+
+<script>
+/* ---- Step 0: Open shared #/post/<id> links cleanly ---- */
+(function initCarbonPostDeepLink() {
+  function tryOpen() {
+    const m = (location.hash || '').match(/^#\/post\/([^/?#]+)/);
+    if (!m) return;
+    const pid = decodeURIComponent(m[1]);
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries++;
+      const post = (typeof findAnyPost === 'function') ? findAnyPost(pid) : null;
+      if (post) {
+        clearInterval(timer);
+        if (typeof openSharedZoom === 'function') openSharedZoom(pid, null);
+      } else if (tries > 20) {
+        clearInterval(timer);
+      }
+    }, 300);
+  }
+  window.addEventListener('hashchange', tryOpen);
+  window.addEventListener('DOMContentLoaded', () => setTimeout(tryOpen, 400));
 })();
 </script>
 </body>

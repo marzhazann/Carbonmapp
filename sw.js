@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carbon-pwa-v4.9.7';
+const CACHE_NAME = 'carbon-pwa-v4.9.8';
 const MEDIA_CACHE = 'carbon-media-v1';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
@@ -35,8 +35,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for profile avatars, banners, and post images so opening the app is instant!
-  const isImage = event.request.destination === 'image' || /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(url) || url.includes('/storage/v1/object/public/') || (url.includes('res.cloudinary.com') && url.includes('/image/upload/'));
+  // Cache-first for Cloudinary images, avatars, and post images
+  const isImage =
+    event.request.destination === 'image' ||
+    /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(url) ||
+    (url.includes('res.cloudinary.com') && url.includes('/image/upload/'));
   if (isImage) {
     event.respondWith(
       caches.open(MEDIA_CACHE).then((cache) =>
