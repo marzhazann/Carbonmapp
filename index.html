@@ -4698,6 +4698,81 @@ button {
   animation: carbonNoFlashCard 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 /* ===== END v6.3.1 CSS ===== */
+
+/* === v6.5.0 Smooth Action Buttons, Qibla Glow & Clean UX === */
+.btn-primary, .btn-secondary, .tap, .quick-chip, .juz-cell, .prayer-tile, .quran-subtab, .home-seg-btn {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease, opacity 0.16s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-primary:active, .btn-secondary:active, .quick-chip:active, .juz-cell:active, .prayer-tile:active, .tap:active {
+  transform: scale(0.96);
+}
+.btn-primary {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+}
+.btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+.dua-ameen-btn:active {
+  transform: scale(0.92) !important;
+}
+.qibla-dial.qibla-aligned {
+  border-color: #22C55E !important;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22), 0 0 28px rgba(34, 197, 94, 0.38) !important;
+}
+.juz-cell {
+  min-height: 44px;
+}
+
+
+/* === v6.6.0 Flowing White Tab Bar Wave Ribbon & Smooth App Effects === */
+@keyframes bnWaveFlow {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes carbonSoftRise {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+#bottom-nav {
+  overflow: hidden !important;
+  position: fixed !important;
+}
+#bottom-nav .bn-fluid-wave {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
+}
+#bottom-nav .bn-wave-svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  will-change: transform;
+  animation: bnWaveFlow 8.5s linear infinite;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
+}
+#bottom-nav .tab-btn,
+#bottom-nav .bn-white-circle {
+  z-index: 2;
+}
+.post-card, .ayah-card, .caught-up-card {
+  animation: carbonSoftRise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  #bottom-nav .bn-wave-svg, .post-card, .ayah-card, .caught-up-card {
+    animation: none !important;
+  }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
@@ -5068,6 +5143,7 @@ function loadState() {
 
 function saveState() {
   state._savedAt = Date.now();
+  if (typeof scheduleSbSettingsPush === 'function') scheduleSbSettingsPush();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (_) {
@@ -5329,6 +5405,19 @@ function renderAuth() {
             <div id="reg-user-hint" style="font-size:11px; color:var(--text-muted); margin-top:4px;">3–20 characters: letters, numbers, dot, underscore.</div>
           </div>
           <div>
+            <label class="field-label" for="reg-gender">Gender <span style="color:#F87171;">*</span></label>
+            <input type="hidden" id="reg-gender" name="gender" value="" required />
+            <div id="reg-gender-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
+              <button type="button" class="tap reg-gender-btn" data-gender="male" style="padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.15s;">
+                <span>👨</span><span>Man</span>
+              </button>
+              <button type="button" class="tap reg-gender-btn" data-gender="female" style="padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.15s;">
+                <span>👩</span><span>Woman</span>
+              </button>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Required — used for privacy, messaging, and Inner Circle rules.</div>
+          </div>
+          <div>
             <label class="field-label" for="reg-email">Email address</label>
             <input id="reg-email" name="email" class="field-input" type="email" inputmode="email" placeholder="you@domain.com" required autocomplete="email" />
           </div>
@@ -5357,6 +5446,21 @@ function renderAuth() {
       </div>`;
 
     let regAvatarData = '';
+    let regGender = '';
+    document.querySelectorAll('.reg-gender-btn').forEach(gb => {
+      gb.addEventListener('click', () => {
+        regGender = gb.dataset.gender || '';
+        const hidden = document.getElementById('reg-gender');
+        if (hidden) hidden.value = regGender;
+        document.querySelectorAll('.reg-gender-btn').forEach(b => {
+          const active = b.dataset.gender === regGender;
+          b.style.borderColor = active ? '#22C55E' : 'var(--border)';
+          b.style.background = active ? 'rgba(34,197,94,0.16)' : 'var(--bg-card)';
+          b.style.color = active ? '#FFFFFF' : 'var(--text-primary)';
+        });
+        haptic('light');
+      });
+    });
     document.getElementById('reg-avatar-input')?.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -5416,9 +5520,11 @@ function renderAuth() {
       errEl.style.display = 'none';
       const displayName = document.getElementById('reg-name').value.trim();
       const username = document.getElementById('reg-username').value.trim().toLowerCase();
+      const gender = (document.getElementById('reg-gender')?.value || regGender || '').trim();
       const email = document.getElementById('reg-email').value.trim().toLowerCase();
       const pw = document.getElementById('reg-pw').value;
       const pw2 = document.getElementById('reg-pw2').value;
+      if (gender !== 'male' && gender !== 'female') return showErr('Please select your gender to create an account.');
       const _uVal = validateUsernameLocal(username);
       if (!_uVal.ok) return showErr(_uVal.message.replace(/^✗\s*/, ''));
       const _uCheck = await checkUsernameAvailabilityRemote(username, null);
@@ -5438,7 +5544,7 @@ function renderAuth() {
             password: pw,
             options: {
               emailRedirectTo: CARBON_REDIRECT_URL,
-              data: { username, display_name: displayName, full_name: displayName }
+              data: { username, display_name: displayName, full_name: displayName, gender }
             }
           });
           if (error) {
@@ -5464,7 +5570,7 @@ function renderAuth() {
               toast('Account created, but avatar upload failed: ' + (avErr?.message || 'Error'), 'error');
             }
           }
-          const synced = ensureLocalUserFromSupabase(data.user, { displayName, username, avatarUrl: signupAvatarUrl });
+          const synced = ensureLocalUserFromSupabase(data.user, { displayName, username, gender, avatarUrl: signupAvatarUrl, allowMessagesFrom: gender === 'female' ? 'women_only' : 'men_only' });
           state.sessionUserId = synced.id;
           state.guestMode = false;
           state.route = 'home';
@@ -5498,7 +5604,8 @@ function renderAuth() {
         isPrivate: false,
         isVerified: false,
         isOnline: true,
-        allowMessagesFrom: 'everyone',
+        gender,
+        allowMessagesFrom: gender === 'female' ? 'women_only' : 'men_only',
         joinedAt: Date.now()
       };
       state.users.push(newUser);
@@ -5790,6 +5897,29 @@ function renderShellChrome() {
 
     if (!_bn.querySelector('[data-tab="explore"]') || !_bn.querySelector('.bn-white-circle')) {
       _bn.innerHTML = `
+        <span class="bn-fluid-wave" aria-hidden="true">
+          <svg class="bn-wave-svg" viewBox="0 0 1200 64" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bnWaveGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.08)"/>
+                <stop offset="25%" stop-color="rgba(255,255,255,0.42)"/>
+                <stop offset="50%" stop-color="rgba(255,255,255,0.14)"/>
+                <stop offset="75%" stop-color="rgba(255,255,255,0.48)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0.08)"/>
+              </linearGradient>
+              <linearGradient id="bnWaveGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.15)"/>
+                <stop offset="30%" stop-color="rgba(255,255,255,0.92)"/>
+                <stop offset="55%" stop-color="rgba(255,255,255,0.28)"/>
+                <stop offset="80%" stop-color="rgba(255,255,255,0.88)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0.15)"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,38 C100,14 200,56 300,32 C400,10 500,54 600,38 C700,14 800,56 900,32 C1000,10 1100,54 1200,38 L1200,64 L0,64 Z" fill="url(#bnWaveGrad1)" />
+            <path d="M0,42 C120,22 220,52 340,28 C440,8 520,48 600,42 C720,22 820,52 940,28 C1040,8 1120,48 1200,42" fill="none" stroke="url(#bnWaveGrad2)" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M0,46 C90,58 210,18 320,40 C430,58 510,22 600,46 C690,58 810,18 920,40 C1030,58 1110,22 1200,46" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </span>
         <span class="bn-white-circle" aria-hidden="true"></span>
         <button class="tab-btn" data-slot="0" data-tab="home" data-action="nav" data-route="home" aria-label="Home"></button>
         <button class="tab-btn" data-slot="1" data-tab="explore" data-action="nav" data-route="explore" aria-label="Discover and search accounts"></button>
@@ -7027,7 +7157,6 @@ function renderMessages(stage) {
               </div>
             </button>
           </div>
-          <button class="tap" data-action="call-notice" style="padding:8px;color:var(--text-secondary);" aria-label="Call info">${I.phone()}</button>
         </header>
 
         <div id="chat-scroll" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;">
@@ -7508,9 +7637,52 @@ function renderSettings(stage) {
   document.getElementById('set-def-vis')?.addEventListener('change', (e) => { state.settings.defaultPostVis = e.target.value; saveState(); toast('Default visibility saved'); });
 }
 
+function defaultAllowMessagesForGender(gender) {
+  if (gender === 'female') return 'women_only';
+  if (gender === 'male') return 'men_only';
+  return 'followers';
+}
+
+function normalizeAllowMessages(user) {
+  if (!user) return 'followers';
+  const g = user.gender || '';
+  const cur = user.allowMessagesFrom || '';
+  if (cur === 'followers' || cur === 'none') return cur;
+  if (g === 'female' && cur === 'women_only') return 'women_only';
+  if (g === 'male' && cur === 'men_only') return 'men_only';
+  return defaultAllowMessagesForGender(g);
+}
+
+function canMessageUser(sender, recipient) {
+  if (!sender || !recipient) return { ok: false, reason: 'Unable to send message.' };
+  const rule = normalizeAllowMessages(recipient);
+  if (rule === 'none') return { ok: false, reason: 'This user is not accepting messages.' };
+  if (rule === 'women_only' && sender.gender !== 'female') {
+    return { ok: false, reason: 'This user only accepts messages from women.' };
+  }
+  if (rule === 'men_only' && sender.gender !== 'male') {
+    return { ok: false, reason: 'This user only accepts messages from men.' };
+  }
+  if (rule === 'followers') {
+    const follows = state.follows && state.follows.some(f => f.followerId === sender.id && f.followingId === recipient.id);
+    if (!follows) return { ok: false, reason: 'Only followers can message this user.' };
+  }
+  return { ok: true };
+}
+
 function renderPrivacy(stage) {
   const me = currentUser();
   const blocked = me ? state.blocks.filter(b => b.blockerId === me.id) : [];
+  if (me) {
+    me.allowMessagesFrom = normalizeAllowMessages(me);
+  }
+  const msgOpt = me?.allowMessagesFrom || 'followers';
+  const genderOpt = me?.gender === 'female'
+    ? `<option value="women_only" ${msgOpt==='women_only'?'selected':''}>Women only</option>`
+    : me?.gender === 'male'
+      ? `<option value="men_only" ${msgOpt==='men_only'?'selected':''}>Men only</option>`
+      : '';
+
   stage.innerHTML = `
     <div class="feed-col anim-fade">
       <header class="top-bar glass">
@@ -7521,6 +7693,17 @@ function renderPrivacy(stage) {
       </header>
       <div style="padding:16px;display:flex;flex-direction:column;gap:16px;">
         ${me ? `
+          <div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <div style="font-size:14px;font-weight:600;">Gender</div>
+              <div style="font-size:12px;color:var(--text-muted);">${me.gender ? 'Used for messaging privacy & Inner Circle.' : 'Please select your gender to unlock privacy options.'}</div>
+            </div>
+            <select id="priv-gender" class="field-input" style="width:auto;padding:6px 10px;font-size:13px;">
+              <option value="" ${!me.gender?'selected':''} disabled>Select...</option>
+              <option value="male" ${me.gender==='male'?'selected':''}>Man</option>
+              <option value="female" ${me.gender==='female'?'selected':''}>Woman</option>
+            </select>
+          </div>
           <div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;">
             <div>
               <div style="font-size:14px;font-weight:600;">Private account</div>
@@ -7528,12 +7711,22 @@ function renderPrivacy(stage) {
             </div>
             <button class="switch ${me.isPrivate?'on':''}" data-action="toggle-private" aria-label="Toggle private account"></button>
           </div>
-          <div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;">
-            <div style="font-size:14px;font-weight:600;">Who can message me</div>
+          <div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <div style="font-size:14px;font-weight:600;">Comments on my posts</div>
+              <div style="font-size:12px;color:var(--text-muted);">Off by default. Opposite gender can only like, share, or send app stickers.</div>
+            </div>
+            <button class="switch ${me.commentsEnabled===true?'on':''}" data-action="toggle-comments-enabled" aria-label="Toggle comments on my posts"></button>
+          </div>
+          <div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <div style="font-size:14px;font-weight:600;">Who can message me</div>
+              <div style="font-size:12px;color:var(--text-muted);">${me.gender==='female'?'Women only is enabled for women accounts.':me.gender==='male'?'Men only is enabled for men accounts.':'Pick your gender above to enable Men/Women only.'}</div>
+            </div>
             <select id="priv-msg" class="field-input" style="width:auto;padding:6px 10px;font-size:13px;">
-              <option value="everyone" ${me.allowMessagesFrom==='everyone'?'selected':''}>Everyone</option>
-              <option value="followers" ${me.allowMessagesFrom==='followers'?'selected':''}>Followers only</option>
-              <option value="none" ${me.allowMessagesFrom==='none'?'selected':''}>No one</option>
+              ${genderOpt}
+              <option value="followers" ${msgOpt==='followers'?'selected':''}>Followers only</option>
+              <option value="none" ${msgOpt==='none'?'selected':''}>No one</option>
             </select>
           </div>
           <div>
@@ -7549,10 +7742,29 @@ function renderPrivacy(stage) {
         ` : `<div style="padding:40px 20px;text-align:center;color:var(--text-muted);font-size:13px;">Sign in to manage privacy settings and blocked accounts.</div>`}
       </div>
     </div>`;
-  document.getElementById('priv-msg')?.addEventListener('change', (e) => {
+  document.getElementById('priv-gender')?.addEventListener('change', async (e) => {
+    if (!me) return;
+    const g = e.target.value;
+    if (g !== 'male' && g !== 'female') return;
+    me.gender = g;
+    me.allowMessagesFrom = defaultAllowMessagesForGender(g);
+    saveState();
+    const sb = getSupabaseClient();
+    if (sb && typeof sbUpsertProfile === 'function') {
+      try { await sbUpsertProfile({ id: me.id }, me, false); } catch (_) {}
+    }
+    toast('Gender updated');
+    renderPrivacy(stage);
+  });
+  document.getElementById('priv-msg')?.addEventListener('change', async (e) => {
     if (!me) return;
     me.allowMessagesFrom = e.target.value;
-    saveState(); toast('Message permissions updated');
+    saveState();
+    const sb = getSupabaseClient();
+    if (sb && typeof sbUpsertProfile === 'function') {
+      try { await sbUpsertProfile({ id: me.id }, me, false); } catch (_) {}
+    }
+    toast('Message permissions updated');
   });
 }
 
@@ -8457,25 +8669,36 @@ document.addEventListener('click', (e) => {
         toast(`Unfollowed @${target.username}`);
       }
     } else {
-      const status = 'accepted';
+      const status = target.isPrivate ? 'pending' : 'accepted';
       const newRec = { followerId: me.id, followingId: targetId, status, createdAt: Date.now() };
       state.follows.push(newRec);
       saveState(); renderApp();
+      const finishFollow = () => {
+        const nType = status === 'pending' ? 'follow_request' : 'follow';
+        const nDesc = status === 'pending' ? 'requested to follow you' : 'started following you';
+        addNotification(targetId, nType, nDesc);
+        if (sb) {
+          sb.from('notifications').insert({
+            recipient_id: targetId,
+            actor_id: me.id,
+            type: nType,
+            description: `${me.username} ${nDesc}`
+          }).then(() => {}).catch(() => {});
+        }
+        toast(status === 'pending' ? `Follow request sent to @${target.username}` : `Following @${target.username}`, 'success');
+      };
       if (sb) {
-        sb.from('follows').upsert({ follower_id: me.id, following_id: targetId }, { onConflict: 'follower_id,following_id' }).then(({ error }) => {
+        sb.from('follows').upsert({ follower_id: me.id, following_id: targetId, status }, { onConflict: 'follower_id,following_id' }).then(async ({ error }) => {
+          if (error && (String(error.message || '').includes('status') || error.code === '42703' || error.code === 'PGRST204')) {
+            const fallback = await sb.from('follows').upsert({ follower_id: me.id, following_id: targetId }, { onConflict: 'follower_id,following_id' });
+            error = fallback.error;
+          }
           if (error) {
             state.follows = state.follows.filter(f => !(f.followerId === me.id && f.followingId === targetId));
             saveState(); renderApp();
             toast('Could not follow: ' + error.message, 'error');
           } else {
-            addNotification(targetId, 'follow', 'started following you');
-            sb.from('notifications').insert({
-              recipient_id: targetId,
-              actor_id: me.id,
-              type: 'follow',
-              description: `${me.username} started following you`
-            }).then(() => {}).catch(() => {});
-            toast(`Following @${target.username}`, 'success');
+            finishFollow();
           }
         }).catch((err) => {
           state.follows = state.follows.filter(f => !(f.followerId === me.id && f.followingId === targetId));
@@ -8483,7 +8706,7 @@ document.addEventListener('click', (e) => {
           toast('Could not follow: ' + (err?.message || 'Network error'), 'error');
         });
       } else {
-        toast(`Following @${target.username}`, 'success');
+        finishFollow();
       }
     }
     return;
@@ -8491,20 +8714,41 @@ document.addEventListener('click', (e) => {
 
   if (act === 'respond-request') {
     const me = currentUser();
+    if (!me) return;
     const fId = el.dataset.id;
     const ok = el.dataset.ok === '1';
     const rec = state.follows.find(f => f.followerId === fId && f.followingId === me.id && f.status === 'pending');
+    const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
     if (rec) {
-      if (ok) { rec.status = 'accepted'; addNotification(fId, 'follow_accepted', 'accepted your follow request'); toast('Request accepted', 'success'); }
-      else { state.follows = state.follows.filter(f => f !== rec); toast('Request declined'); }
-      saveState(); renderApp();
+      if (ok) {
+        rec.status = 'accepted';
+        addNotification(fId, 'follow_accepted', 'accepted your follow request');
+        if (sb) {
+          sb.from('follows').update({ status: 'accepted' }).eq('follower_id', fId).eq('following_id', me.id).then(() => {}).catch(() => {});
+          sb.from('notifications').insert({
+            recipient_id: fId,
+            actor_id: me.id,
+            type: 'follow_accepted',
+            description: `${me.username} accepted your follow request`
+          }).then(() => {}).catch(() => {});
+        }
+        toast('Request accepted', 'success');
+      } else {
+        state.follows = state.follows.filter(f => f !== rec);
+        if (sb) sb.from('follows').delete().eq('follower_id', fId).eq('following_id', me.id).then(() => {}).catch(() => {});
+        toast('Request declined');
+      }
+      saveState(); haptic('light'); renderApp();
     }
     return;
   }
 
   if (act === 'remove-follower') {
     const me = currentUser();
+    if (!me) return;
     state.follows = state.follows.filter(f => !(f.followerId === el.dataset.id && f.followingId === me.id));
+    const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+    if (sb) sb.from('follows').delete().eq('follower_id', el.dataset.id).eq('following_id', me.id).then(() => {}).catch(() => {});
     saveState(); renderMain(); toast('Follower removed'); return;
   }
 
@@ -8526,6 +8770,10 @@ document.addEventListener('click', (e) => {
 
   if (act === 'start-chat') {
     if (!requireAuth('send messages')) return;
+    const me = currentUser();
+    const target = getUser(el.dataset.id);
+    const check = canMessageUser(me, target);
+    if (!check.ok) { toast(check.reason, 'error'); return; }
     const conv = getOrCreateConv(el.dataset.id);
     state.route = 'messages'; state.activeChatId = conv.id;
     closeModal(); renderApp(); return;
@@ -8542,7 +8790,6 @@ document.addEventListener('click', (e) => {
     </div>`);
     return;
   }
-  if (act === 'call-notice') { toast('Live WebRTC voice/video calling requires a signaling server.', 'normal'); return; }
 
   if (act === 'msg-options') {
     const m = state.messages.find(x => x.id === el.dataset.id);
@@ -8617,7 +8864,25 @@ document.addEventListener('click', (e) => {
     const me = currentUser();
     if (!me) return;
     me.isPrivate = !me.isPrivate;
-    saveState(); haptic('light'); renderMain(); toast(me.isPrivate ? 'Account set to private' : 'Account is now public'); return;
+    saveState(); haptic('light'); renderMain();
+    const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+    if (sb && typeof sbUpsertProfile === 'function') {
+      sbUpsertProfile({ id: me.id }, me, false).catch(() => {});
+    }
+    toast(me.isPrivate ? 'Account set to private — new followers must request access' : 'Account is now public', 'success');
+    return;
+  }
+  if (act === 'toggle-comments-enabled') {
+    const me = currentUser();
+    if (!me) return;
+    me.commentsEnabled = !(me.commentsEnabled === true);
+    saveState(); haptic('light'); renderMain();
+    const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+    if (sb && typeof sbUpsertProfile === 'function') {
+      sbUpsertProfile({ id: me.id }, me, false).catch(() => {});
+    }
+    toast(me.commentsEnabled ? 'Comments turned ON for your posts' : 'Comments turned OFF for your posts', 'success');
+    return;
   }
 
   if (act === 'open-report') {
@@ -8998,7 +9263,6 @@ renderMessages = function(stage) {
             </button>
           </div>
           <div style="display:flex;align-items:center;gap:7px;">
-            <button class="icon-circle-btn tap" data-action="call-notice" title="Voice call">${I.phone()}</button>
             <button class="icon-circle-btn tap" data-action="open-chat-customize" data-id="${activeConv.id}" title="Customize chat">${I.palette(17)}</button>
           </div>
         </header>
@@ -9363,11 +9627,23 @@ function openInnerCircleModal() {
   if (!requireAuth('manage Inner Circle')) return;
   if (!Array.isArray(state.innerCircles)) state.innerCircles = [];
   const me = currentUser();
-  const others = state.users.filter(u => u.id !== me.id);
+  const isMan = me.gender === 'male';
+  const isWoman = me.gender === 'female';
+  const others = state.users.filter(u => {
+    if (u.id === me.id) return false;
+    if (isMan) return u.gender === 'male';
+    if (isWoman) return u.gender === 'female';
+    return false;
+  });
+  const icNote = isMan
+    ? 'Men\'s Inner Circle — only men can be added to your groups.'
+    : isWoman
+      ? 'Women\'s Inner Circle — only women can be added to your groups.'
+      : 'Please select your gender in Settings → Privacy & Safety to add members to Inner Circle.';
 
   openModal('Inner Circle', `
     <div style="display:flex;flex-direction:column;gap:14px;">
-      <p style="font-size:12px;color:var(--text-secondary);margin:0;">Create private groups of followers for exclusive posts and stories.</p>
+      <p style="font-size:12px;color:var(--text-secondary);margin:0;">${icNote}</p>
       <div style="display:flex;gap:8px;">
         <input id="ic-new-name" class="field-input" placeholder="New group name (e.g. Best Friends)" style="flex:1;" />
         <button id="ic-add-btn" class="btn-primary tap" style="padding:10px 14px;">Create</button>
@@ -9379,10 +9655,12 @@ function openInnerCircleModal() {
             <button class="btn-ghost tap ic-del" data-id="${ic.id}" style="font-size:11px;color:#FB7185;">Delete</button>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${others.map(u => {
-              const inGrp = ic.members.includes(u.id);
-              return `<button class="tap ic-tog" data-ic="${ic.id}" data-uid="${u.id}" style="padding:5px 10px;border-radius:999px;font-size:11px;background:${inGrp?'#22C55E':'rgba(255,255,255,0.08)'};color:${inGrp?'#06210E':'#FFF'};font-weight:600;">${inGrp?'✓ ':''}@${esc(u.username)}</button>`;
-            }).join('')}
+            ${others.length === 0
+              ? `<span style="font-size:12px;color:var(--text-muted);">${isMan ? 'No other male accounts available yet.' : isWoman ? 'No other female accounts available yet.' : 'Set your gender first in Settings → Privacy & Safety.'}</span>`
+              : others.map(u => {
+                  const inGrp = ic.members.includes(u.id);
+                  return `<button class="tap ic-tog" data-ic="${ic.id}" data-uid="${u.id}" style="padding:5px 10px;border-radius:999px;font-size:11px;background:${inGrp?'#22C55E':'rgba(255,255,255,0.08)'};color:${inGrp?'#06210E':'#FFF'};font-weight:600;">${inGrp?'✓ ':''}@${esc(u.username)}</button>`;
+                }).join('')}
           </div>
         </div>`).join('')}
     </div>`);
@@ -9400,9 +9678,22 @@ function openInnerCircleModal() {
   document.querySelectorAll('.ic-tog').forEach(b => b.onclick = () => {
     const ic = state.innerCircles.find(x => x.id === b.dataset.ic);
     if (!ic) return;
-    const u = b.dataset.uid;
-    if (ic.members.includes(u)) ic.members = ic.members.filter(x => x !== u);
-    else ic.members.push(u);
+    const uidTarget = b.dataset.uid;
+    const targetUser = getUser(uidTarget);
+    if (ic.members.includes(uidTarget)) {
+      ic.members = ic.members.filter(x => x !== uidTarget);
+    } else {
+      if (me.gender === 'male' && targetUser?.gender !== 'male') {
+        return toast('Only men can be added to your Inner Circle.', 'error');
+      }
+      if (me.gender === 'female' && targetUser?.gender !== 'female') {
+        return toast('Only women can be added to your Inner Circle.', 'error');
+      }
+      if (!me.gender) {
+        return toast('Select your gender in Settings → Privacy & Safety first.', 'error');
+      }
+      ic.members.push(uidTarget);
+    }
     saveState(); openInnerCircleModal();
   });
 }
@@ -9704,7 +9995,8 @@ function ensureLocalUserFromSupabase(authUser, extra = {}) {
       isPrivate: false,
       isVerified: false,
       isOnline: true,
-      allowMessagesFrom: 'everyone',
+      gender: extra.gender || meta.gender || '',
+      allowMessagesFrom: extra.allowMessagesFrom || ((extra.gender || meta.gender) === 'female' ? 'women_only' : (extra.gender || meta.gender) === 'male' ? 'men_only' : 'followers'),
       joinedAt: Date.now(),
       isPublicCreator: true
     };
@@ -9714,6 +10006,8 @@ function ensureLocalUserFromSupabase(authUser, extra = {}) {
     if (extra.displayName) u.displayName = extra.displayName;
     if (extra.username) u.username = username;
     if (extra.avatarUrl) u.avatarUrl = extra.avatarUrl;
+    if (extra.gender || meta.gender) u.gender = extra.gender || meta.gender;
+    if (extra.allowMessagesFrom) u.allowMessagesFrom = extra.allowMessagesFrom;
   }
   return u;
 }
@@ -10131,7 +10425,18 @@ async function sbUpsertProfile(authUser, localUser, explicitSave = false) {
     if (localUser.website) payload.website = localUser.website;
     if (localUser.location) payload.location = localUser.location;
   }
-  const { error } = await sb.from('profiles').upsert(payload);
+  if (localUser.gender === 'male' || localUser.gender === 'female') payload.gender = localUser.gender;
+  if (localUser.allowMessagesFrom && localUser.allowMessagesFrom !== 'everyone') payload.allow_messages_from = localUser.allowMessagesFrom;
+  payload.is_private = !!localUser.isPrivate;
+  payload.comments_enabled = localUser.commentsEnabled === true;
+  let { error } = await sb.from('profiles').upsert(payload);
+  if (error && (String(error.message || '').includes('gender') || String(error.message || '').includes('allow_messages_from') || String(error.message || '').includes('is_private') || String(error.message || '').includes('comments_enabled') || error.code === '42703' || error.code === 'PGRST204')) {
+    delete payload.gender;
+    delete payload.allow_messages_from;
+    delete payload.is_private;
+    delete payload.comments_enabled;
+    ({ error } = await sb.from('profiles').upsert(payload));
+  }
   if (error) {
     const msg = isUniqueViolationError(error) ? 'Already taken' : `Could not save profile: ${error.message}`;
     toast(msg, 'error');
@@ -10328,7 +10633,12 @@ async function sbSyncProfiles() {
   try {
     let { data, error } = await sb
       .from('profiles')
-      .select('id, username, display_name, bio, avatar_url, banner_url, website, location, is_verified, is_online, updated_at');
+      .select('id, username, display_name, bio, avatar_url, banner_url, website, location, gender, allow_messages_from, is_private, comments_enabled, is_verified, is_online, updated_at');
+    if (error && (String(error.message || '').includes('gender') || String(error.message || '').includes('allow_messages_from') || String(error.message || '').includes('is_private') || String(error.message || '').includes('comments_enabled') || error.code === '42703')) {
+      ({ data, error } = await sb
+        .from('profiles')
+        .select('id, username, display_name, bio, avatar_url, banner_url, website, location, is_verified, is_online, updated_at'));
+    }
     if (error) {
       toast('Could not load profiles: ' + error.message, 'error');
       return;
@@ -10345,6 +10655,10 @@ async function sbSyncProfiles() {
         existing.bannerUrl = typeof p.banner_url === 'string' ? p.banner_url : '';
         existing.website = typeof p.website === 'string' ? p.website : '';
         existing.location = typeof p.location === 'string' ? p.location : '';
+        if (p.gender === 'male' || p.gender === 'female') existing.gender = p.gender;
+        if (p.allow_messages_from && p.allow_messages_from !== 'everyone') existing.allowMessagesFrom = p.allow_messages_from;
+        if (typeof p.is_private === 'boolean') existing.isPrivate = p.is_private;
+        if (typeof p.comments_enabled === 'boolean') existing.commentsEnabled = p.comments_enabled;
         existing.isVerified = !!p.is_verified;
         existing.isOnline = isUserOnline(p.id);
         if (p.created_at) existing.joinedAt = new Date(p.created_at).getTime();
@@ -10363,7 +10677,8 @@ async function sbSyncProfiles() {
           isPrivate: false,
           isVerified: !!p.is_verified,
           isOnline: !!p.is_online,
-          allowMessagesFrom: 'everyone',
+          gender: (p.gender === 'male' || p.gender === 'female') ? p.gender : '',
+          allowMessagesFrom: (p.allow_messages_from && p.allow_messages_from !== 'everyone') ? p.allow_messages_from : (p.gender === 'female' ? 'women_only' : p.gender === 'male' ? 'men_only' : 'followers'),
           joinedAt: new Date(p.created_at || p.updated_at || Date.now()).getTime(),
           isPublicCreator: true
         });
@@ -10602,7 +10917,75 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '6.3.1';
+const CARBON_APP_VERSION = '6.7.0';
+
+/* =========================================================
+   CLOUD SETTINGS SYNC (Supabase user_settings table)
+   Saves theme, UI preferences, inner circles, prayer settings
+   & alerts to Supabase automatically on every change.
+   ========================================================= */
+let _sbSettingsTimer = null;
+let _sbSettingsLoading = false;
+
+async function sbPushUserSettings() {
+  if (_sbSettingsLoading) return;
+  const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+  const me = typeof currentUser === 'function' ? currentUser() : null;
+  if (!sb || !me || !isUuid(me.id)) return;
+  try {
+    const payload = {
+      user_id: me.id,
+      settings: state.settings || {},
+      inner_circles: Array.isArray(state.innerCircles) ? state.innerCircles : [],
+      prayer_settings: (typeof islamicState !== 'undefined' && islamicState.prayer) ? {
+        city: islamicState.prayer.city || 'Colombo',
+        country: islamicState.prayer.country || 'Sri Lanka',
+        lat: islamicState.prayer.lat ?? null,
+        lng: islamicState.prayer.lng ?? null,
+        method: islamicState.prayer.method ?? 3,
+        school: islamicState.prayer.school ?? 0,
+        muteEnabled: !!islamicState.prayer.muteEnabled,
+        alertsEnabled: !!islamicState.prayer.alertsEnabled
+      } : {},
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await sb.from('user_settings').upsert(payload, { onConflict: 'user_id' });
+    if (error && (error.code === '42P01' || error.code === 'PGRST205')) return;
+  } catch (_) {}
+}
+
+function scheduleSbSettingsPush() {
+  clearTimeout(_sbSettingsTimer);
+  _sbSettingsTimer = setTimeout(() => { sbPushUserSettings(); }, 900);
+}
+
+async function sbPullUserSettings() {
+  const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+  const me = typeof currentUser === 'function' ? currentUser() : null;
+  if (!sb || !me || !isUuid(me.id)) return;
+  _sbSettingsLoading = true;
+  try {
+    const { data, error } = await sb.from('user_settings').select('settings, inner_circles, prayer_settings').eq('user_id', me.id).maybeSingle();
+    if (!error && data) {
+      if (data.settings && typeof data.settings === 'object') {
+        state.settings = { ...(state.settings || {}), ...data.settings };
+        if (typeof applyTheme === 'function') applyTheme();
+      }
+      if (Array.isArray(data.inner_circles)) {
+        state.innerCircles = data.inner_circles;
+      }
+      if (data.prayer_settings && typeof data.prayer_settings === 'object' && typeof islamicState !== 'undefined') {
+        islamicState.prayer = { ...(islamicState.prayer || {}), ...data.prayer_settings };
+        if (typeof updateHomePrayerCard === 'function') updateHomePrayerCard();
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (typeof renderShellChrome === 'function') renderShellChrome();
+    }
+  } catch (_) {}
+  _sbSettingsLoading = false;
+}
+setTimeout(() => { sbPullUserSettings(); }, 2200);
+
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -11135,6 +11518,79 @@ async function sbDeleteCommentPersist(commentId) {
   }
 }
 
+
+/* =========================================================
+   CURATED APP STICKERS (Islamic Expressions — Comments Only)
+   Strictly curated: only stickers in CARBON_STICKERS render.
+   ========================================================= */
+const CARBON_STICKERS = [
+  { id: 'stk_mashallah', ar: 'ما شاء الله', en: 'MashaAllah', sub: 'What Allah willed', bg: 'linear-gradient(135deg,#064E3B,#047857)', border: '#34D399', accent: '#A7F3D0' },
+  { id: 'stk_alhamdulillah', ar: 'الحمد لله', en: 'Alhamdulillah', sub: 'Praise be to Allah', bg: 'linear-gradient(135deg,#1E3A8A,#1D4ED8)', border: '#60A5FA', accent: '#BFDBFE' },
+  { id: 'stk_subhanallah', ar: 'سبحان الله', en: 'SubhanAllah', sub: 'Glory be to Allah', bg: 'linear-gradient(135deg,#4C1D95,#6D28D9)', border: '#A78BFA', accent: '#DDD6FE' },
+  { id: 'stk_inshallah', ar: 'إن شاء الله', en: 'InshaAllah', sub: 'If Allah wills', bg: 'linear-gradient(135deg,#115E59,#0F766E)', border: '#2DD4BF', accent: '#99F6E4' },
+  { id: 'stk_jazakallah', ar: 'جزاك الله خيراً', en: 'JazakAllah Khair', sub: 'May Allah reward you', bg: 'linear-gradient(135deg,#78350F,#B45309)', border: '#FBBF24', accent: '#FDE68A' },
+  { id: 'stk_barakallah', ar: 'بارك الله فيك', en: 'BarakAllah Feek', sub: 'May Allah bless you', bg: 'linear-gradient(135deg,#065F46,#059669)', border: '#6EE7B7', accent: '#D1FAE5' },
+  { id: 'stk_ameen', ar: 'آمين', en: 'Ameen', sub: 'O Allah, accept', bg: 'linear-gradient(135deg,#1F2937,#374151)', border: '#E5E7EB', accent: '#F9FAFB' },
+  { id: 'stk_allahumma_barik', ar: 'اللهم بارك', en: 'Allahumma Barik', sub: 'O Allah, bless it', bg: 'linear-gradient(135deg,#701A75,#86198F)', border: '#E879F9', accent: '#F5D0FE' },
+  { id: 'stk_tabarakallah', ar: 'تبارك الله', en: 'TabarakAllah', sub: 'Blessed is Allah', bg: 'linear-gradient(135deg,#14532D,#166534)', border: '#4ADE80', accent: '#BBF7D0' },
+  { id: 'stk_salam', ar: 'السلام عليكم', en: 'Assalamu Alaikum', sub: 'Peace be upon you', bg: 'linear-gradient(135deg,#0C4A6E,#0369A1)', border: '#38BDF8', accent: '#BAE6FD' },
+  { id: 'stk_waalaikum', ar: 'وعليكم السلام', en: 'Wa Alaikum Assalam', sub: 'Peace be upon you too', bg: 'linear-gradient(135deg,#164E63,#0E7490)', border: '#22D3EE', accent: '#A5F3FC' },
+  { id: 'stk_allahu_akbar', ar: 'الله أكبر', en: 'Allahu Akbar', sub: 'Allah is the Greatest', bg: 'linear-gradient(135deg,#451A03,#92400E)', border: '#F59E0B', accent: '#FDE68A' },
+  { id: 'stk_bismillah', ar: 'بسم الله', en: 'Bismillah', sub: 'In Allah\'s name', bg: 'linear-gradient(135deg,#172554,#1E40AF)', border: '#93C5FD', accent: '#DBEAFE' },
+  { id: 'stk_astaghfirullah', ar: 'أستغفر الله', en: 'Astaghfirullah', sub: 'Forgiveness of Allah', bg: 'linear-gradient(135deg,#312E81,#4338CA)', border: '#818CF8', accent: '#C7D2FE' },
+  { id: 'stk_hasbunallah', ar: 'حسبنا الله', en: 'HasbunAllah', sub: 'Allah is sufficient', bg: 'linear-gradient(135deg,#0F172A,#334155)', border: '#94A3B8', accent: '#E2E8F0' },
+  { id: 'stk_mabrook', ar: 'مبروك', en: 'Mabrook', sub: 'Congratulations', bg: 'linear-gradient(135deg,#831843,#BE185D)', border: '#F472B6', accent: '#FBCFE8' },
+  { id: 'stk_fi_amanillah', ar: 'في أمان الله', en: 'Fi Amanillah', sub: 'In Allah\'s protection', bg: 'linear-gradient(135deg,#134E4A,#115E59)', border: '#5EEAD4', accent: '#CCFBF1' },
+  { id: 'stk_ya_allah', ar: 'يا الله', en: 'Ya Allah', sub: 'O Allah', bg: 'linear-gradient(135deg,#3B0764,#581C87)', border: '#C084FC', accent: '#E9D5FF' },
+  { id: 'stk_sabr', ar: 'صبر', en: 'Sabr', sub: 'Patience & grace', bg: 'linear-gradient(135deg,#27272A,#3F3F46)', border: '#D4D4D8', accent: '#FAFAFA' },
+  { id: 'stk_eid_mubarak', ar: 'عيد مبارك', en: 'Eid Mubarak', sub: 'Blessed Eid', bg: 'linear-gradient(135deg,#713F12,#A16207)', border: '#FACC15', accent: '#FEF08A' }
+];
+const CARBON_STICKER_MAP = Object.fromEntries(CARBON_STICKERS.map(s => [s.id, s]));
+
+function renderStickerCard(sticker, compact = false) {
+  if (!sticker) return '';
+  const pad = compact ? '8px 10px' : '12px 16px';
+  const arSize = compact ? '15px' : '22px';
+  const enSize = compact ? '10px' : '12px';
+  const subSize = compact ? '9px' : '10px';
+  return `<span class="carbon-sticker" style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:${pad};border-radius:16px;background:${sticker.bg};border:1.5px solid ${sticker.border};box-shadow:0 4px 16px rgba(0,0,0,0.35);min-width:${compact?'0':'136px'};max-width:100%;text-align:center;line-height:1.25;">
+    <span dir="rtl" style="font-size:${arSize};font-weight:700;color:#FFFFFF;font-family:'Amiri','Traditional Arabic','Segoe UI',serif;letter-spacing:0;">${esc(sticker.ar)}</span>
+    <span style="font-size:${enSize};font-weight:700;color:${sticker.accent};letter-spacing:0.01em;">${esc(sticker.en)}</span>
+    ${!compact ? `<span style="font-size:${subSize};color:rgba(255,255,255,0.78);">${esc(sticker.sub)}</span>` : ''}
+  </span>`;
+}
+
+function renderCommentContent(rawText) {
+  const txt = String(rawText || '').trim();
+  const m = txt.match(/^\[\[sticker:(stk_[a-z0-9_]+)\]\]$/);
+  if (m && CARBON_STICKER_MAP[m[1]]) {
+    return renderStickerCard(CARBON_STICKER_MAP[m[1]], false);
+  }
+  return esc(rawText);
+}
+
+function getCommentPermission(viewer, post) {
+  if (!post) return { canText: false, canSticker: false, reason: 'Post unavailable.' };
+  const author = getUser(post.userId);
+  if (viewer && viewer.id === post.userId) {
+    return { canText: true, canSticker: true, reason: '' };
+  }
+  const enabled = author?.commentsEnabled === true;
+  if (!enabled) {
+    return { canText: false, canSticker: false, reason: 'Comments are turned off for this post. You can still like or share.' };
+  }
+  if (viewer && author && viewer.gender && author.gender && viewer.gender !== author.gender) {
+    return {
+      canText: false,
+      canSticker: true,
+      reason: author.gender === 'male'
+        ? 'You can like, share, or send an app sticker — women cannot post text comments on men\'s posts.'
+        : 'You can like, share, or send an app sticker — men cannot post text comments on women\'s posts.'
+    };
+  }
+  return { canText: true, canSticker: true, reason: '' };
+}
+
 /* ---- Override openCommentsModal so EVERYONE sees comments on Supabase & local posts ---- */
 openCommentsModal = function(postId) {
   const p = findAnyPost(postId);
@@ -11157,7 +11613,7 @@ openCommentsModal = function(postId) {
                   <button type="button" class="tap cm-profile-link" data-uid="${esc(c.userId || '')}" style="flex-shrink:0;padding:0;background:none;border:none;">${avatarHtml(u, 32)}</button>
                   <div style="flex:1;font-size:13px;">
                     <div><button type="button" class="tap cm-profile-link" data-uid="${esc(c.userId || '')}" style="font-weight:700;color:var(--text-primary);padding:0;background:none;border:none;">@${esc(u.username || c.authorUsername || 'user')}</button> <span style="color:var(--text-muted);font-size:11px;">${relTime(c.createdAt)}</span></div>
-                    <div style="margin-top:2px;line-height:1.4;word-break:break-word;">${esc(c.content)}</div>
+                    <div style="margin-top:4px;line-height:1.4;word-break:break-word;">${renderCommentContent(c.content)}</div>
                     <div style="display:flex;gap:12px;margin-top:4px;font-size:11px;color:var(--text-muted);">
                       <button type="button" class="cm-reply tap" data-id="${c.id}" data-user="${esc(u.username || c.authorUsername || '')}">Reply</button>
                       ${me && (c.userId === me.id || p.userId === me.id) ? `<button type="button" class="cm-del tap" data-id="${c.id}" style="color:#F87171;">Delete</button>` : ''}
@@ -11169,16 +11625,36 @@ openCommentsModal = function(postId) {
                   const ru = getUser(r.userId) || { username: r.authorUsername || 'user', displayName: r.authorName || 'User', avatarUrl: '' };
                   return `<div style="display:flex;gap:8px;margin-left:40px;margin-top:8px;font-size:12px;">
                     <button type="button" class="tap cm-profile-link" data-uid="${esc(r.userId || '')}" style="flex-shrink:0;padding:0;background:none;border:none;">${avatarHtml(ru, 24)}</button>
-                    <div style="word-break:break-word;"><button type="button" class="tap cm-profile-link" data-uid="${esc(r.userId || '')}" style="font-weight:700;color:var(--text-primary);padding:0;background:none;border:none;">@${esc(ru.username || r.authorUsername || 'user')}</button> ${esc(r.content)} <span style="color:var(--text-muted);font-size:10px;margin-left:4px;">${relTime(r.createdAt)}</span> ${me && (r.userId === me.id || p.userId === me.id) ? `<button type="button" class="cm-del tap" data-id="${r.id}" style="color:#F87171;margin-left:6px;">Delete</button>` : ''}</div>
+                    <div style="word-break:break-word;"><button type="button" class="tap cm-profile-link" data-uid="${esc(r.userId || '')}" style="font-weight:700;color:var(--text-primary);padding:0;background:none;border:none;">@${esc(ru.username || r.authorUsername || 'user')}</button> <span style="display:inline-block;vertical-align:middle;margin-top:2px;">${renderCommentContent(r.content)}</span> <span style="color:var(--text-muted);font-size:10px;margin-left:4px;">${relTime(r.createdAt)}</span> ${me && (r.userId === me.id || p.userId === me.id) ? `<button type="button" class="cm-del tap" data-id="${r.id}" style="color:#F87171;margin-left:6px;">Delete</button>` : ''}</div>
                   </div>`;
                 }).join('')}
               </div>`;
           }).join('')}
         </div>
-        <form id="cm-form" style="display:flex;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);">
-          <input id="cm-input" class="field-input" type="text" enterkeyhint="send" style="border-radius:999px;padding:10px 14px;font-size:16px;" placeholder="${replyToId ? 'Write a reply...' : 'Add a comment...'}" required />
-          <button class="btn-primary tap" style="border-radius:999px;padding:10px 16px;" type="submit">Post</button>
-        </form>
+        ${(() => {
+          const perm = getCommentPermission(me, p);
+          if (!perm.canText && !perm.canSticker) {
+            return `<div style="padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);font-size:12.5px;color:var(--text-secondary);text-align:center;">${esc(perm.reason)}</div>`;
+          }
+          return `
+            ${perm.reason ? `<div style="padding:9px 12px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:11.5px;color:var(--text-secondary);text-align:center;">${esc(perm.reason)}</div>` : ''}
+            <div id="cm-sticker-tray" style="display:${!perm.canText && perm.canSticker ? 'flex' : 'none'};flex-direction:column;gap:8px;padding:10px;border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);max-height:220px;overflow-y:auto;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.06em;">App Stickers</span>
+                <span style="font-size:10px;color:var(--text-muted);">Tap to send</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+                ${CARBON_STICKERS.map(s => `<button type="button" class="tap cm-sticker-btn" data-sticker-id="${s.id}" style="padding:0;background:none;border:none;display:flex;justify-content:center;align-items:stretch;">${renderStickerCard(s, true)}</button>`).join('')}
+              </div>
+            </div>
+            ${perm.canText ? `
+              <form id="cm-form" style="display:flex;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);align-items:center;">
+                <button type="button" id="cm-sticker-toggle" class="tap" aria-label="Stickers" title="Send app sticker" style="width:40px;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">✨</button>
+                <input id="cm-input" class="field-input" type="text" enterkeyhint="send" style="border-radius:999px;padding:10px 14px;font-size:16px;" placeholder="${replyToId ? 'Write a reply...' : 'Add a comment...'}" required />
+                <button class="btn-primary tap" style="border-radius:999px;padding:10px 16px;" type="submit">Post</button>
+              </form>
+            ` : ''}`;
+        })()}
       </div>`);
 
     document.querySelectorAll('.cm-profile-link').forEach(b => b.onclick = () => {
@@ -11209,6 +11685,53 @@ openCommentsModal = function(postId) {
       p.comments = (p.comments || []).filter(c => c.id !== cid && c.parentId !== cid);
       saveState(); paint(); patchPostCommentsDOM(p.id, p);
       if (p.isSupabasePost) await sbDeleteCommentPersist(cid);
+    });
+    document.getElementById('cm-sticker-toggle')?.addEventListener('click', () => {
+      const tray = document.getElementById('cm-sticker-tray');
+      if (!tray) return;
+      tray.style.display = tray.style.display === 'none' ? 'flex' : 'none';
+      haptic('light');
+    });
+    const postCommentText = async (txt) => {
+      if (!requireAuth('comment')) return;
+      const curUser = currentUser();
+      const perm = getCommentPermission(curUser, p);
+      const isStickerToken = /^\[\[sticker:stk_[a-z0-9_]+\]\]$/.test(String(txt || '').trim());
+      if (isStickerToken && !perm.canSticker) { toast(perm.reason || 'Comments are turned off.', 'error'); return; }
+      if (!isStickerToken && !perm.canText) { toast(perm.reason || 'Only app stickers are allowed here.', 'error'); return; }
+      const parentSnapshot = replyToId;
+      replyToId = null;
+      const tempId = uid('c');
+      const newC = {
+        id: tempId,
+        userId: curUser.id,
+        authorUsername: curUser.username,
+        authorName: curUser.displayName,
+        content: txt,
+        parentId: parentSnapshot,
+        createdAt: Date.now(),
+        isSupabaseComment: !!p.isSupabasePost
+      };
+      p.comments = p.comments || [];
+      p.comments.push(newC);
+      if (!p.isSupabasePost) {
+        addNotification(p.userId, parentSnapshot ? 'reply' : 'comment', parentSnapshot ? 'replied to a comment on your post' : 'commented on your post', p.id);
+      }
+      saveState(); haptic('light'); paint(); patchPostCommentsDOM(p.id, p);
+      if (p.isSupabasePost) {
+        const savedRow = await sbAddCommentPersist(p, txt, parentSnapshot);
+        if (savedRow?.id) {
+          newC.id = savedRow.id;
+          newC.createdAt = new Date(savedRow.created_at).getTime();
+        }
+      }
+    };
+    document.querySelectorAll('.cm-sticker-btn').forEach(sbBtn => {
+      sbBtn.addEventListener('click', async () => {
+        const sid = sbBtn.dataset.stickerId;
+        if (!sid || !CARBON_STICKER_MAP[sid]) return;
+        await postCommentText(`[[sticker:${sid}]]`);
+      });
     });
     document.getElementById('cm-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -12126,7 +12649,7 @@ async function sbSyncAllUserData() {
   if (!sb || !me) return;
   try {
     const [profRes, followRes] = await Promise.allSettled([
-      sb.from('profiles').select('id, username, display_name, full_name, bio, avatar_url, banner_url, website, location, status_note, is_verified, is_online, created_at, updated_at'),
+      sb.from('profiles').select('id, username, display_name, full_name, bio, avatar_url, banner_url, website, location, status_note, gender, allow_messages_from, is_private, comments_enabled, is_verified, is_online, created_at, updated_at'),
       sb.from('follows').select('follower_id, following_id, created_at')
     ]);
     if (profRes.status === 'fulfilled' && !profRes.value.error && Array.isArray(profRes.value.data)) {
@@ -12146,6 +12669,8 @@ async function sbSyncAllUserData() {
             isVerified: !!p.is_verified,
             isOnline: !!p.is_online,
             isPrivate: false,
+            gender: (p.gender === 'male' || p.gender === 'female') ? p.gender : '',
+            allowMessagesFrom: (p.allow_messages_from && p.allow_messages_from !== 'everyone') ? p.allow_messages_from : (p.gender === 'female' ? 'women_only' : p.gender === 'male' ? 'men_only' : 'followers'),
             joinedAt: new Date(p.created_at || p.updated_at || Date.now()).getTime()
           };
           state.users.push(u);
@@ -12157,6 +12682,10 @@ async function sbSyncAllUserData() {
           u.bannerUrl = typeof p.banner_url === 'string' ? p.banner_url : '';
           u.website = typeof p.website === 'string' ? p.website : '';
           u.location = typeof p.location === 'string' ? p.location : '';
+          if (p.gender === 'male' || p.gender === 'female') u.gender = p.gender;
+          if (p.allow_messages_from && p.allow_messages_from !== 'everyone') u.allowMessagesFrom = p.allow_messages_from;
+          if (typeof p.is_private === 'boolean') u.isPrivate = p.is_private;
+          if (typeof p.comments_enabled === 'boolean') u.commentsEnabled = p.comments_enabled;
           u.isVerified = !!p.is_verified;
           u.isOnline = !!p.is_online;
         }
@@ -13664,6 +14193,7 @@ const islamicState = Object.assign({
 })());
 
 function saveIslamicState() {
+  if (typeof scheduleSbSettingsPush === 'function') scheduleSbSettingsPush();
   try { localStorage.setItem(CARBON_ISLAMIC_KEY, JSON.stringify({
     prayer: islamicState.prayer,
     quran: {
@@ -13804,13 +14334,122 @@ function updateHomePrayerCard() {
   cEl.textContent = formatCountdown(next.ms);
 }
 
+let _qiblaListener = null;
+let _qiblaEventName = null;
+let _qiblaSmoothHeading = null;
+let _qiblaTargetHeading = 0;
+let _qiblaRafId = null;
+let _qiblaWasAligned = false;
+
+function stopQiblaCompass() {
+  if (_qiblaListener && _qiblaEventName) {
+    window.removeEventListener(_qiblaEventName, _qiblaListener, true);
+  }
+  _qiblaListener = null;
+  _qiblaEventName = null;
+  if (_qiblaRafId) { cancelAnimationFrame(_qiblaRafId); _qiblaRafId = null; }
+}
+
+function playGentlePrayerChime() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.22);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.22);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.22 + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.22 + 0.55);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.22);
+      osc.stop(now + idx * 0.22 + 0.6);
+    });
+  } catch (_) {}
+}
+
+function triggerPrayerAlert(name, timeStr, isTest = false) {
+  const title = isTest ? 'Prayer Time Alert Test' : `Time for ${name}`;
+  const body = isTest ? 'Prayer alerts are active on CARBON.' : `${name} (${timeStr}) — May Allah accept your prayer.`;
+  playGentlePrayerChime();
+  haptic('success');
+  toast(`${title} · ${timeStr}`, 'prayer-force');
+  try {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      new Notification(title, { body, icon: './icon-192.png' });
+    }
+  } catch (_) {}
+}
+
+function checkPrayerTimeAlerts() {
+  const p = islamicState.prayer;
+  if (!p || !p.alertsEnabled || !p.timings) return;
+  const now = new Date();
+  const today = todayISO();
+  for (const name of PRAYER_ORDER) {
+    const dt = parseHHMMToDate(p.timings[name]);
+    if (!dt) continue;
+    const diffSec = (now - dt) / 1000;
+    const alertKey = `${today}:${name}`;
+    if (diffSec >= 0 && diffSec < 90 && p.lastAlertKey !== alertKey) {
+      p.lastAlertKey = alertKey;
+      saveIslamicState();
+      triggerPrayerAlert(name, String(p.timings[name]).split(' ')[0], false);
+      break;
+    }
+  }
+}
+
 setInterval(updateHomePrayerCard, 1000);
+setInterval(checkPrayerTimeAlerts, 15000);
 setTimeout(() => fetchPrayerTimes(false), 600);
+setTimeout(() => { if (typeof syncDuasFromSupabase === 'function') syncDuasFromSupabase(); }, 1800);
+
+function shortestAngleDiff(from, to) {
+  return ((to - from + 540) % 360) - 180;
+}
+
+function updateQiblaVisuals(heading, bearing) {
+  const needle = document.getElementById('qibla-needle-wrap');
+  const dial = document.getElementById('qibla-dial');
+  const statusEl = document.getElementById('qibla-status');
+  const hdgEl = document.getElementById('qibla-heading');
+  if (!needle || bearing == null) return;
+  const rel = ((bearing - heading) % 360 + 360) % 360;
+  const signedDelta = shortestAngleDiff(heading, bearing);
+  const absDelta = Math.abs(signedDelta);
+  const aligned = absDelta <= 8;
+
+  needle.style.transform = `rotate(${rel.toFixed(1)}deg)`;
+  if (dial) dial.classList.toggle('qibla-aligned', aligned);
+  if (hdgEl) hdgEl.textContent = `${Math.round(((heading % 360) + 360) % 360)}°`;
+  if (statusEl) {
+    if (aligned) {
+      statusEl.innerHTML = `<span style="color:#4ADE80;font-weight:700;">✓ Facing Qibla!</span>`;
+      if (!_qiblaWasAligned) { haptic('success'); _qiblaWasAligned = true; }
+    } else {
+      _qiblaWasAligned = false;
+      const dir = signedDelta > 0 ? 'right →' : '← left';
+      statusEl.innerHTML = `Turn <strong>${Math.round(absDelta)}°</strong> ${dir}`;
+    }
+  }
+}
 
 function openPrayerAndQiblaModal() {
+  stopQiblaCompass();
   const p = islamicState.prayer;
+  if (p.lat == null || p.lng == null) {
+    p.lat = 6.9000;
+    p.lng = 79.9181;
+    if (!p.city) p.city = 'Colombo';
+    if (!p.country) p.country = 'Sri Lanka';
+  }
   const next = getNextPrayerInfo();
-  const bearing = (p.lat != null && p.lng != null) ? computeQiblaBearing(p.lat, p.lng) : null;
+  const bearing = computeQiblaBearing(p.lat, p.lng);
   const t = p.timings || {};
 
   openModal('Prayer & Qibla', `
@@ -13828,20 +14467,51 @@ function openPrayerAndQiblaModal() {
         </div>
       </div>
 
-      <div style="text-align:center;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card);">
-        <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Qibla Compass</div>
-        <div class="qibla-dial" id="qibla-dial">
-          <span style="position:absolute;top:8px;font-size:10px;font-weight:700;opacity:0.6;">N</span>
-          <span style="position:absolute;bottom:8px;font-size:10px;font-weight:700;opacity:0.6;">S</span>
-          <span style="position:absolute;left:10px;font-size:10px;font-weight:700;opacity:0.6;">W</span>
-          <span style="position:absolute;right:10px;font-size:10px;font-weight:700;opacity:0.6;">E</span>
-          <div class="qibla-needle" id="qibla-needle" style="transform:rotate(${bearing != null ? bearing.toFixed(1) : 0}deg);"></div>
-          <div style="width:12px;height:12px;border-radius:999px;background:var(--accent);z-index:2;"></div>
+      <div style="text-align:center;padding:16px 14px;border:1px solid var(--border);border-radius:18px;background:var(--bg-card);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:12px;font-weight:700;">Qibla Compass</span>
+          <span style="font-size:11px;color:var(--text-muted);">Heading: <strong id="qibla-heading">0°</strong></span>
         </div>
-        <div style="font-size:12px;color:var(--text-secondary);">
-          ${bearing != null ? `Bearing to Makkah: <strong>${bearing.toFixed(1)}°</strong>` : 'Fetch timings to calculate Qibla bearing'}
+        <div class="qibla-dial" id="qibla-dial" style="position:relative;width:190px;height:190px;margin:8px auto 12px;border-radius:999px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,255,255,0.04) 0%,rgba(0,0,0,0.28) 100%);transition:box-shadow 0.25s,border-color 0.25s;">
+          <span style="position:absolute;top:10px;font-size:11px;font-weight:800;color:#F87171;">N</span>
+          <span style="position:absolute;bottom:10px;font-size:10px;font-weight:700;opacity:0.55;">S</span>
+          <span style="position:absolute;left:12px;font-size:10px;font-weight:700;opacity:0.55;">W</span>
+          <span style="position:absolute;right:12px;font-size:10px;font-weight:700;opacity:0.55;">E</span>
+          <div id="qibla-needle-wrap" style="position:absolute;inset:0;transform:rotate(${bearing.toFixed(1)}deg);will-change:transform;">
+            <div style="position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;">
+              <span style="font-size:18px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.6));">🕋</span>
+              <div style="width:4px;height:66px;border-radius:99px;background:linear-gradient(to bottom,#22C55E,rgba(34,197,94,0.25));margin-top:2px;"></div>
+            </div>
+            <div style="position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:3px;height:48px;border-radius:99px;background:rgba(255,255,255,0.18);"></div>
+          </div>
+          <div style="width:12px;height:12px;border-radius:999px;background:#FFFFFF;border:2px solid #0B0B0D;z-index:2;box-shadow:0 0 8px rgba(255,255,255,0.5);"></div>
         </div>
-        <button type="button" id="btn-enable-compass" class="btn-secondary tap" style="margin-top:8px;padding:7px 12px;font-size:11px;">Enable Live Compass</button>
+        <div id="qibla-status" style="font-size:13px;font-weight:600;margin-bottom:4px;">Hold phone flat &amp; tap Enable Live Compass</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">
+          Qibla bearing from ${esc(p.city || 'your location')}: <strong>${bearing.toFixed(1)}°</strong>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" id="btn-enable-compass" class="btn-primary tap" style="padding:8px 14px;font-size:12px;">Enable Live Compass</button>
+          <button type="button" id="btn-reset-compass" class="btn-secondary tap" style="padding:8px 12px;font-size:12px;">Reset</button>
+        </div>
+        <div style="margin-top:10px;text-align:left;">
+          <label style="font-size:10.5px;color:var(--text-muted);display:flex;justify-content:space-between;">
+            <span>Manual compass dial (for desktop / testing)</span>
+            <span id="qibla-sim-deg">0°</span>
+          </label>
+          <input id="qibla-sim-slider" type="range" min="0" max="360" value="0" style="width:100%;accent-color:#22C55E;margin-top:4px;" />
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="font-size:13px;font-weight:700;">Prayer Time Alerts</div>
+            <div style="font-size:11px;color:var(--text-muted);">Chime &amp; notification at Fajr, Dhuhr, Asr, Maghrib, Isha</div>
+          </div>
+          <input id="pr-alerts" type="checkbox" ${p.alertsEnabled?'checked':''} style="width:18px;height:18px;accent-color:#22C55E;" />
+        </div>
+        <button type="button" id="pr-test-alert" class="btn-secondary tap" style="font-size:11.5px;padding:7px 10px;">Test Prayer Alert</button>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -13849,7 +14519,7 @@ function openPrayerAndQiblaModal() {
         <input id="pr-country" class="field-input" placeholder="Country" value="${esc(p.country || '')}" />
       </div>
       <div style="display:flex;gap:8px;">
-        <button type="button" id="pr-use-gps" class="btn-secondary tap" style="flex:1;font-size:12px;">Use Location</button>
+        <button type="button" id="pr-use-gps" class="btn-secondary tap" style="flex:1;font-size:12px;">Use GPS</button>
         <button type="button" id="pr-save-city" class="btn-primary tap" style="flex:1;font-size:12px;">Update Times</button>
       </div>
       <select id="pr-method" class="field-input">
@@ -13863,9 +14533,45 @@ function openPrayerAndQiblaModal() {
         <span>Mute in-app notifications for 20 min at prayer times</span>
         <input id="pr-mute" type="checkbox" ${p.muteEnabled?'checked':''} />
       </label>
-      <div style="font-size:10.5px;color:var(--text-muted);text-align:center;">Timings powered by free AlAdhan API.</div>
+      <div style="font-size:10.5px;color:var(--text-muted);text-align:center;">Timings powered by free AlAdhan API · Compass uses true north when available.</div>
     </div>
   `);
+
+  updateQiblaVisuals(0, bearing);
+
+  document.getElementById('qibla-sim-slider')?.addEventListener('input', (e) => {
+    const val = Number(e.target.value) || 0;
+    const lbl = document.getElementById('qibla-sim-deg');
+    if (lbl) lbl.textContent = `${val}°`;
+    _qiblaSmoothHeading = val;
+    _qiblaTargetHeading = val;
+    updateQiblaVisuals(val, computeQiblaBearing(p.lat, p.lng));
+  });
+
+  document.getElementById('btn-reset-compass')?.addEventListener('click', () => {
+    stopQiblaCompass();
+    _qiblaSmoothHeading = 0;
+    _qiblaTargetHeading = 0;
+    const sl = document.getElementById('qibla-sim-slider');
+    if (sl) sl.value = '0';
+    const lbl = document.getElementById('qibla-sim-deg');
+    if (lbl) lbl.textContent = '0°';
+    updateQiblaVisuals(0, computeQiblaBearing(p.lat, p.lng));
+    toast('Compass reset', 'info');
+  });
+
+  document.getElementById('pr-alerts')?.addEventListener('change', async (e) => {
+    p.alertsEnabled = !!e.target.checked;
+    if (p.alertsEnabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      try { await Notification.requestPermission(); } catch (_) {}
+    }
+    saveIslamicState();
+    toast(p.alertsEnabled ? 'Prayer time alerts enabled' : 'Prayer time alerts disabled', 'prayer-force');
+  });
+
+  document.getElementById('pr-test-alert')?.addEventListener('click', () => {
+    triggerPrayerAlert(next ? next.name : 'Prayer', next ? next.time : 'Now', true);
+  });
 
   document.getElementById('pr-use-gps')?.addEventListener('click', () => {
     if (!navigator.geolocation) { toast('Location not supported on this device', 'error'); return; }
@@ -13877,9 +14583,9 @@ function openPrayerAndQiblaModal() {
       p.school = Number(document.getElementById('pr-school').value);
       p.muteEnabled = !!document.getElementById('pr-mute').checked;
       await fetchPrayerTimes(true);
-      toast('Prayer times updated from location', 'prayer-force');
+      toast('Prayer times & Qibla updated from GPS', 'prayer-force');
       openPrayerAndQiblaModal();
-    }, () => toast('Location permission denied. Enter a city manually.', 'error'));
+    }, () => toast('Location permission denied. Enter a city manually.', 'error'), { enableHighAccuracy: true, timeout: 10000 });
   });
 
   document.getElementById('pr-save-city')?.addEventListener('click', async () => {
@@ -13891,7 +14597,7 @@ function openPrayerAndQiblaModal() {
     p.muteEnabled = !!document.getElementById('pr-mute').checked;
     saveIslamicState();
     await fetchPrayerTimes(true);
-    toast('Prayer times updated', 'prayer-force');
+    toast('Prayer times & Qibla updated', 'prayer-force');
     openPrayerAndQiblaModal();
   });
 
@@ -13902,19 +14608,39 @@ function openPrayerAndQiblaModal() {
   });
 
   document.getElementById('btn-enable-compass')?.addEventListener('click', () => {
+    stopQiblaCompass();
     const startListen = () => {
-      window.addEventListener('deviceorientation', ev => {
-        const needle = document.getElementById('qibla-needle');
-        if (!needle || bearing == null) return;
-        const heading = (typeof ev.webkitCompassHeading === 'number') ? ev.webkitCompassHeading : (360 - (ev.alpha || 0));
-        needle.style.transform = `rotate(${(bearing - heading).toFixed(1)}deg)`;
-      }, true);
-      toast('Compass active — hold phone flat', 'prayer-force');
+      const evName = ('ondeviceorientationabsolute' in window) ? 'deviceorientationabsolute' : 'deviceorientation';
+      _qiblaEventName = evName;
+      _qiblaListener = (ev) => {
+        if (!document.getElementById('qibla-dial')) { stopQiblaCompass(); return; }
+        let heading = null;
+        if (typeof ev.webkitCompassHeading === 'number' && !Number.isNaN(ev.webkitCompassHeading)) {
+          heading = ev.webkitCompassHeading;
+        } else if (typeof ev.alpha === 'number' && !Number.isNaN(ev.alpha)) {
+          heading = (360 - ev.alpha) % 360;
+        }
+        if (heading == null) return;
+        _qiblaTargetHeading = heading;
+        if (_qiblaSmoothHeading == null) _qiblaSmoothHeading = heading;
+      };
+      window.addEventListener(evName, _qiblaListener, true);
+      const loop = () => {
+        if (!document.getElementById('qibla-dial')) { stopQiblaCompass(); return; }
+        if (_qiblaSmoothHeading != null) {
+          const diff = shortestAngleDiff(_qiblaSmoothHeading, _qiblaTargetHeading);
+          _qiblaSmoothHeading = (_qiblaSmoothHeading + diff * 0.16 + 360) % 360;
+          updateQiblaVisuals(_qiblaSmoothHeading, computeQiblaBearing(p.lat, p.lng));
+        }
+        _qiblaRafId = requestAnimationFrame(loop);
+      };
+      _qiblaRafId = requestAnimationFrame(loop);
+      toast('Live compass active — move phone in a figure-8 to calibrate', 'prayer-force');
     };
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       DeviceOrientationEvent.requestPermission().then(r => {
         if (r === 'granted') startListen(); else toast('Compass permission denied', 'error');
-      }).catch(() => toast('Compass unavailable', 'error'));
+      }).catch(() => toast('Compass unavailable on this device', 'error'));
     } else {
       startListen();
     }
@@ -14013,7 +14739,7 @@ async function syncKhatmFromSupabase() {
       sb.from('khatm_circles').select('*').order('created_at', { ascending: false }).limit(20),
       sb.from('khatm_juz').select('circle_id, round_number, juz_number, user_id, status, profiles(display_name, username)')
     ]);
-    if (Array.isArray(cRes.data)) {
+    if (Array.isArray(cRes.data) && cRes.data.length > 0) {
       const juzByCircle = {};
       (jRes.data || []).forEach(row => {
         const key = `${row.circle_id}:${row.round_number}`;
@@ -14189,41 +14915,53 @@ function renderQuranHub(stage) {
 }
 
 function renderKhatmSectionMarkup() {
+  const me = currentUser();
   const circles = islamicState.khatmCircles || [];
   return `
     <div style="padding:0 16px 12px;display:flex;gap:8px;">
-      <button class="btn-primary tap" style="flex:1;font-size:13px;" data-action="khatm-create-modal">Create Circle</button>
-      <button class="btn-secondary tap" style="flex:1;font-size:13px;" data-action="khatm-sync">Refresh</button>
+      <button class="btn-primary tap" style="flex:1.2;font-size:12.5px;" data-action="khatm-create-modal">+ Create</button>
+      <button class="btn-secondary tap" style="flex:1;font-size:12.5px;" data-action="khatm-join-modal">Join Code</button>
+      <button class="btn-secondary tap" style="padding:0 12px;font-size:12.5px;" data-action="khatm-sync" aria-label="Refresh">↻</button>
     </div>
     ${circles.length === 0 ? `
       <div class="caught-up-card">
-        <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Start a Khatm Circle</div>
-        <div style="font-size:12px;color:var(--text-muted);">Split all 30 juz with friends &amp; family. Database constraints prevent two people from claiming the same juz.</div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Start a Group Khatm</div>
+        <div style="font-size:12px;color:var(--text-muted);">Split all 30 juz with friends &amp; family and watch your progress complete together.</div>
       </div>
     ` : circles.map(c => {
       const juzMap = c.juz || {};
-      const doneCount = Object.values(juzMap).filter(j => j.status === 'done').length;
+      const vals = Object.values(juzMap);
+      const doneCount = vals.filter(j => j.status === 'done').length;
+      const takenCount = vals.filter(j => j.status === 'taken').length;
+      const freeCount = 30 - doneCount - takenCount;
+      const myJuz = me ? Object.entries(juzMap).filter(([, j]) => j.userId === me.id).map(([n]) => Number(n)) : [];
       const pct = Math.round((doneCount / 30) * 100);
       return `
         <div class="ayah-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div>
               <div style="font-size:15px;font-weight:700;">${esc(c.title)}</div>
-              <div style="font-size:11px;color:var(--text-muted);">Round ${c.currentRound || 1} · Invite: <strong>${esc(c.inviteCode || '')}</strong></div>
+              <div style="font-size:11px;color:var(--text-muted);">Round ${c.currentRound || 1} · Code: <strong>${esc(c.inviteCode || '')}</strong></div>
             </div>
-            <button class="btn-secondary tap" style="padding:5px 10px;font-size:11px;" data-action="khatm-copy-invite" data-code="${esc(c.inviteCode || '')}">Invite</button>
+            <button class="btn-secondary tap" style="padding:6px 12px;font-size:11.5px;" data-action="khatm-copy-invite" data-code="${esc(c.inviteCode || '')}">Share Code</button>
           </div>
-          <div style="margin-top:10px;height:6px;border-radius:999px;background:var(--border-subtle);overflow:hidden;">
-            <div style="height:100%;width:${pct}%;background:var(--accent);"></div>
+          <div style="margin-top:10px;height:7px;border-radius:999px;background:var(--border-subtle);overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#22C55E,#34D399);transition:width 0.35s ease;"></div>
           </div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:5px;">${doneCount} / 30 juz completed (${pct}%)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--text-muted);">
+            <span style="color:#4ADE80;font-weight:700;">✓ ${doneCount} Done</span>
+            <span>· ${takenCount} Reading</span>
+            <span>· ${freeCount} Free</span>
+            ${myJuz.length ? `<span style="margin-left:auto;color:var(--text-primary);font-weight:600;">Yours: ${myJuz.join(', ')}</span>` : `<span style="margin-left:auto;font-weight:700;">${pct}%</span>`}
+          </div>
           <div class="juz-grid">
             ${Array.from({ length: 30 }, (_, i) => {
               const num = i + 1;
               const entry = juzMap[num];
+              const isMine = !!(me && entry && entry.userId === me.id);
               const cls = entry ? (entry.status === 'done' ? 'done' : 'taken') : '';
-              const label = entry ? (entry.status === 'done' ? 'Done' : entry.name) : 'Free';
-              return `<button class="juz-cell tap ${cls}" data-action="khatm-juz-tap" data-circle="${c.id}" data-juz="${num}">
+              const label = entry ? (entry.status === 'done' ? 'Done ✓' : (isMine ? 'You' : entry.name)) : 'Free';
+              return `<button class="juz-cell tap ${cls}" data-action="khatm-juz-tap" data-circle="${c.id}" data-juz="${num}" style="${isMine && entry.status==='taken' ? 'border-color:#22C55E;' : ''}">
                 <div>${num}</div>
                 <div class="juz-sub">${esc(label)}</div>
               </button>`;
@@ -14233,35 +14971,78 @@ function renderKhatmSectionMarkup() {
     }).join('')}`;
 }
 
-/* ---------------- STEP 5: DUA REQUESTS ---------------- */
+/* ---------------- STEP 5: DUA WALL & REQUESTS ---------------- */
+async function syncDuasFromSupabase() {
+  const sb = getSupabaseClient();
+  const me = currentUser();
+  if (!sb) return;
+  try {
+    const [dRes, rRes] = await Promise.all([
+      sb.from('dua_requests').select('id, author_id, body, is_anonymous, created_at, profiles(display_name, username)').order('created_at', { ascending: false }).limit(50),
+      sb.from('dua_responses').select('dua_id, user_id, kind')
+    ]);
+    if (Array.isArray(dRes.data) && dRes.data.length > 0) {
+      const counts = {};
+      (rRes.data || []).forEach(row => {
+        counts[row.dua_id] = counts[row.dua_id] || { ameen_count: 0, made_dua_count: 0 };
+        if (row.kind === 'ameen') counts[row.dua_id].ameen_count++;
+        else if (row.kind === 'made_dua') counts[row.dua_id].made_dua_count++;
+        if (me && row.user_id === me.id) {
+          islamicState.duaResponses[row.dua_id] = islamicState.duaResponses[row.dua_id] || {};
+          islamicState.duaResponses[row.dua_id][row.kind] = true;
+        }
+      });
+      islamicState.duaCounts = { ...islamicState.duaCounts, ...counts };
+      islamicState.duas = dRes.data.map(d => ({
+        id: d.id,
+        body: d.body,
+        isAnonymous: !!d.is_anonymous,
+        authorId: d.is_anonymous ? null : d.author_id,
+        authorName: d.is_anonymous ? 'Anonymous' : (d.profiles?.display_name || d.profiles?.username || 'Member'),
+        isMine: !!(me && d.author_id === me.id),
+        createdAt: new Date(d.created_at || Date.now()).getTime()
+      }));
+      saveIslamicState();
+    }
+  } catch (_) {}
+}
+
 function renderDuasTabMarkup() {
   const me = currentUser();
-  const list = islamicState.duas || [];
+  const filter = islamicState.duaFilter || 'all';
+  const allList = islamicState.duas || [];
+  const list = filter === 'mine' ? allList.filter(d => me && d.isMine) : allList;
   return `
-    <div style="padding:4px 16px 12px;display:flex;justify-content:space-between;align-items:center;">
-      <div style="font-size:12px;color:var(--text-muted);">Anonymous option enforced in database</div>
-      <button class="btn-primary tap" style="padding:7px 14px;font-size:12px;" data-action="create-choice-dua">+ Ask Dua</button>
+    <div style="padding:4px 16px 12px;display:flex;gap:8px;align-items:center;">
+      <button class="btn-secondary tap ${filter==='all'?'dua-filter-active':''}" style="padding:6px 12px;font-size:12px;${filter==='all'?'background:var(--accent);color:var(--accent-inv);border-color:var(--accent);':''}" data-action="dua-filter" data-filter="all">All</button>
+      <button class="btn-secondary tap ${filter==='mine'?'dua-filter-active':''}" style="padding:6px 12px;font-size:12px;${filter==='mine'?'background:var(--accent);color:var(--accent-inv);border-color:var(--accent);':''}" data-action="dua-filter" data-filter="mine">My Duas</button>
+      <button class="btn-secondary tap" style="padding:6px 10px;font-size:12px;" data-action="dua-sync" aria-label="Refresh Duas">↻</button>
+      <button class="btn-primary tap" style="padding:7px 14px;font-size:12px;margin-left:auto;" data-action="create-choice-dua">+ Ask Dua</button>
     </div>
     ${list.length === 0 ? `
       <div class="caught-up-card">
-        <div style="font-size:15px;font-weight:700;margin-bottom:4px;">No dua requests yet</div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:4px;">${filter==='mine' ? 'You have not posted a dua yet' : 'No dua requests yet'}</div>
         <div style="font-size:12px;color:var(--text-muted);">Ask the community to make dua for you — openly or anonymously.</div>
       </div>
     ` : list.map(d => {
       const resp = islamicState.duaResponses[d.id] || {};
       const isMine = !!(me && d.isMine);
-      const cnt = islamicState.duaCounts[d.id];
+      const cnt = islamicState.duaCounts[d.id] || { ameen_count: 0, made_dua_count: 0 };
       return `
         <div class="ayah-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span style="font-size:12px;font-weight:700;">${d.isAnonymous ? 'Anonymous' : esc(d.authorName || 'Member')}</span>
-            <button class="tap" data-action="open-report-modal" data-type="dua" data-id="${d.id}" style="font-size:11px;color:var(--text-muted);">Report</button>
+            <span style="font-size:12px;font-weight:700;">${d.isAnonymous ? '🤲 Anonymous' : esc(d.authorName || 'Member')}</span>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <span style="font-size:10.5px;color:var(--text-muted);">${typeof relTime === 'function' ? relTime(d.createdAt) : ''}</span>
+              ${isMine
+                ? `<button class="tap" data-action="dua-delete" data-id="${d.id}" style="font-size:11px;color:#F87171;">Delete</button>`
+                : `<button class="tap" data-action="open-report-modal" data-type="dua" data-id="${d.id}" style="font-size:11px;color:var(--text-muted);">Report</button>`}
+            </div>
           </div>
-          <div style="font-size:14px;line-height:1.55;margin-bottom:12px;">${esc(d.body)}</div>
+          <div style="font-size:14.5px;line-height:1.58;margin-bottom:12px;">${esc(d.body)}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <button class="btn-secondary tap" style="padding:6px 12px;font-size:12px;${resp.ameen?'background:var(--accent);color:var(--accent-inv);border-color:var(--accent);':''}" data-action="dua-react" data-id="${d.id}" data-kind="ameen">${resp.ameen?'Ameen ✓':'Ameen'}</button>
-            <button class="btn-secondary tap" style="padding:6px 12px;font-size:12px;${resp.made_dua?'background:var(--accent);color:var(--accent-inv);border-color:var(--accent);':''}" data-action="dua-react" data-id="${d.id}" data-kind="made_dua">${resp.made_dua?'Made dua ✓':'I made dua'}</button>
-            ${isMine && cnt ? `<span style="font-size:11px;color:var(--text-muted);margin-left:auto;">${cnt.ameen_count} Ameen · ${cnt.made_dua_count} made dua (private)</span>` : ''}
+            <button class="btn-secondary tap dua-ameen-btn" style="padding:7px 14px;font-size:12.5px;font-weight:700;${resp.ameen?'background:#22C55E;color:#052E16;border-color:#22C55E;':''}" data-action="dua-react" data-id="${d.id}" data-kind="ameen">${resp.ameen?'Ameen ✓':'🤲 Ameen'}${cnt.ameen_count ? ` · ${cnt.ameen_count}` : ''}</button>
+            <button class="btn-secondary tap" style="padding:7px 12px;font-size:12px;${resp.made_dua?'background:var(--accent);color:var(--accent-inv);border-color:var(--accent);':''}" data-action="dua-react" data-id="${d.id}" data-kind="made_dua">${resp.made_dua?'Made dua ✓':'I made dua'}${cnt.made_dua_count ? ` · ${cnt.made_dua_count}` : ''}</button>
           </div>
         </div>`;
     }).join('')}`;
@@ -14516,6 +15297,39 @@ document.addEventListener('click', async (e) => {
     });
     return;
   }
+  if (act === 'khatm-join-modal') {
+    if (!requireAuth('join a Khatm circle')) return;
+    openModal('Join Khatm Circle', `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:12px;color:var(--text-muted);">Paste the 6-character invite code shared by your friend or family.</div>
+        <input id="kc-join-code" class="field-input" placeholder="e.g. AB12CD" maxlength="12" style="text-transform:uppercase;letter-spacing:0.1em;font-weight:700;" />
+        <button type="button" id="kc-join-submit" class="btn-primary tap">Join Circle</button>
+      </div>
+    `);
+    document.getElementById('kc-join-submit')?.addEventListener('click', async () => {
+      const code = (document.getElementById('kc-join-code').value || '').trim().toUpperCase();
+      if (code.length < 3) { toast('Enter a valid invite code', 'error'); return; }
+      const sb = getSupabaseClient();
+      let found = islamicState.khatmCircles.find(c => (c.inviteCode || '').toUpperCase() === code);
+      if (!found && sb) {
+        try {
+          const { data } = await sb.from('khatm_circles').select('*').ilike('invite_code', code).maybeSingle();
+          if (data?.id) {
+            found = { id: data.id, title: data.title, inviteCode: data.invite_code, currentRound: data.current_round || 1, juz: {} };
+            islamicState.khatmCircles.unshift(found);
+            await syncKhatmFromSupabase();
+          }
+        } catch (_) {}
+      }
+      if (!found) { toast('Circle not found — check the code', 'error'); return; }
+      saveIslamicState();
+      closeModal();
+      renderMain();
+      toast(`Joined "${found.title}"`, 'success');
+    });
+    return;
+  }
+
   if (act === 'khatm-juz-tap') {
     if (!requireAuth('claim a juz')) return;
     const cid = el.dataset.circle, jnum = Number(el.dataset.juz);
@@ -14531,45 +15345,81 @@ document.addEventListener('click', async (e) => {
         if (error) { toast('Someone just claimed that juz!', 'error'); await syncKhatmFromSupabase(); renderMain(); return; }
       }
       circle.juz[jnum] = { userId: me.id, name: me.displayName || me.username || 'You', status: 'taken' };
-      toast(`Juz ${jnum} claimed`);
+      saveIslamicState(); haptic('light'); renderMain();
+      toast(`Juz ${jnum} claimed — tap again when done`, 'success');
     } else if (entry.userId === me.id && entry.status === 'taken') {
-      if (sb && !cid.startsWith('kc_')) {
-        const { data } = await sb.rpc('complete_khatm_juz', { p_circle_id: cid, p_juz_number: jnum });
-        if (data?.started_new_round) { circle.currentRound = data.current_round; circle.juz = {}; toast(`MashaAllah! All 30 done — Round ${circle.currentRound} started!`); }
-        else { entry.status = 'done'; toast(`Juz ${jnum} marked done`); }
-      } else {
-        entry.status = 'done';
-        const allDone = Object.values(circle.juz).filter(x => x.status === 'done').length >= 30;
-        if (allDone) { circle.currentRound = (circle.currentRound || 1) + 1; circle.juz = {}; toast(`MashaAllah! Round ${circle.currentRound} started!`); }
-        else toast(`Juz ${jnum} marked done`);
-      }
+      openModal(`Juz ${jnum}`, `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:13px;color:var(--text-secondary);">You claimed <strong>Juz ${jnum}</strong> in <strong>${esc(circle.title)}</strong>.</div>
+          <button type="button" id="kj-done-btn" class="btn-primary tap">✓ Mark Juz ${jnum} Completed</button>
+          <button type="button" id="kj-release-btn" class="btn-secondary tap">Release Juz (make free)</button>
+        </div>
+      `);
+      document.getElementById('kj-done-btn')?.addEventListener('click', async () => {
+        if (sb && !cid.startsWith('kc_')) {
+          const { data } = await sb.rpc('complete_khatm_juz', { p_circle_id: cid, p_juz_number: jnum });
+          if (data?.started_new_round) { circle.currentRound = data.current_round; circle.juz = {}; toast(`MashaAllah! All 30 done — Round ${circle.currentRound} started!`, 'success'); }
+          else { entry.status = 'done'; toast(`Juz ${jnum} completed! MashaAllah`, 'success'); }
+        } else {
+          entry.status = 'done';
+          const allDone = Object.values(circle.juz).filter(x => x.status === 'done').length >= 30;
+          if (allDone) { circle.currentRound = (circle.currentRound || 1) + 1; circle.juz = {}; toast(`MashaAllah! All 30 done — Round ${circle.currentRound} started!`, 'success'); }
+          else toast(`Juz ${jnum} completed! MashaAllah`, 'success');
+        }
+        saveIslamicState(); haptic('success'); closeModal(); renderMain();
+      });
+      document.getElementById('kj-release-btn')?.addEventListener('click', async () => {
+        delete circle.juz[jnum];
+        if (sb && !cid.startsWith('kc_')) {
+          sb.from('khatm_juz').delete().match({ circle_id: cid, round_number: circle.currentRound || 1, juz_number: jnum, user_id: me.id }).then(() => {}).catch(() => {});
+        }
+        saveIslamicState(); haptic('light'); closeModal(); renderMain();
+        toast(`Juz ${jnum} released`);
+      });
     } else if (entry.status === 'taken') {
-      toast(`Juz ${jnum} is taken by ${entry.name}`, 'info');
+      toast(`Juz ${jnum} is being read by ${entry.name}`, 'info');
+    } else {
+      toast(`Juz ${jnum} was completed by ${entry.name}`, 'success');
     }
-    saveIslamicState();
-    renderMain();
     return;
   }
 
+  if (act === 'dua-filter') { islamicState.duaFilter = el.dataset.filter || 'all'; renderMain(); return; }
+  if (act === 'dua-sync') { await syncDuasFromSupabase(); renderMain(); toast('Dua wall refreshed'); return; }
+  if (act === 'dua-delete') {
+    const did = el.dataset.id;
+    const sb = getSupabaseClient(), me = currentUser();
+    islamicState.duas = (islamicState.duas || []).filter(d => d.id !== did);
+    if (sb && me && !did.startsWith('dua_')) {
+      sb.from('dua_requests').delete().match({ id: did, author_id: me.id }).then(() => {}).catch(() => {});
+    }
+    saveIslamicState(); renderMain(); toast('Dua request deleted'); return;
+  }
   if (act === 'dua-react') {
     if (!requireAuth('respond to a dua')) return;
     const did = el.dataset.id, kind = el.dataset.kind;
     islamicState.duaResponses[did] = islamicState.duaResponses[did] || {};
+    islamicState.duaCounts[did] = islamicState.duaCounts[did] || { ameen_count: 0, made_dua_count: 0 };
     const already = !!islamicState.duaResponses[did][kind];
-    if (already) { toast('Already recorded', 'info'); return; }
-    islamicState.duaResponses[did][kind] = true;
     const me = currentUser();
     const sb = getSupabaseClient();
+    if (already) {
+      islamicState.duaResponses[did][kind] = false;
+      if (kind === 'ameen') islamicState.duaCounts[did].ameen_count = Math.max(0, islamicState.duaCounts[did].ameen_count - 1);
+      else islamicState.duaCounts[did].made_dua_count = Math.max(0, islamicState.duaCounts[did].made_dua_count - 1);
+      if (sb && me && !did.startsWith('dua_')) {
+        sb.from('dua_responses').delete().match({ dua_id: did, user_id: me.id, kind }).then(() => {}).catch(() => {});
+      }
+      saveIslamicState(); renderMain(); return;
+    }
+    islamicState.duaResponses[did][kind] = true;
+    if (kind === 'ameen') islamicState.duaCounts[did].ameen_count++;
+    else islamicState.duaCounts[did].made_dua_count++;
     if (sb && me && !did.startsWith('dua_')) {
-      sb.from('dua_responses').insert({ dua_id: did, user_id: me.id, kind }).then(() => {});
+      sb.from('dua_responses').insert({ dua_id: did, user_id: me.id, kind }).then(() => {}).catch(() => {});
     }
-    if (islamicState.duaCounts[did]) {
-      if (kind === 'ameen') islamicState.duaCounts[did].ameen_count++;
-      else islamicState.duaCounts[did].made_dua_count++;
-    }
-    saveIslamicState();
-    renderMain();
-    toast(kind === 'ameen' ? 'Ameen' : 'May Allah accept your dua');
+    saveIslamicState(); haptic('success'); renderMain();
+    toast(kind === 'ameen' ? 'Ameen 🤲' : 'May Allah accept your dua', 'success');
     return;
   }
 
