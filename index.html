@@ -7600,7 +7600,9 @@ async function sbSyncDMs(myUserId) {
       .select('id, member_ids, updated_at')
       .contains('member_ids', [myUserId])
       .order('updated_at', { ascending: false });
-    if (!cErr && Array.isArray(convs)) {
+    if (cErr) {
+      toast('Could not load conversations: ' + cErr.message, 'error');
+    } else if (Array.isArray(convs)) {
       convs.forEach(c => {
         if (!state.conversations.some(x => x.id === c.id)) {
           state.conversations.push({
@@ -7617,7 +7619,9 @@ async function sbSyncDMs(myUserId) {
       .select('id, conversation_id, sender_id, recipient_id, type, content, media_url, duration, reactions, read_at, created_at')
       .or(`sender_id.eq.${myUserId},recipient_id.eq.${myUserId}`)
       .order('created_at', { ascending: true });
-    if (!mErr && Array.isArray(msgs)) {
+    if (mErr) {
+      toast('Could not load messages: ' + mErr.message, 'error');
+    } else if (Array.isArray(msgs)) {
       msgs.forEach(row => {
         const otherId = row.sender_id === myUserId ? row.recipient_id : row.sender_id;
         if (row.conversation_id && !state.conversations.some(x => x.id === row.conversation_id)) {
@@ -7652,7 +7656,9 @@ async function sbSyncDMs(myUserId) {
     }
     saveState();
     if (state.route === 'messages') renderMain();
-  } catch (_) {}
+  } catch (err) {
+    toast('Could not load messages: ' + (err?.message || 'Network error'), 'error');
+  }
 }
 
 // Single reliable Supabase DM sender: ensures conversation exists, sends with recipient_id, reconciles server UUID, surfaces errors
@@ -8262,7 +8268,10 @@ async function sbToggleLikePersist(post, shouldLike) {
   try {
     if (shouldLike) {
       const { error } = await sb.from('likes').upsert({ post_id: post.id, user_id: me.id });
-      if (error) console.warn('Like sync error:', error.message);
+      if (error) {
+        toast('Could not save like: ' + error.message, 'error');
+        return;
+      }
       if (post.userId && post.userId !== me.id) {
         sb.from('notifications').insert({
           recipient_id: post.userId,
@@ -8274,10 +8283,10 @@ async function sbToggleLikePersist(post, shouldLike) {
       }
     } else {
       const { error } = await sb.from('likes').delete().eq('post_id', post.id).eq('user_id', me.id);
-      if (error) console.warn('Unlike sync error:', error.message);
+      if (error) toast('Could not remove like: ' + error.message, 'error');
     }
   } catch (err) {
-    console.warn('Like exception:', err);
+    toast('Like error: ' + (err?.message || 'Network error'), 'error');
   }
 }
 
@@ -8307,7 +8316,7 @@ async function sbAddCommentPersist(post, content, parentId = null) {
     }
     return data;
   } catch (err) {
-    console.warn('Comment sync error:', err?.message || err);
+    toast('Could not post comment: ' + (err?.message || 'Network error'), 'error');
     return null;
   }
 }
@@ -8316,8 +8325,11 @@ async function sbDeleteCommentPersist(commentId) {
   const sb = getSupabaseClient();
   if (!sb || !commentId || !isUuid(commentId)) return;
   try {
-    await sb.from('comments').delete().eq('id', commentId);
-  } catch (_) {}
+    const { error } = await sb.from('comments').delete().eq('id', commentId);
+    if (error) toast('Could not delete comment: ' + error.message, 'error');
+  } catch (err) {
+    toast('Could not delete comment: ' + (err?.message || 'Network error'), 'error');
+  }
 }
 
 /* ---- Override openCommentsModal so EVERYONE sees comments on Supabase & local posts ---- */
