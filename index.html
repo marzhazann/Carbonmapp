@@ -4446,6 +4446,258 @@ html, body {
   border-style: dashed !important;
 }
 /* ===== END v6.1.0 CSS ===== */
+
+/* =====================================================================
+   CARBON v6.2.0 — PLAIN GOLD & BLACK SWITCH + ULTRA SMOOTH CLEAN TAB BAR
+   ===================================================================== */
+/* Clean, plain gold & black toggle switch (zero scenery clutter) */
+.desert-toggle {
+  width: 58px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  background: #0A0A0B !important;
+  border: 1.5px solid rgba(242, 201, 76, 0.55) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55) !important;
+  transition: background 260ms ease, border-color 260ms ease, box-shadow 260ms ease !important;
+}
+.desert-toggle-wrap {
+  min-width: 58px !important;
+  min-height: 44px !important;
+}
+.desert-toggle-wrap[aria-checked="true"] .desert-toggle {
+  background: linear-gradient(135deg, #B8860B 0%, #F2C94C 55%, #FFE9A3 100%) !important;
+  border-color: #F2C94C !important;
+  box-shadow: 0 0 14px rgba(242, 201, 76, 0.28) !important;
+}
+/* Hide night/day sky scenery for pure minimal gold & black look */
+.dt-sky-night, .dt-sky-day, .dt-stars, .dt-moon, .dt-sun, .dt-clouds, .dt-dunes-night, .dt-dunes-day {
+  display: none !important;
+}
+.dt-knob {
+  top: 2.5px !important;
+  left: 3px !important;
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #B8860B 0%, #F2C94C 55%, #FFE9A3 100%) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+  transform: translateX(0) !important;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background 240ms ease !important;
+}
+.desert-toggle-wrap[aria-checked="true"] .dt-knob {
+  transform: translateX(27px) !important;
+  background: #000000 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Ultra-clean smooth pill tab bar */
+#bottom-nav.bottom-nav {
+  height: 64px !important;
+  min-height: 64px !important;
+  background: rgba(10, 10, 11, 0.92) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+}
+#bottom-nav .bn-white-circle {
+  width: 52px !important;
+  height: 52px !important;
+  margin-top: -26px !important;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  box-shadow: 0 6px 16px rgba(255, 255, 255, 0.22) !important;
+}
+#bottom-nav .bn-top-wave { display: none !important; }
+#bottom-nav .tab-btn {
+  transition: color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+#bottom-nav .tab-btn:active {
+  transform: scale(0.90) !important;
+}
+#bottom-nav .tab-create-circle {
+  width: 44px !important;
+  height: 44px !important;
+  border: 1.6px solid rgba(255, 255, 255, 0.88) !important;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease !important;
+}
+#bottom-nav .tab-btn:active .tab-create-circle {
+  transform: scale(0.88) rotate(90deg) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+#bottom-nav .tab-btn.active svg {
+  transform: scale(1.06);
+}
+
+/* Smooth satisfying tap & card transitions across the whole app */
+.tap {
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease !important;
+}
+.tap:active {
+  transform: scale(0.96) !important;
+}
+.carbon-route-enter {
+  animation: carbonSmoothEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+@keyframes carbonSmoothEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Clean gold accent on Settings buttons */
+button[data-action="nav"][data-route="settings"],
+button[data-action="open-settings"] {
+  transition: transform 160ms ease, border-color 160ms ease !important;
+}
+/* ===== END v6.2.0 CSS ===== */
+
+/* =====================================================================
+   CARBON v6.3.0 — NO NOTES, SMOOTH STORIES, ULTIMATELY SMOOTH BAR & CARDS
+   ===================================================================== */
+.notes-strip,
+.home-note-story-row,
+[data-action="open-note-composer"] {
+  display: none !important;
+}
+
+/* Ultimately smooth GPU-accelerated pill tab bar */
+#bottom-nav.bottom-nav {
+  transform: translateZ(0) !important;
+  will-change: transform !important;
+  transition: opacity 220ms ease !important;
+}
+#bottom-nav .bn-white-circle {
+  will-change: transform !important;
+  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.26) !important;
+}
+#bottom-nav .tab-btn {
+  transition: color 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: transform;
+}
+#bottom-nav .tab-btn:active {
+  transform: scale(0.88) !important;
+}
+
+/* Silky smooth app cards everywhere */
+@keyframes carbonCardRise {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.post-card,
+.prayer-card,
+.ayah-card,
+.caught-up-card,
+.create-sheet-item,
+.prayer-tile,
+.juz-cell {
+  border-radius: 22px !important;
+  will-change: transform, opacity;
+  animation: carbonCardRise 360ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease !important;
+}
+.post-card:active,
+.prayer-card:active,
+.ayah-card:active,
+.create-sheet-item:active {
+  transform: scale(0.985) !important;
+}
+.story-bubble {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.story-bubble:active {
+  transform: scale(0.92) !important;
+}
+.story-ring {
+  padding: 2.5px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F2C94C 100%) !important;
+}
+.story-ring.viewed {
+  background: rgba(255, 255, 255, 0.24) !important;
+}
+.story-ring.self {
+  background: rgba(255, 255, 255, 0.30) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-card, .prayer-card, .ayah-card, .caught-up-card,
+  #bottom-nav .bn-white-circle, #bottom-nav .tab-btn, .story-bubble {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* ===== END v6.3.0 CSS ===== */
+
+/* =====================================================================
+   CARBON v6.3.1 — ZERO BLACK FLASH, INSTANT SMOOTH TRANSITIONS
+   ===================================================================== */
+@keyframes carbonNoFlashEnter {
+  0% { opacity: 0.96; transform: translate3d(0, 6px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes carbonNoFlashCard {
+  0% { opacity: 1; transform: translate3d(0, 4px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes carbonCardRise {
+  0% { opacity: 1; transform: translate3d(0, 4px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes carbonSmoothEnter {
+  0% { opacity: 0.96; transform: translate3d(0, 6px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes carbonBubbleIn {
+  0% { opacity: 1; transform: translate3d(0, 4px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+#main-stage,
+.feed-col,
+.anim-fade,
+.carbon-route-enter {
+  opacity: 1 !important;
+  animation: carbonNoFlashEnter 160ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.post-card,
+.prayer-card,
+.ayah-card,
+.caught-up-card,
+.create-sheet-item,
+.prayer-tile,
+.juz-cell {
+  opacity: 1 !important;
+  animation: none !important;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease, background-color 140ms ease !important;
+}
+.post-card:active,
+.prayer-card:active,
+.ayah-card:active,
+.create-sheet-item:active {
+  transform: scale(0.985) !important;
+}
+.tap,
+button {
+  -webkit-tap-highlight-color: transparent !important;
+}
+.tap:active {
+  transform: scale(0.96) !important;
+  transition: transform 90ms ease !important;
+}
+#bottom-nav .bn-white-circle {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.modal-backdrop {
+  animation: none !important;
+  background: rgba(0, 0, 0, 0.62) !important;
+  transition: opacity 150ms ease !important;
+}
+.modal-sheet {
+  opacity: 1 !important;
+  animation: carbonNoFlashCard 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+/* ===== END v6.3.1 CSS ===== */
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
@@ -4895,7 +5147,8 @@ function canViewPost(post) {
 }
 function activeStories() {
   const now = Date.now();
-  return state.stories.filter(s => s.expiresAt > now && canViewUser(s.userId));
+  const me = currentUser();
+  return state.stories.filter(s => s.expiresAt > now && ((me && s.userId === me.id) || canViewUser(s.userId)));
 }
 function unreadNotifCount() {
   const me = currentUser();
@@ -5529,20 +5782,17 @@ function renderShellChrome() {
   document.body.classList.toggle('in-chat-thread', r === 'messages' && !!state.activeChatId && window.innerWidth < 900);
   const _bn = document.getElementById('bottom-nav');
   if (_bn) {
-    const _isHome = (r === 'home' || r === 'reels' || r === 'explore' || r === 'search' || r === 'community' || r === 'fiqh' || r === 'worship' || r === 'ramadan');
-    const _isQuran = (r === 'quran');
+    const _isHome = (r === 'home' || r === 'reels' || r === 'community' || r === 'fiqh' || r === 'worship' || r === 'ramadan' || r === 'quran');
+    const _isSearch = (r === 'explore' || r === 'search');
     const _isMsg = (r === 'messages');
     const _isProf = (r === 'profile' && (!state.activeProfileId || state.activeProfileId === me?.id));
-    const _activeSlot = _isHome ? 0 : _isQuran ? 1 : _isMsg ? 3 : _isProf ? 4 : 0;
+    const _activeSlot = _isHome ? 0 : _isSearch ? 1 : _isMsg ? 3 : _isProf ? 4 : 0;
 
-    if (!_bn.querySelector('.bn-white-circle')) {
+    if (!_bn.querySelector('[data-tab="explore"]') || !_bn.querySelector('.bn-white-circle')) {
       _bn.innerHTML = `
-        <svg class="bn-top-wave" viewBox="0 0 72 12" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 1 Q20 1 28 7 T36 10 T44 7 Q52 1 72 1" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>
-        </svg>
         <span class="bn-white-circle" aria-hidden="true"></span>
         <button class="tab-btn" data-slot="0" data-tab="home" data-action="nav" data-route="home" aria-label="Home"></button>
-        <button class="tab-btn" data-slot="1" data-tab="quran" data-action="nav" data-route="quran" aria-label="Quran"></button>
+        <button class="tab-btn" data-slot="1" data-tab="explore" data-action="nav" data-route="explore" aria-label="Discover and search accounts"></button>
         <button class="tab-btn" data-slot="2" data-tab="create" data-action="open-create-sheet" aria-label="Create">
           <span class="tab-create-circle">${I.plusCenter(20)}</span>
         </button>
@@ -5551,23 +5801,21 @@ function renderShellChrome() {
     }
 
     const _bHome = _bn.querySelector('[data-tab="home"]');
-    const _bQuran = _bn.querySelector('[data-tab="quran"]');
+    const _bSearch = _bn.querySelector('[data-tab="explore"]');
     const _bMsg = _bn.querySelector('[data-tab="messages"]');
     const _bProf = _bn.querySelector('[data-tab="profile"]');
     if (_bHome) { _bHome.classList.toggle('active', _activeSlot === 0); _bHome.innerHTML = `${I.home(_activeSlot === 0)}<span class="tab-label">Home</span>`; }
-    if (_bQuran) { _bQuran.classList.toggle('active', _activeSlot === 1); _bQuran.innerHTML = `${I.quran(_activeSlot === 1)}<span class="tab-label">Quran</span>`; }
+    if (_bSearch) { _bSearch.classList.toggle('active', _activeSlot === 1); _bSearch.innerHTML = `${I.search(19)}<span class="tab-label">Search</span>`; }
     if (_bMsg) { _bMsg.classList.toggle('active', _activeSlot === 3); _bMsg.innerHTML = `${I.msg(_activeSlot === 3)}${mUnread ? `<span class="tab-btn-badge">${mUnread > 99 ? '99+' : mUnread}</span>` : ''}<span class="tab-label">Chats</span>`; }
     if (_bProf) { _bProf.classList.toggle('active', _activeSlot === 4); _bProf.innerHTML = `${I.user(_activeSlot === 4)}<span class="tab-label">Profile</span>`; }
 
-    // Glide white circle & top-edge wave to active tab (350ms)
+    // Ultra-smooth glide of the white circle to active tab
     const _circle = _bn.querySelector('.bn-white-circle');
-    const _twave = _bn.querySelector('.bn-top-wave');
     const _moveIndicators = () => {
       const btn = _bn.querySelector(`[data-slot="${_activeSlot}"]`);
       if (!btn || !_bn.clientWidth) return;
       const cx = btn.offsetLeft + btn.offsetWidth / 2;
-      if (_circle) _circle.style.transform = `translate3d(${cx - 25}px, 0, 0)`;
-      if (_twave) _twave.style.transform = `translate3d(${cx - 36}px, 0, 0)`;
+      if (_circle) _circle.style.transform = `translate3d(${cx - 26}px, 0, 0)`;
     };
     requestAnimationFrame(_moveIndicators);
     _bn.dataset.lastSlot = String(_activeSlot);
@@ -5647,8 +5895,7 @@ function renderMain() {
   if (stage && _lastCarbonRoute !== state.route) {
     _lastCarbonRoute = state.route;
     stage.classList.remove('carbon-route-enter');
-    void stage.offsetWidth;
-    stage.classList.add('carbon-route-enter');
+    requestAnimationFrame(() => stage.classList.add('carbon-route-enter'));
     try { window.scrollTo(0, 0); } catch (_) {}
   }
   switch (state.route) {
@@ -5688,7 +5935,7 @@ function renderHome(stage) {
   const stories = activeStories();
   const byUser = {};
   stories.forEach(s => { (byUser[s.userId] = byUser[s.userId] || []).push(s); });
-  const storyUserIds = Object.keys(byUser);
+  const storyUserIds = Object.keys(byUser).filter(uid => !me || uid !== me.id);
 
   // Feed posts authorized for current user
   const visiblePosts = state.posts
@@ -5752,15 +5999,22 @@ function renderHome(stage) {
       ${homeTab === 'feed' ? `
         <!-- Stories Row -->
         <section class="story-row no-scrollbar" aria-label="Stories">
-          <button class="story-bubble tap" data-action="open-story-composer">
-            <div class="story-ring self">
-              <div class="story-ring-inner" style="position:relative;">
-                ${me ? avatarHtml(me, 52) : `<span style="font-size:20px;">+</span>`}
-              </div>
-              <span style="position:absolute;right:-1px;bottom:-1px;width:20px;height:20px;border-radius:999px;background:var(--accent);color:var(--accent-inv);border:2px solid var(--bg-primary);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;">+</span>
-            </div>
-            <span style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px;">Your story</span>
-          </button>
+                  ${(() => {
+          const myActive = me ? (byUser[me.id] || []) : [];
+          const hasMyStory = myActive.length > 0;
+          return `
+            <div class="story-bubble" style="position:relative;">
+              <button type="button" class="tap" data-action="${hasMyStory ? 'view-story' : 'open-story-composer'}" ${hasMyStory ? `data-user="${me.id}"` : ''} style="background:transparent;border:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;">
+                <div class="story-ring ${hasMyStory ? '' : 'self'}">
+                  <div class="story-ring-inner" style="position:relative;">
+                    ${me ? avatarHtml(me, 52) : `<span style="font-size:20px;">+</span>`}
+                  </div>
+                </div>
+                <span style="font-size:11px;color:${hasMyStory ? 'var(--text-primary)' : 'var(--text-secondary)'};font-weight:${hasMyStory ? '700' : '500'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px;">Your story</span>
+              </button>
+              <button type="button" class="tap" data-action="open-story-composer" aria-label="Add to story" style="position:absolute;right:4px;top:36px;width:22px;height:22px;border-radius:999px;background:#FFFFFF;color:#000000;border:2px solid #000000;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;line-height:1;padding:0;cursor:pointer;z-index:3;">+</button>
+            </div>`;
+        })()}
           ${storyUserIds.map(uid => {
             const u = getUser(uid);
             if (!u) return '';
@@ -8015,6 +8269,12 @@ document.addEventListener('click', (e) => {
   if (act === 'open-create-sheet') { openCreateSheet(); return; }
   if (act === 'set-home-tab') { state.homeTab = el.dataset.tab; renderMain(); return; }
   if (act === 'open-prayer-preview') { openPrayerAndQiblaModal(); return; }
+  if (act === 'nav' && el.dataset.route === 'explore') {
+    setTimeout(() => {
+      const inp = document.getElementById('explore-search') || document.querySelector('#main-stage input[type="search"], #main-stage input[placeholder*="Search"]');
+      if (inp) inp.focus();
+    }, 180);
+  }
   if (act === 'open-create-reel' || act === 'create-choice-reel') {
     closeModal();
     openComposer();
@@ -10342,7 +10602,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '6.1.0';
+const CARBON_APP_VERSION = '6.3.1';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -15208,26 +15468,11 @@ if (typeof _v61OrigRenderHome === 'function') {
       fWrap.innerHTML = `<button type="button" class="btn-secondary tap" style="padding:6px 12px;font-size:11.5px;border-radius:999px;" data-action="open-filter-modal">Filter${curF!=='all'?`: ${curF}`:''}</button>`;
       seg.parentNode.insertBefore(fWrap, seg.nextSibling);
     }
-    const me = currentUser();
+    // Remove "Your note" completely; keep clean Stories row visible with Your Story + followed users' stories
+    const oldNotes = stage.querySelector('.notes-strip');
+    if (oldNotes) oldNotes.remove();
     const storyRow = stage.querySelector('.story-row');
-    if (me && storyRow && !stage.querySelector('.home-note-story-row')) {
-      const noteText = (state.userNotes && state.userNotes[me.id]?.text) || 'Your note';
-      const ns = document.createElement('div');
-      ns.className = 'home-note-story-row no-scrollbar';
-      ns.innerHTML = `
-        <button type="button" class="hns-item tap" data-action="open-note-composer" aria-label="Your note">
-          <span class="hns-note-pill">${esc(noteText)}</span>
-          ${avatarHtml(me, 48)}
-          <span style="font-size:10.5px;color:#8E8E93;">Your note</span>
-        </button>
-        <button type="button" class="hns-item tap" data-action="open-story-composer" aria-label="Your story">
-          <span class="hns-note-pill" style="opacity:0.7;">+ Add</span>
-          ${avatarHtml(me, 48)}
-          <span style="font-size:10.5px;color:#8E8E93;">Your story</span>
-        </button>`;
-      storyRow.parentNode.insertBefore(ns, storyRow);
-      storyRow.style.display = 'none';
-    }
+    if (storyRow) storyRow.style.display = 'flex';
   };
 }
 
