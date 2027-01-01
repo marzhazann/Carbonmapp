@@ -3708,9 +3708,473 @@ html[data-theme="light"] .prayer-tile.next {
   }
 }
 /* ===== END v5.0.1 CSS ===== */
+
+/* =====================================================================
+   CARBON v6.0.0 — GOLD ACCENT, ROUND TAB BAR, DESERT TOGGLE, LIQUID SEARCH
+   ===================================================================== */
+:root {
+  --c-black: #000000;
+  --c-surface: #121212;
+  --c-text: #FFFFFF;
+  --c-muted: #8E8E93;
+  --gold-1: #8A6A1F;
+  --gold-2: #F2C94C;
+  --gold-3: #FFE9A3;
+  --gold-4: #B8860B;
+  --gold-grad: linear-gradient(135deg, #8A6A1F 0%, #F2C94C 34%, #FFE9A3 54%, #B8860B 100%);
+}
+
+/* STEP 0: Ensure nothing ever hides behind the 72px floating pill tab bar */
+@media (max-width: 899px) {
+  body:not(.in-chat-thread) .main-stage {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* STEP 1: FLOATING ROUND TAB BAR (Image 1) — 72px high, 12px side margins */
+#bottom-nav.bottom-nav {
+  position: fixed !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  width: auto !important;
+  max-width: calc(100vw - 24px) !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  margin: 0 auto !important;
+  padding: 0 8px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #1b1b1d 0%, #0d0d0f 55%, #070708 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.72),
+    inset 0 2px 4px rgba(255, 255, 255, 0.14),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.65) !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+  z-index: 650 !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  transform: none !important;
+}
+html[data-theme="light"] #bottom-nav.bottom-nav {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f1f4 100%) !important;
+  border: 1px solid rgba(0, 0, 0, 0.10) !important;
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.14),
+    inset 0 2px 4px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.06) !important;
+}
+body.in-chat-thread #bottom-nav.bottom-nav,
+body.kb-open-in-chat #bottom-nav.bottom-nav,
+body.kb-open #bottom-nav.bottom-nav {
+  display: none !important;
+  pointer-events: none !important;
+}
+@media (min-width: 900px) {
+  #bottom-nav.bottom-nav { display: none !important; }
+}
+
+/* Soft gold wave ripple across the pill on tab change (600ms) */
+#bottom-nav .bn-gold-wave {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at var(--wx, 50%) 50%, rgba(242, 201, 76, 0.32) 0%, rgba(255, 233, 163, 0.16) 28%, transparent 66%);
+  opacity: 0;
+  transform: scale(0.4);
+}
+#bottom-nav .bn-gold-wave.rippling {
+  animation: bnGoldWave 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes bnGoldWave {
+  0% { opacity: 0.9; transform: scale(0.35); }
+  55% { opacity: 0.55; transform: scale(1.65); }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+
+/* Gliding 56px rounded-square metallic gold ring (never lands on Create) */
+#bottom-nav .bn-gold-ring {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  margin-top: -28px;
+  pointer-events: none;
+  z-index: 2;
+  padding: 2px;
+  background: var(--gold-grad);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  box-shadow: 0 0 18px rgba(242, 201, 76, 0.38);
+  transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 220ms ease;
+  will-change: transform, opacity;
+}
+#bottom-nav .bn-gold-ring.stretching {
+  animation: bnRingStretch 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes bnRingStretch {
+  0% { border-radius: 18px; }
+  38% { border-radius: 26px; }
+  72% { border-radius: 16px; }
+  100% { border-radius: 18px; }
+}
+
+/* Buttons inside floating round pill — thin line icons, faint dividers, NO text labels */
+#bottom-nav .tab-btn {
+  position: relative !important;
+  z-index: 3 !important;
+  width: 100% !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 18px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), color 200ms ease !important;
+}
+html[data-theme="light"] #bottom-nav .tab-btn {
+  color: rgba(0, 0, 0, 0.62) !important;
+}
+#bottom-nav .tab-btn:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 16px;
+  bottom: 16px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+html[data-theme="light"] #bottom-nav .tab-btn:not(:last-child)::after {
+  background: rgba(0, 0, 0, 0.07);
+}
+#bottom-nav .tab-btn.active {
+  background: transparent !important;
+  color: #FFE9A3 !important;
+}
+html[data-theme="light"] #bottom-nav .tab-btn.active {
+  color: #8A6A1F !important;
+}
+#bottom-nav .tab-btn.bn-rise {
+  animation: bnIconRise 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes bnIconRise {
+  0% { transform: translateY(0); }
+  45% { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+#bottom-nav .tab-label { display: none !important; }
+#bottom-nav .tab-create-circle {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 999px !important;
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border: none !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.14) !important;
+  animation: none !important;
+}
+#bottom-nav .tab-btn-badge {
+  position: absolute !important;
+  top: 8px !important;
+  left: 50% !important;
+  margin-left: 4px !important;
+  background: var(--gold-grad) !important;
+  color: #000000 !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
+}
+
+/* STEP 2: DESERT TOGGLE SWITCH (Image 2) — 72x32px, >=44px tap target */
+.desert-toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  min-height: 44px;
+  padding: 6px 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+}
+.desert-toggle {
+  position: relative;
+  width: 72px;
+  height: 32px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.dt-sky-night, .dt-sky-day {
+  position: absolute;
+  inset: 0;
+  transition: opacity 450ms ease;
+}
+.dt-sky-night {
+  background: linear-gradient(180deg, #1b1548 0%, #3d2478 58%, #6d3b9e 100%);
+  opacity: 1;
+}
+.dt-sky-day {
+  background: linear-gradient(180deg, #ff7e8f 0%, #ffa087 56%, #ffcad0 100%);
+  opacity: 0;
+}
+.desert-toggle-wrap[aria-checked="true"] .dt-sky-night { opacity: 0; }
+.desert-toggle-wrap[aria-checked="true"] .dt-sky-day { opacity: 1; }
+
+.dt-stars {
+  position: absolute;
+  inset: 0;
+  transition: opacity 380ms ease, transform 450ms ease;
+  opacity: 1;
+}
+.desert-toggle-wrap[aria-checked="true"] .dt-stars { opacity: 0; transform: translateY(-6px); }
+.dt-moon {
+  position: absolute;
+  right: 12px;
+  top: 6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  box-shadow: inset -3px -1px 0 0 #FFE9A3;
+  transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 350ms ease;
+}
+.desert-toggle-wrap[aria-checked="true"] .dt-moon { opacity: 0; transform: translateY(14px) scale(0.7); }
+
+.dt-clouds {
+  position: absolute;
+  left: 9px;
+  top: 7px;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease;
+}
+.desert-toggle-wrap[aria-checked="true"] .dt-clouds { opacity: 0.92; transform: translateX(0); }
+
+.dt-dunes-night, .dt-dunes-day {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  transition: opacity 450ms ease;
+}
+.dt-dunes-night { opacity: 1; }
+.dt-dunes-day { opacity: 0; }
+.desert-toggle-wrap[aria-checked="true"] .dt-dunes-night { opacity: 0; }
+.desert-toggle-wrap[aria-checked="true"] .dt-dunes-day { opacity: 1; }
+
+.dt-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #2a2a2e 0%, #0e0e10 100%);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.16),
+    0 0 0 6px rgba(255, 255, 255, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.55);
+  transform: translateX(0);
+  transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 3;
+}
+.desert-toggle-wrap[aria-checked="true"] .dt-knob {
+  transform: translateX(40px);
+}
+
+/* STEP 3: LIQUID SEARCH BAR — 44px circle -> 500ms stretch into full pill */
+.liquid-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  transition: width 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  isolation: isolate;
+}
+.liquid-search.open {
+  width: 100%;
+}
+.liquid-search-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  z-index: 0;
+  transition: box-shadow 300ms ease, border-color 300ms ease;
+}
+html[data-theme="light"] .liquid-search-bg {
+  background: #FFFFFF;
+  border-color: rgba(0, 0, 0, 0.12);
+}
+.liquid-search.open:focus-within .liquid-search-bg {
+  border-color: #F2C94C;
+  box-shadow: 0 0 0 2px rgba(242, 201, 76, 0.25), 0 0 22px rgba(242, 201, 76, 0.22);
+}
+.liquid-search-btn {
+  position: relative;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.liquid-search-input {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  padding: 0;
+  transition: opacity 260ms ease 140ms;
+}
+.liquid-search.open .liquid-search-input {
+  opacity: 1;
+  pointer-events: auto;
+  padding-right: 8px;
+}
+.liquid-search-clear {
+  position: relative;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  margin-right: 5px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.liquid-search.open.has-val .liquid-search-clear { display: flex; }
+
+@keyframes liquidDrop {
+  0%, 100% { transform: scale(0.7); opacity: 0.45; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+.liquid-dots { display: inline-flex; gap: 6px; padding: 14px 0; }
+.liquid-dots span {
+  width: 7px; height: 7px; border-radius: 999px;
+  background: var(--gold-grad);
+  animation: liquidDrop 900ms ease-in-out infinite;
+}
+.liquid-dots span:nth-child(2) { animation-delay: 140ms; }
+.liquid-dots span:nth-child(3) { animation-delay: 280ms; }
+
+/* STEP 4: Quran Audio Bar & Amiri Arabic */
+.ayah-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', serif !important;
+  font-size: 26px;
+  line-height: 2.15;
+}
+.ayah-card.playing {
+  border-color: #F2C94C !important;
+  box-shadow: 0 0 0 1px rgba(242, 201, 76, 0.45), 0 10px 26px rgba(242, 201, 76, 0.12) !important;
+}
+.tasbih-orb {
+  width: 186px;
+  height: 186px;
+  border-radius: 999px;
+  margin: 18px auto;
+  border: 2px solid rgba(242, 201, 76, 0.55);
+  background: radial-gradient(circle at 35% 30%, #202024 0%, #09090b 100%);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tasbih-orb:active { transform: scale(0.94); }
+.tasbih-ripple {
+  position: absolute;
+  width: 40px; height: 40px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 233, 163, 0.55) 0%, rgba(242, 201, 76, 0.18) 55%, transparent 72%);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.5);
+  animation: tasbihRip 620ms ease-out forwards;
+}
+@keyframes tasbihRip {
+  to { transform: translate(-50%, -50%) scale(6.5); opacity: 0; }
+}
+.ramadan-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.ram-day {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #121212;
+  color: #FFFFFF;
+  padding: 8px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.ram-day.done {
+  background: var(--gold-grad);
+  color: #000000;
+  border-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bottom-nav .bn-gold-ring, #bottom-nav .bn-gold-wave, #bottom-nav .tab-btn,
+  .desert-toggle *, .liquid-search, .liquid-search-input, .liquid-dots span, .tasbih-ripple {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* ===== END v6.0.0 CSS ===== */
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -4784,35 +5248,82 @@ function renderShellChrome() {
       `}
     </div>`;
 
-  // Mobile fixed black-and-white 5-tab bar: Home | Quran | Create (+) | Chats | Profile
+  // Mobile floating 72px round pill tab bar (Image 1) with metallic gold ring + wave animation
   document.body.classList.toggle('in-chat-thread', r === 'messages' && !!state.activeChatId && window.innerWidth < 900);
   const _bn = document.getElementById('bottom-nav');
   if (_bn) {
-    const _isHome = (r === 'home' || r === 'reels' || r === 'explore' || r === 'search');
+    const _isHome = (r === 'home' || r === 'reels' || r === 'explore' || r === 'search' || r === 'community' || r === 'fiqh' || r === 'worship' || r === 'ramadan');
     const _isQuran = (r === 'quran');
     const _isMsg = (r === 'messages');
     const _isProf = (r === 'profile' && (!state.activeProfileId || state.activeProfileId === me?.id));
-    _bn.innerHTML = `
-      <button class="tab-btn ${_isHome ? 'active' : ''}" data-tab="home" data-action="nav" data-route="home" aria-label="Home">
-        ${I.home(_isHome)}
-        <span class="tab-label">Home</span>
-      </button>
-      <button class="tab-btn ${_isQuran ? 'active' : ''}" data-tab="quran" data-action="nav" data-route="quran" aria-label="Quran">
-        ${I.quran(_isQuran)}
-        <span class="tab-label">Quran</span>
-      </button>
-      <button class="tab-btn" data-tab="create" data-action="open-create-sheet" aria-label="Create">
-        <span class="tab-create-circle">${I.plusCenter(20)}</span>
-      </button>
-      <button class="tab-btn ${_isMsg ? 'active' : ''}" data-tab="messages" data-action="nav" data-route="messages" aria-label="Chats">
-        ${I.msg(_isMsg)}
-        ${mUnread ? `<span class="tab-btn-badge">${mUnread > 99 ? '99+' : mUnread}</span>` : ''}
-        <span class="tab-label">Chats</span>
-      </button>
-      <button class="tab-btn ${_isProf ? 'active' : ''}" data-tab="profile" data-action="nav" data-route="profile-me" aria-label="Profile">
-        ${I.user(_isProf)}
-        <span class="tab-label">Profile</span>
-      </button>`;
+    const _activeSlot = _isHome ? 0 : _isQuran ? 1 : _isMsg ? 3 : _isProf ? 4 : 0;
+
+    if (!_bn.querySelector('.bn-gold-ring')) {
+      _bn.innerHTML = `
+        <span class="bn-gold-wave" aria-hidden="true"></span>
+        <span class="bn-gold-ring" aria-hidden="true"></span>
+        <button class="tab-btn" data-slot="0" data-tab="home" data-action="nav" data-route="home" aria-label="Home"></button>
+        <button class="tab-btn" data-slot="1" data-tab="quran" data-action="nav" data-route="quran" aria-label="Quran"></button>
+        <button class="tab-btn" data-slot="2" data-tab="create" data-action="open-create-sheet" aria-label="Create">
+          <span class="tab-create-circle">${I.plusCenter(22)}</span>
+        </button>
+        <button class="tab-btn" data-slot="3" data-tab="messages" data-action="nav" data-route="messages" aria-label="Chats"></button>
+        <button class="tab-btn" data-slot="4" data-tab="profile" data-action="nav" data-route="profile-me" aria-label="Profile"></button>`;
+    }
+
+    const _bHome = _bn.querySelector('[data-tab="home"]');
+    const _bQuran = _bn.querySelector('[data-tab="quran"]');
+    const _bMsg = _bn.querySelector('[data-tab="messages"]');
+    const _bProf = _bn.querySelector('[data-tab="profile"]');
+    if (_bHome) { _bHome.classList.toggle('active', _activeSlot === 0); _bHome.innerHTML = I.home(_activeSlot === 0); }
+    if (_bQuran) { _bQuran.classList.toggle('active', _activeSlot === 1); _bQuran.innerHTML = I.quran(_activeSlot === 1); }
+    if (_bMsg) { _bMsg.classList.toggle('active', _activeSlot === 3); _bMsg.innerHTML = `${I.msg(_activeSlot === 3)}${mUnread ? `<span class="tab-btn-badge">${mUnread > 99 ? '99+' : mUnread}</span>` : ''}`; }
+    if (_bProf) { _bProf.classList.toggle('active', _activeSlot === 4); _bProf.innerHTML = I.user(_activeSlot === 4); }
+
+    // Glide the 56px metallic gold ring to active slot (NEVER onto slot 2 / Create)
+    const _ring = _bn.querySelector('.bn-gold-ring');
+    const _wave = _bn.querySelector('.bn-gold-wave');
+    const _prevSlot = Number(_bn.dataset.lastSlot ?? _activeSlot);
+    const _positionRing = () => {
+      const btn = _bn.querySelector(`[data-slot="${_activeSlot}"]`);
+      if (!btn || !_ring) return;
+      const bw = _bn.clientWidth;
+      if (!bw) return;
+      const x = btn.offsetLeft + (btn.offsetWidth - 56) / 2;
+      _ring.style.transform = `translate3d(${x}px, 0, 0)`;
+    };
+    requestAnimationFrame(_positionRing);
+
+    if (_prevSlot !== _activeSlot) {
+      _bn.dataset.lastSlot = String(_activeSlot);
+      if (_ring) {
+        _ring.classList.remove('stretching');
+        void _ring.offsetWidth;
+        _ring.classList.add('stretching');
+      }
+      if (_wave) {
+        const pct = ((_activeSlot + 0.5) / 5) * 100;
+        _wave.style.setProperty('--wx', pct + '%');
+        _wave.classList.remove('rippling');
+        void _wave.offsetWidth;
+        _wave.classList.add('rippling');
+      }
+      // Nearby icons rise 4px sequentially
+      _bn.querySelectorAll('.tab-btn').forEach(btn => {
+        const s = Number(btn.dataset.slot);
+        if (s === 2) return;
+        const dist = Math.abs(s - _activeSlot);
+        if (dist <= 2) {
+          setTimeout(() => {
+            btn.classList.remove('bn-rise');
+            void btn.offsetWidth;
+            btn.classList.add('bn-rise');
+          }, dist * 70);
+        }
+      });
+    } else if (_bn.dataset.lastSlot === undefined) {
+      _bn.dataset.lastSlot = String(_activeSlot);
+    }
   }
 
   // Desktop right discovery rail
@@ -4898,6 +5409,8 @@ function renderMain() {
     case 'quran': return renderQuranHub(stage);
     case 'community': return renderCommunityHub(stage);
     case 'fiqh': return renderFiqhHub(stage);
+    case 'worship': return renderWorshipHub(stage);
+    case 'ramadan': return renderRamadanHub(stage);
     case 'explore':
     case 'search': return renderExplore(stage);
     case 'reels': return renderReels(stage);
@@ -4975,10 +5488,11 @@ function renderHome(stage) {
 
       <!-- Quick links to Community & Fiqh -->
       <div class="quick-chips no-scrollbar">
+        <button class="quick-chip tap" data-action="nav" data-route="worship">Daily Worship</button>
+        <button class="quick-chip tap" data-action="nav" data-route="ramadan">Ramadan &amp; Zakat</button>
         <button class="quick-chip tap" data-action="nav" data-route="community">Community &amp; Mosques</button>
         <button class="quick-chip tap" data-action="nav" data-route="fiqh">Fiqh Q&amp;A</button>
         <button class="quick-chip tap" data-action="open-prayer-modal">Qibla Compass</button>
-        <button class="quick-chip tap" data-action="nav" data-route="quran">Khatm Circles</button>
       </div>
 
       <!-- Home Segmented Tabs: Feed | Reels | Duas -->
@@ -9581,7 +10095,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '5.0.1';
+const CARBON_APP_VERSION = '6.0.0';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -13697,6 +14211,633 @@ document.addEventListener('click', async (e) => {
       renderMain();
       toast('Mosque page added');
     });
+    return;
+  }
+});
+</script>
+
+<script>
+/* =====================================================================
+   CARBON v6.0.0 — DESERT TOGGLES, LIQUID SEARCH, QURAN AUDIO/NOTES,
+   DAILY WORSHIP (ADHKAR, TASBIH, SALAH, HIJRI, 99 NAMES), RAMADAN & ZAKAT
+   ===================================================================== */
+const CARBON_V6_KEY = 'carbon_v6_worship';
+const v6State = Object.assign({
+  lastRead: null, // { surahNumber, surahName, ayahNumber }
+  quranNotes: {}, // { "surah:ayah": "private note" }
+  tasbih: { count: 0, target: 33, label: 'SubhanAllah' },
+  adhkar: { morning: {}, evening: {} },
+  salah: {},      // { "YYYY-MM-DD": { fajr, dhuhr, asr, maghrib, isha } }
+  hijri: null,
+  names99: [],
+  ramadan: { year: 1448, days: {}, nisab: 650, nisabType: 'silver', currency: 'USD' },
+  audioRepeat: false,
+  playingKey: null
+}, (() => {
+  try { return JSON.parse(localStorage.getItem(CARBON_V6_KEY) || '{}'); } catch (_) { return {}; }
+})());
+
+function saveV6State() {
+  try { localStorage.setItem(CARBON_V6_KEY, JSON.stringify(v6State)); } catch (_) {}
+}
+
+/* ---------------- STEP 2: REUSABLE DESERT TOGGLE (Image 2) ---------------- */
+function carbonDesertToggleHtml(checked, ariaLabel, attrs = '') {
+  return `
+    <button type="button" class="desert-toggle-wrap" role="switch" aria-checked="${checked ? 'true' : 'false'}" aria-label="${esc(ariaLabel || 'Toggle')}" ${attrs}>
+      <span class="desert-toggle" aria-hidden="true">
+        <span class="dt-sky-night"></span>
+        <span class="dt-sky-day"></span>
+        <span class="dt-stars">
+          <span style="position:absolute;left:18px;top:7px;width:2px;height:2px;border-radius:9px;background:#fff;"></span>
+          <span style="position:absolute;left:32px;top:11px;width:1.5px;height:1.5px;border-radius:9px;background:#FFE9A3;"></span>
+          <span style="position:absolute;left:44px;top:6px;width:2px;height:2px;border-radius:9px;background:#fff;"></span>
+        </span>
+        <span class="dt-moon"></span>
+        <span class="dt-clouds">
+          <svg width="24" height="12" viewBox="0 0 24 12" fill="#FFFFFF"><path d="M5 11h14a3 3 0 0 0 .3-5.98A4.5 4.5 0 0 0 11 4.2 3.2 3.2 0 0 0 5 6a2.5 2.5 0 0 0 0 5z"/></svg>
+        </span>
+        <svg class="dt-dunes-night" viewBox="0 0 72 16" width="72" height="16" preserveAspectRatio="none"><path d="M0 10 Q18 2 38 9 T72 7 L72 16 L0 16 Z" fill="#4b2978"/><path d="M0 13 Q22 7 44 12 T72 10 L72 16 L0 16 Z" fill="#2d1750"/></svg>
+        <svg class="dt-dunes-day" viewBox="0 0 72 16" width="72" height="16" preserveAspectRatio="none"><path d="M0 10 Q18 2 38 9 T72 7 L72 16 L0 16 Z" fill="#d95b5b"/><path d="M0 13 Q22 7 44 12 T72 10 L72 16 L0 16 Z" fill="#a83b45"/></svg>
+        <span class="dt-knob"></span>
+      </span>
+    </button>`;
+}
+
+// Automatically upgrade EVERY existing .switch element in the app to the Desert Toggle
+function upgradeSwitchesToDesert() {
+  document.querySelectorAll('button.switch').forEach(btn => {
+    if (btn.classList.contains('desert-toggle-wrap')) return;
+    const isOn = btn.classList.contains('on');
+    btn.classList.remove('switch', 'on');
+    btn.classList.add('desert-toggle-wrap');
+    btn.setAttribute('role', 'switch');
+    btn.setAttribute('aria-checked', isOn ? 'true' : 'false');
+    btn.innerHTML = carbonDesertToggleHtml(isOn, btn.getAttribute('aria-label') || 'Toggle').replace(/^[\s\S]*?<span class="desert-toggle"/, '<span class="desert-toggle"').replace(/<\/button>\s*$/, '');
+    btn.addEventListener('click', () => {
+      setTimeout(() => {
+        const nowOn = btn.getAttribute('aria-checked') === 'true' ? false : true;
+        btn.setAttribute('aria-checked', String(nowOn));
+      }, 20);
+    }, { once: false });
+  });
+}
+const _dtObserver = new MutationObserver(() => upgradeSwitchesToDesert());
+document.addEventListener('DOMContentLoaded', () => {
+  upgradeSwitchesToDesert();
+  _dtObserver.observe(document.body, { childList: true, subtree: true });
+});
+
+/* ---------------- STEP 3: REUSABLE LIQUID SEARCH BAR ---------------- */
+function carbonLiquidSearchHtml(id, placeholder, value = '') {
+  const hasVal = String(value || '').length > 0;
+  return `
+    <div class="liquid-search ${hasVal ? 'open has-val' : ''}" data-ls-wrap="${id}">
+      <div class="liquid-search-bg" aria-hidden="true"></div>
+      <button type="button" class="liquid-search-btn" data-ls-toggle="${id}" aria-label="Search">${I.search(18)}</button>
+      <input id="${id}" class="liquid-search-input" type="search" placeholder="${esc(placeholder)}" value="${esc(value)}" autocomplete="off" />
+      <button type="button" class="liquid-search-clear" data-ls-clear="${id}" aria-label="Clear search">✕</button>
+    </div>`;
+}
+
+document.addEventListener('click', (e) => {
+  const tBtn = e.target.closest('[data-ls-toggle]');
+  if (tBtn) {
+    const id = tBtn.dataset.lsToggle;
+    const wrap = tBtn.closest('.liquid-search');
+    const inp = document.getElementById(id);
+    if (wrap) wrap.classList.add('open');
+    if (inp) setTimeout(() => inp.focus(), 80);
+    return;
+  }
+  const cBtn = e.target.closest('[data-ls-clear]');
+  if (cBtn) {
+    const id = cBtn.dataset.lsClear;
+    const inp = document.getElementById(id);
+    const wrap = cBtn.closest('.liquid-search');
+    if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); }
+    if (wrap) wrap.classList.remove('has-val');
+  }
+});
+document.addEventListener('input', (e) => {
+  const wrap = e.target.closest?.('.liquid-search');
+  if (wrap) wrap.classList.toggle('has-val', e.target.value.length > 0);
+});
+
+/* ---------------- STEP 4: QURAN AUDIO, NOTES & LANGUAGES ---------------- */
+let _quranAudio = null;
+function playAyahAudio(surahNum, ayahNum) {
+  const key = `${surahNum}:${ayahNum}`;
+  if (!_quranAudio) _quranAudio = new Audio();
+  if (v6State.playingKey === key && !_quranAudio.paused) {
+    _quranAudio.pause();
+    v6State.playingKey = null;
+    document.querySelectorAll('.ayah-card.playing').forEach(el => el.classList.remove('playing'));
+    toast('Audio paused', 'info');
+    return;
+  }
+  const url = `https://api.alquran.cloud/v1/ayah/${surahNum}:${ayahNum}/ar.alafasy`;
+  fetch(url).then(r => r.json()).then(j => {
+    const audioUrl = j?.data?.audio;
+    if (!audioUrl) { toast('Audio unavailable for this ayah', 'error'); return; }
+    _quranAudio.src = audioUrl;
+    _quranAudio.loop = !!v6State.audioRepeat;
+    _quranAudio.play().catch(() => toast('Tap again to play audio', 'info'));
+    v6State.playingKey = key;
+    document.querySelectorAll('.ayah-card.playing').forEach(el => el.classList.remove('playing'));
+    document.querySelector(`.ayah-card[data-ayah-key="${key}"]`)?.classList.add('playing');
+    v6State.lastRead = { surahNumber: surahNum, ayahNumber: ayahNum, surahName: islamicState.quran.activeSurah?.englishName || `Surah ${surahNum}` };
+    saveV6State();
+  }).catch(() => toast('Could not load recitation audio', 'error'));
+}
+
+/* Override openSurahReader to support English, Tamil, Sinhala + audio + private notes */
+window.openSurahReader = async function(num) {
+  const tr = islamicState.quran.translation || 'en.sahih';
+  toast('Loading Surah...', 'info');
+  try {
+    const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/editions/quran-uthmani,${encodeURIComponent(tr)}`);
+    const json = await res.json();
+    let ar = null, en = null;
+    if (json && Array.isArray(json.data) && json.data.length >= 2) {
+      ar = json.data[0]; en = json.data[1];
+    } else {
+      const arRes = await fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`);
+      const arJson = await arRes.json();
+      ar = arJson?.data;
+    }
+    if (!ar) { toast('Could not load Surah', 'error'); return; }
+    islamicState.quran.activeSurah = { number: ar.number, englishName: ar.englishName, name: ar.name, ayahsCount: ar.numberOfAyahs };
+    islamicState.quran.activeAyahs = ar.ayahs.map((a, i) => ({
+      numberInSurah: a.numberInSurah,
+      arabic: a.text,
+      translation: en?.ayahs?.[i]?.text || ''
+    }));
+    v6State.lastRead = { surahNumber: ar.number, surahName: ar.englishName, ayahNumber: 1 };
+    saveV6State();
+    renderMain();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  } catch (_) {
+    toast('Could not load Surah from AlQuran Cloud API', 'error');
+  }
+};
+
+/* Override renderQuranHub so Quran ALWAYS shows its own screen with Continue Reading, Surah/Juz/Khatm, Tamil/Sinhala/English, Audio & Private Notes */
+window.renderQuranHub = function(stage) {
+  const q = islamicState.quran;
+  if (q.activeSurah) {
+    stage.innerHTML = `
+      <div class="feed-col anim-fade">
+        <header class="top-bar glass">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="tap" data-action="quran-close-reader" style="padding:6px;margin-left:-6px;">${I.back()}</button>
+            <div>
+              <div style="font-size:15px;font-weight:700;">${esc(q.activeSurah.englishName)}</div>
+              <div style="font-size:10px;color:#8E8E93;">${q.activeSurah.ayahsCount} ayahs · AlQuran Cloud API</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <button class="btn-secondary tap" style="padding:5px 9px;font-size:11px;${v6State.audioRepeat?'border-color:#F2C94C;color:#FFE9A3;':''}" data-action="quran-toggle-repeat">${v6State.audioRepeat?'Repeat On':'Repeat'}</button>
+            <button class="btn-secondary tap" style="padding:5px 8px;font-size:11px;" data-action="quran-font" data-delta="-2">A-</button>
+            <button class="btn-secondary tap" style="padding:5px 8px;font-size:11px;" data-action="quran-font" data-delta="2">A+</button>
+          </div>
+        </header>
+        <div style="padding-top:12px;padding-bottom:32px;">
+          ${q.activeAyahs.map(a => {
+            const key = `${q.activeSurah.number}:${a.numberInSurah}`;
+            const bm = isAyahBookmarked(q.activeSurah.number, a.numberInSurah);
+            const note = v6State.quranNotes[key] || '';
+            return `
+              <div class="ayah-card ${v6State.playingKey===key?'playing':''}" data-ayah-key="${key}">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;">
+                  <span class="islamic-badge">${key}</span>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <button class="btn-secondary tap" style="padding:4px 9px;font-size:11px;" data-action="quran-play-ayah" data-surah="${q.activeSurah.number}" data-ayah="${a.numberInSurah}">Play</button>
+                    <button class="btn-secondary tap" style="padding:4px 9px;font-size:11px;" data-action="quran-note-modal" data-surah="${q.activeSurah.number}" data-ayah="${a.numberInSurah}">Note</button>
+                    <button class="btn-secondary tap" style="padding:4px 9px;font-size:11px;" data-action="quran-share-ayah" data-surah="${q.activeSurah.number}" data-ayah="${a.numberInSurah}">Share</button>
+                    <button class="tap" data-action="quran-bookmark" data-surah="${q.activeSurah.number}" data-ayah="${a.numberInSurah}" data-name="${esc(q.activeSurah.englishName)}" style="padding:4px;" aria-label="Bookmark">${I.bookmark(bm, 18)}</button>
+                  </div>
+                </div>
+                <div class="ayah-arabic" style="font-size:${q.fontSize}px;">${a.arabic}</div>
+                <div class="ayah-tr">${esc(a.translation)}</div>
+                ${note ? `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;border-left:2px solid #F2C94C;background:rgba(242,201,76,0.08);font-size:12px;color:#FFE9A3;">Private note: ${esc(note)}</div>` : ''}
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
+  const tab = q.subtab || 'surahs';
+  let body = '';
+  const lr = v6State.lastRead;
+  const continueCard = lr ? `
+    <div class="ayah-card" style="display:flex;justify-content:space-between;align-items:center;border-color:rgba(242,201,76,0.45)!important;">
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.06em;color:#F2C94C;">CONTINUE READING</div>
+        <div style="font-size:15px;font-weight:700;margin-top:2px;">${esc(lr.surahName)} · Ayah ${lr.ayahNumber || 1}</div>
+      </div>
+      <button class="btn-primary tap" style="padding:8px 14px;font-size:12px;background:var(--gold-grad);color:#000;" data-action="quran-open-surah" data-num="${lr.surahNumber}">Resume</button>
+    </div>` : '';
+
+  if (tab === 'surahs') {
+    if (!q.surahs.length) ensureSurahList().then(() => { if (state.route === 'quran') renderMain(); });
+    const term = (q.search || '').trim().toLowerCase();
+    const list = q.surahs.filter(s => !term || String(s.number) === term || s.englishName.toLowerCase().includes(term) || s.name.includes(term));
+    body = `
+      ${continueCard}
+      <div style="padding:0 16px 10px;display:flex;gap:8px;align-items:center;">
+        ${carbonLiquidSearchHtml('quran-search', 'Search Surah...', q.search || '')}
+      </div>
+      <div style="padding:0 16px 10px;">
+        <select id="quran-tr" class="field-input" style="font-size:12px;padding:8px 10px;">
+          <option value="en.sahih" ${q.translation==='en.sahih'?'selected':''}>English — Sahih International</option>
+          <option value="ta.tamil" ${q.translation==='ta.tamil'?'selected':''}>Tamil — AlQuran Cloud</option>
+          <option value="si.naseemismail" ${q.translation==='si.naseemismail'?'selected':''}>Sinhala — AlQuran Cloud</option>
+          <option value="en.yusufali" ${q.translation==='en.yusufali'?'selected':''}>English — Yusuf Ali</option>
+          <option value="en.pickthall" ${q.translation==='en.pickthall'?'selected':''}>English — Pickthall</option>
+        </select>
+      </div>
+      <div id="quran-surah-list">${list.length ? list.map(s => `
+        <button class="surah-row tap" data-action="quran-open-surah" data-num="${s.number}">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="surah-num">${s.number}</span>
+            <div>
+              <div style="font-size:14px;font-weight:700;">${esc(s.englishName)}</div>
+              <div style="font-size:11px;color:#8E8E93;">${esc(s.revelationType)} · ${s.numberOfAyahs} ayahs</div>
+            </div>
+          </div>
+          <div style="font-size:20px;font-family:'Amiri',serif;">${s.name}</div>
+        </button>`).join('') : `<div style="text-align:center;padding:30px;"><div class="liquid-dots"><span></span><span></span><span></span></div><div style="font-size:12px;color:#8E8E93;">Loading Surahs...</div></div>`}</div>`;
+  } else if (tab === 'juz') {
+    const juzStartSurah = [1,2,2,3,4,4,5,6,7,8,9,11,12,15,17,18,21,23,25,27,29,33,36,39,41,46,51,58,67,78];
+    body = `
+      ${continueCard}
+      <div class="ayah-card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Browse 30 Juz</div>
+        <div class="juz-grid">
+          ${Array.from({ length: 30 }, (_, i) => `
+            <button class="juz-cell tap" data-action="quran-open-surah" data-num="${juzStartSurah[i]}">
+              <div>Juz ${i + 1}</div>
+              <div class="juz-sub">S ${juzStartSurah[i]}</div>
+            </button>`).join('')}
+        </div>
+      </div>`;
+  } else if (tab === 'daily') {
+    if (!q.dailyAyah || q.dailyDate !== todayISO()) ensureDailyAyah().then(() => { if (state.route === 'quran') renderMain(); });
+    const da = q.dailyAyah;
+    body = da ? `
+      <div class="ayah-card">
+        <div style="font-size:11px;font-weight:700;color:#F2C94C;margin-bottom:8px;">DAILY AYAH · ${esc(da.surahName)} ${da.surahNumber}:${da.numberInSurah}</div>
+        <div class="ayah-arabic" style="font-size:${q.fontSize}px;">${da.arabic}</div>
+        <div class="ayah-tr">${esc(da.translation)}</div>
+      </div>` : `<div style="text-align:center;padding:30px;"><div class="liquid-dots"><span></span><span></span><span></span></div></div>`;
+  } else {
+    body = renderKhatmSectionMarkup();
+  }
+
+  stage.innerHTML = `
+    <div class="feed-col anim-fade">
+      <header class="top-bar glass">
+        <div style="display:flex;align-items:center;gap:9px;">
+          ${I.quran(true)}
+          <span class="wordmark" style="font-size:14px;">QURAN</span>
+        </div>
+        <button class="btn-secondary tap" style="padding:5px 10px;font-size:11px;" data-action="nav" data-route="worship">Worship</button>
+      </header>
+      <div class="quran-subtabs" role="tablist">
+        <button class="quran-subtab tap ${tab==='surahs'?'active':''}" data-action="quran-tab" data-tab="surahs">Surah</button>
+        <button class="quran-subtab tap ${tab==='juz'?'active':''}" data-action="quran-tab" data-tab="juz">Juz</button>
+        <button class="quran-subtab tap ${tab==='khatm'?'active':''}" data-action="quran-tab" data-tab="khatm">Khatm</button>
+        <button class="quran-subtab tap ${tab==='daily'?'active':''}" data-action="quran-tab" data-tab="daily">Daily</button>
+      </div>
+      ${body}
+    </div>`;
+
+  document.getElementById('quran-search')?.addEventListener('input', e => {
+    islamicState.quran.search = e.target.value;
+    const box = document.getElementById('quran-surah-list');
+    if (!box) return;
+    const term = (e.target.value || '').trim().toLowerCase();
+    const filtered = (islamicState.quran.surahs || []).filter(s => !term || String(s.number) === term || s.englishName.toLowerCase().includes(term) || s.name.includes(term));
+    box.innerHTML = filtered.length ? filtered.map(s => `
+      <button class="surah-row tap" data-action="quran-open-surah" data-num="${s.number}">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="surah-num">${s.number}</span>
+          <div>
+            <div style="font-size:14px;font-weight:700;">${esc(s.englishName)}</div>
+            <div style="font-size:11px;color:#8E8E93;">${esc(s.revelationType)} · ${s.numberOfAyahs} ayahs</div>
+          </div>
+        </div>
+        <div style="font-size:20px;font-family:'Amiri',serif;">${s.name}</div>
+      </button>`).join('') : `<div style="text-align:center;padding:28px;color:#8E8E93;font-size:13px;">No results</div>`;
+  });
+  document.getElementById('quran-tr')?.addEventListener('change', e => {
+    islamicState.quran.translation = e.target.value;
+    islamicState.quran.dailyDate = null;
+    saveIslamicState();
+    toast('Translation updated');
+  });
+};
+
+/* ---------------- STEP 5: DAILY WORSHIP HUB ---------------- */
+const ADHKAR_LIST = [
+  { id: 'subhan', label: 'SubhanAllah', target: 33, note: 'Hisn al-Muslim · After prayer & daily remembrance' },
+  { id: 'hamd', label: 'Alhamdulillah', target: 33, note: 'Hisn al-Muslim · After prayer & daily remembrance' },
+  { id: 'akbar', label: 'Allahu Akbar', target: 34, note: 'Hisn al-Muslim · After prayer & daily remembrance' },
+  { id: 'istighfar', label: 'Astaghfirullah', target: 100, note: 'Seeking forgiveness morning & evening' },
+  { id: 'salawat', label: 'Salawat upon the Prophet ﷺ', target: 10, note: 'Recommended every Friday & daily' }
+];
+const ISLAMIC_EVENTS = [
+  ['1 Ramadan', 'Beginning of Ramadan'],
+  ['27 Ramadan', 'Laylatul Qadr (odd nights of last 10)'],
+  ['1 Shawwal', 'Eid al-Fitr'],
+  ['9 Dhul Hijjah', 'Day of Arafah'],
+  ['10 Dhul Hijjah', 'Eid al-Adha'],
+  ['1 Muharram', 'Islamic New Year'],
+  ['10 Muharram', 'Day of Ashura']
+];
+
+async function fetchHijriAndNames() {
+  try {
+    if (!v6State.hijri) {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2,'0'), mm = String(d.getMonth()+1).padStart(2,'0'), yyyy = d.getFullYear();
+      const r = await fetch(`https://api.aladhan.com/v1/gToH/${dd}-${mm}-${yyyy}`);
+      const j = await r.json();
+      if (j?.data?.hijri) { v6State.hijri = `${j.data.hijri.day} ${j.data.hijri.month.en} ${j.data.hijri.year} AH`; saveV6State(); }
+    }
+    if (!v6State.names99 || v6State.names99.length < 90) {
+      const r2 = await fetch('https://api.aladhan.com/v1/asmaAlHusna');
+      const j2 = await r2.json();
+      if (Array.isArray(j2?.data)) { v6State.names99 = j2.data.slice(0, 99); saveV6State(); }
+    }
+  } catch (_) {}
+}
+
+function renderWorshipHub(stage) {
+  const today = todayISO();
+  const sLog = v6State.salah[today] || {};
+  const isFriday = new Date().getDay() === 5;
+  if (!v6State.hijri || !v6State.names99?.length) fetchHijriAndNames().then(() => { if (state.route === 'worship') renderMain(); });
+
+  stage.innerHTML = `
+    <div class="feed-col anim-fade">
+      <header class="top-bar glass">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="tap" data-action="nav" data-route="home" style="padding:6px;margin-left:-6px;">${I.back()}</button>
+          <span class="wordmark" style="font-size:14px;">DAILY WORSHIP</span>
+        </div>
+        <span style="font-size:11px;color:#F2C94C;font-weight:700;">${esc(v6State.hijri || 'Hijri...')}</span>
+      </header>
+
+      ${isFriday ? `
+        <div class="ayah-card" style="border-color:#F2C94C!important;margin-top:12px;">
+          <div style="font-size:11px;font-weight:700;color:#F2C94C;">FRIDAY REMINDER</div>
+          <div style="font-size:14px;font-weight:700;margin-top:3px;">Read Surah Al-Kahf &amp; send abundant salawat today.</div>
+          <button class="btn-primary tap" style="margin-top:10px;padding:7px 14px;font-size:12px;background:var(--gold-grad);color:#000;" data-action="quran-open-surah" data-num="18">Open Surah Al-Kahf</button>
+        </div>` : ''}
+
+      <div class="ayah-card" style="margin-top:12px;text-align:center;">
+        <div style="font-size:11px;font-weight:700;color:#8E8E93;letter-spacing:0.06em;">TASBIH COUNTER</div>
+        <button type="button" class="tasbih-orb" id="tasbih-orb" data-action="tasbih-tap" aria-label="Tap to count tasbih">
+          <span id="tasbih-num" style="font-size:44px;font-weight:800;line-height:1;">${v6State.tasbih.count || 0}</span>
+          <span style="font-size:11px;color:#FFE9A3;margin-top:6px;">${esc(v6State.tasbih.label || 'SubhanAllah')} · / ${v6State.tasbih.target || 33}</span>
+        </button>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button class="btn-secondary tap" style="padding:6px 12px;font-size:12px;" data-action="tasbih-target" data-val="33">33</button>
+          <button class="btn-secondary tap" style="padding:6px 12px;font-size:12px;" data-action="tasbih-target" data-val="99">99</button>
+          <button class="btn-secondary tap" style="padding:6px 12px;font-size:12px;" data-action="tasbih-reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="ayah-card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Private Salah Tracker (${today})</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          ${['fajr','dhuhr','asr','maghrib','isha'].map(p => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+              <span style="font-size:13px;text-transform:capitalize;font-weight:600;">${p}</span>
+              ${carbonDesertToggleHtml(!!sLog[p], `Mark ${p} prayed`, `data-action="salah-toggle" data-prayer="${p}"`)}
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="ayah-card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Adhkar Counters (Morning &amp; Evening)</div>
+        ${ADHKAR_LIST.map(a => {
+          const cur = (v6State.adhkar.morning[a.id] || 0);
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div><div style="font-size:13px;font-weight:700;">${esc(a.label)}</div><div style="font-size:10.5px;color:#8E8E93;">${esc(a.note)}</div></div>
+            <button class="btn-secondary tap" style="padding:6px 12px;font-size:12px;min-width:68px;" data-action="adhkar-tap" data-id="${a.id}" data-target="${a.target}">${cur} / ${a.target}</button>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="ayah-card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Islamic Events Calendar</div>
+        ${ISLAMIC_EVENTS.map(([d, n]) => `<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12.5px;"><span style="color:#F2C94C;font-weight:700;">${d}</span><span>${n}</span></div>`).join('')}
+      </div>
+
+      <div class="ayah-card">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">99 Names of Allah (AlAdhan API)</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:280px;overflow-y:auto;">
+          ${(v6State.names99 || []).map(n => `<div style="border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:8px;text-align:center;">
+            <div style="font-family:'Amiri',serif;font-size:17px;">${esc(n.name || '')}</div>
+            <div style="font-size:10px;color:#F2C94C;font-weight:700;">${esc(n.transliteration || '')}</div>
+            <div style="font-size:9px;color:#8E8E93;">${esc(n.en?.meaning || '')}</div>
+          </div>`).join('') || `<div style="grid-column:1/-1;text-align:center;font-size:12px;color:#8E8E93;">Loading 99 Names...</div>`}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ---------------- STEP 6: RAMADAN, 30-DAY PLAN & ZAKAT CALCULATOR ---------------- */
+function renderRamadanHub(stage) {
+  const t = islamicState.prayer.timings || {};
+  const days = v6State.ramadan.days || {};
+  const fastCount = Object.values(days).filter(d => d.fasted).length;
+  const tarCount = Object.values(days).filter(d => d.taraweeh).length;
+  const juzCount = Object.values(days).filter(d => d.juz).length;
+
+  stage.innerHTML = `
+    <div class="feed-col anim-fade">
+      <header class="top-bar glass">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="tap" data-action="nav" data-route="home" style="padding:6px;margin-left:-6px;">${I.back()}</button>
+          <span class="wordmark" style="font-size:14px;">RAMADAN &amp; ZAKAT</span>
+        </div>
+      </header>
+
+      <div class="ayah-card" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;">
+        <div style="padding:10px;border:1px solid rgba(255,255,255,0.12);border-radius:14px;">
+          <div style="font-size:11px;color:#8E8E93;">SUHOOR ENDS (FAJR)</div>
+          <div style="font-size:18px;font-weight:800;color:#FFE9A3;margin-top:2px;">${String(t.Fajr || '--:--').split(' ')[0]}</div>
+        </div>
+        <div style="padding:10px;border:1px solid rgba(255,255,255,0.12);border-radius:14px;">
+          <div style="font-size:11px;color:#8E8E93;">IFTAR (MAGHRIB)</div>
+          <div style="font-size:18px;font-weight:800;color:#F2C94C;margin-top:2px;">${String(t.Maghrib || '--:--').split(' ')[0]}</div>
+        </div>
+      </div>
+
+      <div class="ayah-card">
+        <div style="font-size:13px;font-weight:700;">Private 30-Day Tracker</div>
+        <div style="font-size:11px;color:#8E8E93;margin-top:2px;">Fasted: ${fastCount}/30 · Taraweeh: ${tarCount}/30 · Quran Plan: ${juzCount}/30</div>
+        <div class="ramadan-grid">
+          ${Array.from({ length: 30 }, (_, i) => {
+            const d = i + 1;
+            const info = days[d] || {};
+            const active = info.fasted || info.taraweeh || info.juz;
+            return `<button class="ram-day tap ${active?'done':''}" data-action="ram-day-toggle" data-day="${d}">D${d}<div style="font-size:8px;opacity:0.8;">${info.fasted?'F':''}${info.taraweeh?'T':''}${info.juz?'Q':''}</div></button>`;
+          }).join('')}
+        </div>
+        <div style="font-size:10px;color:#8E8E93;margin-top:8px;">Tap any day to toggle Fasted (F), Taraweeh (T), and Juz (Q). Private to you.</div>
+      </div>
+
+      <div class="ayah-card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px;">Zakat Calculator (2.5%)</div>
+        <div style="font-size:11px;color:#F2C94C;margin-bottom:10px;">Estimate only — please confirm your final calculation with a qualified scholar. No in-app payments.</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input id="zk-cash" class="field-input" type="number" min="0" placeholder="Cash, bank &amp; savings" />
+          <input id="zk-gold" class="field-input" type="number" min="0" placeholder="Gold &amp; silver value" />
+          <input id="zk-inv" class="field-input" type="number" min="0" placeholder="Investments &amp; business stock" />
+          <input id="zk-debt" class="field-input" type="number" min="0" placeholder="Immediate debts owed (subtract)" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input id="zk-nisab" class="field-input" type="number" min="0" value="${v6State.ramadan.nisab || 650}" placeholder="Editable Nisab" />
+            <button type="button" class="btn-primary tap" style="background:var(--gold-grad);color:#000;" data-action="zk-calc">Calculate</button>
+          </div>
+          <div id="zk-result" style="font-size:13px;font-weight:700;padding:10px;border-radius:12px;background:rgba(255,255,255,0.06);text-align:center;">Enter amounts and tap Calculate.</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ---------------- v6.0.0 EVENT HANDLERS ---------------- */
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const act = el.dataset.action;
+
+  if (act === 'quran-toggle-repeat') {
+    v6State.audioRepeat = !v6State.audioRepeat;
+    if (_quranAudio) _quranAudio.loop = v6State.audioRepeat;
+    saveV6State();
+    renderMain();
+    return;
+  }
+  if (act === 'quran-play-ayah') { playAyahAudio(Number(el.dataset.surah), Number(el.dataset.ayah)); return; }
+  if (act === 'quran-share-ayah') {
+    const k = `${el.dataset.surah}:${el.dataset.ayah}`;
+    const a = (islamicState.quran.activeAyahs || []).find(x => x.numberInSurah === Number(el.dataset.ayah));
+    const txt = a ? `${a.arabic}\n${a.translation}\n(${islamicState.quran.activeSurah?.englishName || 'Quran'} ${k})` : `Quran ${k}`;
+    if (navigator.share) navigator.share({ text: txt }).catch(() => copyText(txt, 'Ayah copied'));
+    else copyText(txt, 'Ayah copied');
+    return;
+  }
+  if (act === 'quran-note-modal') {
+    const k = `${el.dataset.surah}:${el.dataset.ayah}`;
+    openModal(`Private Note · ${k}`, `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <textarea id="qn-text" class="field-input" rows="4" placeholder="Write a private reflection or note...">${esc(v6State.quranNotes[k] || '')}</textarea>
+        <button type="button" id="qn-save" class="btn-primary tap" style="background:var(--gold-grad);color:#000;">Save Note</button>
+      </div>
+    `);
+    document.getElementById('qn-save')?.addEventListener('click', async () => {
+      const note = (document.getElementById('qn-text').value || '').trim();
+      v6State.quranNotes[k] = note;
+      saveV6State();
+      const sb = getSupabaseClient(), me = currentUser();
+      if (sb && me && note) sb.from('quran_notes').upsert({ user_id: me.id, surah_number: Number(el.dataset.surah), ayah_number: Number(el.dataset.ayah), note }).then(() => {});
+      closeModal(); renderMain(); toast('Private note saved');
+    });
+    return;
+  }
+
+  if (act === 'tasbih-tap') {
+    v6State.tasbih.count = (v6State.tasbih.count || 0) + 1;
+    saveV6State();
+    const numEl = document.getElementById('tasbih-num');
+    if (numEl) numEl.textContent = String(v6State.tasbih.count);
+    const orb = document.getElementById('tasbih-orb');
+    if (orb) {
+      const rect = orb.getBoundingClientRect();
+      const rip = document.createElement('span');
+      rip.className = 'tasbih-ripple';
+      rip.style.left = ((e.clientX ? e.clientX - rect.left : rect.width / 2)) + 'px';
+      rip.style.top = ((e.clientY ? e.clientY - rect.top : rect.height / 2)) + 'px';
+      orb.appendChild(rip);
+      setTimeout(() => rip.remove(), 650);
+    }
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {}
+    return;
+  }
+  if (act === 'tasbih-target') { v6State.tasbih.target = Number(el.dataset.val); saveV6State(); renderMain(); return; }
+  if (act === 'tasbih-reset') { v6State.tasbih.count = 0; saveV6State(); renderMain(); return; }
+
+  if (act === 'adhkar-tap') {
+    const id = el.dataset.id, tgt = Number(el.dataset.target);
+    v6State.adhkar.morning[id] = ((v6State.adhkar.morning[id] || 0) >= tgt) ? 0 : (v6State.adhkar.morning[id] || 0) + 1;
+    saveV6State(); renderMain(); return;
+  }
+
+  if (act === 'salah-toggle') {
+    const p = el.dataset.prayer, d = todayISO();
+    v6State.salah[d] = v6State.salah[d] || {};
+    v6State.salah[d][p] = !v6State.salah[d][p];
+    el.setAttribute('aria-checked', String(!!v6State.salah[d][p]));
+    saveV6State();
+    const sb = getSupabaseClient(), me = currentUser();
+    if (sb && me) sb.from('salah_logs').upsert({ user_id: me.id, log_date: d, ...v6State.salah[d] }).then(() => {});
+    return;
+  }
+
+  if (act === 'ram-day-toggle') {
+    const d = Number(el.dataset.day);
+    const cur = v6State.ramadan.days[d] || { fasted: false, taraweeh: false, juz: false };
+    openModal(`Ramadan Day ${d}`, `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><span>Fasted</span>${carbonDesertToggleHtml(!!cur.fasted, 'Fasted', 'id="rd-f"')}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;"><span>Taraweeh</span>${carbonDesertToggleHtml(!!cur.taraweeh, 'Taraweeh', 'id="rd-t"')}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;"><span>Juz ${d} Completed</span>${carbonDesertToggleHtml(!!cur.juz, 'Juz Done', 'id="rd-q"')}</div>
+        <button type="button" id="rd-save" class="btn-primary tap" style="background:var(--gold-grad);color:#000;margin-top:6px;">Save Day ${d}</button>
+      </div>
+    `);
+    ['rd-f','rd-t','rd-q'].forEach(id => {
+      document.getElementById(id)?.addEventListener('click', ev => {
+        const b = ev.currentTarget;
+        b.setAttribute('aria-checked', b.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+      });
+    });
+    document.getElementById('rd-save')?.addEventListener('click', () => {
+      const updated = {
+        fasted: document.getElementById('rd-f').getAttribute('aria-checked') === 'true',
+        taraweeh: document.getElementById('rd-t').getAttribute('aria-checked') === 'true',
+        juz: document.getElementById('rd-q').getAttribute('aria-checked') === 'true'
+      };
+      v6State.ramadan.days[d] = updated;
+      saveV6State();
+      const sb = getSupabaseClient(), me = currentUser();
+      if (sb && me) sb.from('ramadan_logs').upsert({ user_id: me.id, ramadan_year: v6State.ramadan.year || 1448, day_number: d, fasted: updated.fasted, taraweeh: updated.taraweeh, juz_done: updated.juz }).then(() => {});
+      closeModal(); renderMain(); toast(`Day ${d} updated`);
+    });
+    return;
+  }
+
+  if (act === 'zk-calc') {
+    const cash = Number(document.getElementById('zk-cash')?.value || 0);
+    const gold = Number(document.getElementById('zk-gold')?.value || 0);
+    const inv = Number(document.getElementById('zk-inv')?.value || 0);
+    const debt = Number(document.getElementById('zk-debt')?.value || 0);
+    const nisab = Number(document.getElementById('zk-nisab')?.value || 0);
+    v6State.ramadan.nisab = nisab;
+    saveV6State();
+    const net = Math.max(0, cash + gold + inv - debt);
+    const due = net >= nisab ? (net * 0.025) : 0;
+    const out = document.getElementById('zk-result');
+    if (out) {
+      out.innerHTML = net >= nisab
+        ? `Net Zakatable: ${net.toFixed(2)} · Estimated Zakat (2.5%): <span style="color:#FFE9A3;">${due.toFixed(2)}</span><div style="font-size:10.5px;color:#8E8E93;margin-top:4px;">Please confirm with a qualified scholar before paying.</div>`
+        : `Net Zakatable: ${net.toFixed(2)} (below Nisab ${nisab.toFixed(2)} — Zakat may not be due).`;
+    }
     return;
   }
 });
