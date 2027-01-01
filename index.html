@@ -683,11 +683,20 @@ body {
    ========================================================= */
 .chat-layout {
   display: flex;
-  height: calc(100vh - 60px - env(safe-area-inset-bottom, 0px));
+  height: calc(100dvh - 60px - env(safe-area-inset-bottom, 0px));
   width: 100%;
 }
 @media (min-width: 900px) {
-  .chat-layout { height: 100vh; }
+  .chat-layout { height: 100dvh; }
+}
+body.in-chat-thread .chat-layout {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--vv-offset-top, 0px);
+  height: var(--vv-height, 100dvh);
+  z-index: 45;
+  background: var(--bg-primary);
 }
 .msg-bubble {
   max-width: 78%;
@@ -955,7 +964,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 12px;
+  padding: calc(max(env(safe-area-inset-top, 0px), 12px) + 10px) 18px 12px;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
 .chats-title {
   font-size: 28px;
@@ -1161,11 +1172,14 @@ body {
 
 /* Pill Composer Bar (reference screenshot) */
 .chat-composer-wrap {
-  padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 14px calc(12px + var(--kb-safe-bottom, env(safe-area-inset-bottom, 0px)));
   display: flex;
   align-items: center;
   gap: 9px;
-  background: linear-gradient(180deg, transparent, rgba(10,10,12,0.88) 45%);
+  background: linear-gradient(180deg, transparent, rgba(10,10,12,0.92) 45%);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
 }
 .chat-composer-pill {
   flex: 1;
@@ -1184,9 +1198,16 @@ body {
   border: none;
   outline: none;
   color: #FFFFFF;
-  font-size: 14px;
-  padding: 8px 0;
+  font-size: 16px !important;
+  line-height: 1.3;
+  padding: 10px 0;
   min-width: 0;
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  touch-action: manipulation;
+  pointer-events: auto;
+  position: relative;
+  z-index: 2;
 }
 .chat-composer-plus {
   width: 44px;
@@ -1238,7 +1259,7 @@ body {
 }
 
 /* Hide bottom nav when inside an open chat thread on mobile */
-body.in-chat-thread #bottom-nav.bottom-nav { display: none !important; }
+body.in-chat-thread #bottom-nav.bottom-nav { display: none !important; pointer-events: none !important; }
 body.in-chat-thread .main-stage { padding-bottom: 0 !important; }
 
 /* QR Card */
@@ -2937,11 +2958,56 @@ function unreadNotifCount() {
   if (!me) return 0;
   return state.notifications.filter(n => n.recipientId === me.id && !n.isRead).length;
 }
+function isRealMessage(m) {
+  if (!m) return false;
+  if (m.type === 'voice') return true;
+  if (m.mediaUrl || (Array.isArray(m.mediaUrls) && m.mediaUrls.length > 0)) return true;
+  return String(m.content || '').trim().length > 0;
+}
+function dedupeDmConversations() {
+  const me = currentUser();
+  if (!Array.isArray(state.conversations)) return false;
+  const byPair = new Map();
+  let changed = false;
+  const msgCount = (cid) => (state.messages || []).filter(m => m.conversationId === cid && isRealMessage(m)).length;
+  state.conversations.forEach(c => {
+    if (!c || c.isGroup || !Array.isArray(c.members) || c.members.length < 2) return;
+    const key = [...new Set(c.members.filter(Boolean))].sort().join('::');
+    if (!key) return;
+    const existing = byPair.get(key);
+    if (!existing) {
+      byPair.set(key, c);
+      return;
+    }
+    const cIsUuid = typeof isUuid === 'function' && isUuid(c.id);
+    const eIsUuid = typeof isUuid === 'function' && isUuid(existing.id);
+    const keepC = (cIsUuid && !eIsUuid) || (cIsUuid === eIsUuid && (msgCount(c.id) > msgCount(existing.id) || (c.updatedAt || 0) > (existing.updatedAt || 0)));
+    const winner = keepC ? c : existing;
+    const loser = keepC ? existing : c;
+    if (Array.isArray(state.messages)) {
+      state.messages.forEach(m => {
+        if (m.conversationId === loser.id) m.conversationId = winner.id;
+      });
+    }
+    winner.updatedAt = Math.max(winner.updatedAt || 0, loser.updatedAt || 0);
+    if (state.activeChatId === loser.id) state.activeChatId = winner.id;
+    loser._drop = true;
+    byPair.set(key, winner);
+    changed = true;
+  });
+  if (changed) {
+    state.conversations = state.conversations.filter(c => !c._drop);
+    try { saveState(); } catch (_) {}
+  }
+  return changed;
+}
 function unreadMsgCount() {
   const me = currentUser();
   if (!me) return 0;
-  const myConvs = state.conversations.filter(c => !c.isGroup && c.members.includes(me.id)).map(c => c.id);
-  return state.messages.filter(m => myConvs.includes(m.conversationId) && m.senderId !== me.id && !m.readAt).length;
+  dedupeDmConversations();
+  const deletedSet = new Set(state.deletedChatIds || []);
+  const myConvs = new Set(state.conversations.filter(c => !c.isGroup && !deletedSet.has(c.id) && c.members.includes(me.id)).map(c => c.id));
+  return state.messages.filter(m => myConvs.has(m.conversationId) && m.senderId !== me.id && !m.readAt && isRealMessage(m)).length;
 }
 
 function addNotification(recipientId, type, description, relatedPostId = null) {
@@ -3914,7 +3980,7 @@ function renderProfile(stage, targetId) {
   const blocked = me && state.blocks.some(b => b.blockerId === me.id && b.blockedId === user.id);
   const rel = me ? followRecord(me.id, user.id) : null;
   const canSeeContent = isMe || canViewUser(user.id);
-  const _allPosts = (typeof getSupabaseClient === 'function' && getSupabaseClient() && typeof sbPosts !== 'undefined' && Array.isArray(sbPosts)) ? sbPosts : state.posts;
+  const _allPosts = (typeof sbPosts !== 'undefined' && Array.isArray(sbPosts) && sbPosts.length > 0) ? sbPosts : (Array.isArray(state.posts) ? state.posts : []);
   const userPosts = canSeeContent ? _allPosts.filter(p => p.userId === user.id).sort((a,b) => b.createdAt - a.createdAt) : [];
   const followersCount = state.follows.filter(f => f.followingId === user.id && f.status === 'accepted').length;
   const followingCount = state.follows.filter(f => f.followerId === user.id && f.status === 'accepted').length;
@@ -4404,7 +4470,7 @@ function renderMessages(stage) {
         ` : myConvs.map(c => {
           const otherId = c.members.find(id => id !== me.id) || me.id;
           const other = getUser(otherId);
-          const msgs = state.messages.filter(m => m.conversationId === c.id).sort((a,b) => b.createdAt - a.createdAt);
+          const msgs = state.messages.filter(m => m.conversationId === c.id && isRealMessage(m)).sort((a,b) => b.createdAt - a.createdAt);
           const last = msgs[0];
           const unread = msgs.filter(m => m.senderId !== me.id && !m.readAt).length;
           const preview = !last ? 'Say hello' : last.type === 'voice' ? '🎤 Voice message' : last.type === 'image' ? '📷 Photo' : last.content;
@@ -6134,8 +6200,16 @@ renderMessages = function(stage) {
     return;
   }
 
+  dedupeDmConversations();
+  const _seenPair = new Set();
   const allConvs = state.conversations
-    .filter(c => !c.isGroup && c.members.includes(me.id))
+    .filter(c => {
+      if (c.isGroup || !Array.isArray(c.members) || !c.members.includes(me.id)) return false;
+      const pk = [...new Set(c.members.filter(Boolean))].sort().join('::');
+      if (_seenPair.has(pk)) return false;
+      _seenPair.add(pk);
+      return true;
+    })
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
   const filter = state.chatFilter || 'all';
@@ -6147,7 +6221,7 @@ renderMessages = function(stage) {
       return innerIds.has(oid);
     }
     if (filter === 'unread') {
-      return state.messages.some(m => m.conversationId === c.id && m.senderId !== me.id && !m.readAt);
+      return state.messages.some(m => m.conversationId === c.id && m.senderId !== me.id && !m.readAt && isRealMessage(m));
     }
     return true;
   });
@@ -6212,7 +6286,7 @@ renderMessages = function(stage) {
           const isGrp = !!c.isGroup;
           const otherId = isGrp ? null : (c.members.find(id => id !== me.id) || me.id);
           const other = otherId ? getUser(otherId) : null;
-          const msgs = state.messages.filter(m => m.conversationId === c.id).sort((a,b) => b.createdAt - a.createdAt);
+          const msgs = state.messages.filter(m => m.conversationId === c.id && isRealMessage(m)).sort((a,b) => b.createdAt - a.createdAt);
           const last = msgs[0];
           const unread = msgs.filter(m => m.senderId !== me.id && !m.readAt).length;
           const title = isGrp ? (c.groupName || 'Group Chat') : (other?.displayName || 'User');
@@ -6270,7 +6344,7 @@ renderMessages = function(stage) {
 
     chatPane = `
       <div class="${bgClass}" style="flex:1;display:flex;flex-direction:column;height:100%;min-width:0;background-color:${preset.bg};--chat-accent:${th.accent || preset.accent};">
-        <header style="display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;background:rgba(16,16,20,0.72);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-bottom:1px solid rgba(255,255,255,0.08);">
+        <header style="display:flex;align-items:center;justify-content:space-between;padding:calc(max(env(safe-area-inset-top,0px), 10px) + 8px) 14px 12px;background:rgba(16,16,20,0.72);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-bottom:1px solid rgba(255,255,255,0.08);">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             ${!isWide ? `<button class="icon-circle-btn tap" data-action="close-chat" aria-label="Back">${I.back()}</button>` : ''}
             <button class="tap" data-action="open-profile" data-id="${other?.id||''}" style="display:flex;align-items:center;gap:10px;min-width:0;text-align:left;">
@@ -6304,7 +6378,7 @@ renderMessages = function(stage) {
 
         <div class="chat-composer-wrap">
           <div class="chat-composer-pill">
-            <input id="chat-text-input" placeholder="Type here" autocomplete="off" />
+            <input id="chat-text-input" type="text" inputmode="text" enterkeyhint="send" placeholder="Type here" autocomplete="off" autocorrect="on" autocapitalize="sentences" />
             <label class="tap" style="padding:6px;color:rgba(255,255,255,0.75);cursor:pointer;" title="Attach photos">
               ${I.camera()}
               <input id="chat-img-input" type="file" accept="image/*" multiple style="display:none;" />
@@ -7504,6 +7578,7 @@ sbRestoreSessionAndFeed = async function() {
       Promise.allSettled([
         typeof sbSyncProfiles === 'function' ? sbSyncProfiles().then(() => sbUpsertProfile(data.session.user, synced, false)) : sbUpsertProfile(data.session.user, synced, false),
         sbFetchPosts(false),
+        typeof sbSyncFollows === 'function' ? sbSyncFollows() : Promise.resolve(),
         typeof sbSyncDMs === 'function' ? sbSyncDMs(data.session.user.id) : Promise.resolve()
       ]).then(() => {
         try { renderShellChrome(); } catch (_) {}
@@ -7527,9 +7602,9 @@ async function sbSyncProfiles() {
   const sb = getSupabaseClient();
   if (!sb) return;
   try {
-    const { data, error } = await sb
+    let { data, error } = await sb
       .from('profiles')
-      .select('id, username, display_name, full_name, bio, avatar_url, banner_url, website, location, is_verified, is_online, created_at, updated_at');
+      .select('id, username, display_name, bio, avatar_url, banner_url, website, location, is_verified, is_online, updated_at');
     if (error) {
       toast('Could not load profiles: ' + error.message, 'error');
       return;
@@ -7654,6 +7729,7 @@ async function sbSyncDMs(myUserId) {
         }
       });
     }
+    dedupeDmConversations();
     saveState();
     if (state.route === 'messages') renderMain();
   } catch (err) {
@@ -7802,7 +7878,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '4.8.1';
+const CARBON_APP_VERSION = '4.8.2';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -8806,8 +8882,13 @@ window.addEventListener('DOMContentLoaded', () => wireInkReveal(document));
   });
   let lastTouchEnd = 0;
   document.addEventListener('touchend', (e) => {
+    const t = e.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"], .chat-composer-wrap, .post-media-wrap, button, label, a')) {
+      lastTouchEnd = 0;
+      return;
+    }
     const now = Date.now();
-    if (now - lastTouchEnd <= 280 && !e.target.closest('.post-media-wrap')) {
+    if (now - lastTouchEnd <= 280) {
       e.preventDefault();
     }
     lastTouchEnd = now;
@@ -9491,6 +9572,46 @@ window.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => rip.remove(), 650);
   }, { passive: true });
 })();
+
+/* ---- Part 1: Mobile Keyboard Viewport Sync (iOS & Android) ---- */
+(function initKeyboardViewportSync() {
+  const root = document.documentElement;
+  function updateVV() {
+    const vv = window.visualViewport;
+    if (vv) {
+      const kbOpen = (window.innerHeight - vv.height) > 120;
+      root.style.setProperty('--vv-height', vv.height + 'px');
+      root.style.setProperty('--vv-offset-top', (vv.offsetTop || 0) + 'px');
+      root.style.setProperty('--kb-safe-bottom', kbOpen ? '0px' : 'env(safe-area-inset-bottom, 0px)');
+      if (document.body.classList.contains('in-chat-thread')) {
+        const sc = document.getElementById('chat-scroll');
+        if (sc) requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
+      }
+    } else {
+      root.style.setProperty('--vv-height', '100dvh');
+      root.style.setProperty('--vv-offset-top', '0px');
+      root.style.setProperty('--kb-safe-bottom', 'env(safe-area-inset-bottom, 0px)');
+    }
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateVV);
+    window.visualViewport.addEventListener('scroll', updateVV);
+  }
+  window.addEventListener('resize', updateVV);
+  document.addEventListener('focusin', (e) => {
+    if (e.target && e.target.id === 'chat-text-input') {
+      setTimeout(updateVV, 60);
+      setTimeout(updateVV, 260);
+    }
+  });
+  document.addEventListener('focusout', (e) => {
+    if (e.target && e.target.id === 'chat-text-input') {
+      setTimeout(updateVV, 100);
+    }
+  });
+  updateVV();
+})();
+
 </script>
 </body>
 </html>
