@@ -1,4 +1,4 @@
 {
-  "version": "4.9.0",
-  "notes": "Part 7 (Complete): monochrome glass chat with subtle carbon-fibre background, swipe actions, typing dots, reactions, reply bar, wave button, and retry."
+  "version": "4.9.1",
+  "notes": "Cloudinary unsigned media uploads (gwelyuio / Carbon), pre-upload compression, and 30-second video limit. Supabase kept for auth and database."
 }
