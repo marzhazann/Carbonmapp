@@ -3173,6 +3173,190 @@ html, body {
     animation: none !important;
   }
 }
+
+/* ===== STEP 1: CALM ISLAMIC BOTTOM TAB BAR & HOME SWITCHER ===== */
+#bottom-nav.bottom-nav {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 0 !important;
+  background: rgba(10, 10, 10, 0.94) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  gap: 0 !important;
+  z-index: 400 !important;
+  min-height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] #bottom-nav.bottom-nav {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.12) !important;
+}
+@media (min-width: 900px) {
+  #bottom-nav.bottom-nav { display: none !important; }
+}
+body.in-chat-thread #bottom-nav.bottom-nav,
+body.kb-open-in-chat #bottom-nav.bottom-nav {
+  display: none !important;
+  pointer-events: none !important;
+}
+#bottom-nav .tab-btn {
+  appearance: none;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: rgba(255, 255, 255, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 2px;
+  position: relative;
+  cursor: pointer;
+  transition: color 0.16s ease, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme="light"] #bottom-nav .tab-btn {
+  color: rgba(0, 0, 0, 0.52);
+}
+#bottom-nav .tab-btn.active {
+  color: #FFFFFF;
+}
+html[data-theme="light"] #bottom-nav .tab-btn.active {
+  color: #000000;
+}
+#bottom-nav .tab-btn:active {
+  transform: scale(0.92);
+}
+#bottom-nav .tab-label {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+#bottom-nav .tab-btn.active .tab-label {
+  font-weight: 700;
+}
+#bottom-nav .tab-create-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid #FFFFFF;
+  background: #FFFFFF;
+  color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+html[data-theme="light"] #bottom-nav .tab-create-circle {
+  border-color: #000000;
+  background: #000000;
+  color: #FFFFFF;
+}
+#bottom-nav .tab-btn-badge {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  margin-left: 5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #000000;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+html[data-theme="light"] #bottom-nav .tab-btn-badge {
+  background: #000000;
+  color: #FFFFFF;
+}
+/* Give main stage bottom breathing room for fixed tab bar on mobile */
+@media (max-width: 899px) {
+  body:not(.in-chat-thread) .main-stage {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+/* Calm prayer card & home segmented switcher */
+.prayer-card {
+  margin: 12px 16px 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.home-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 16px 10px;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  gap: 2px;
+}
+.home-seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 6px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.home-seg-btn.active {
+  background: var(--accent);
+  color: var(--accent-inv);
+}
+.create-sheet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.create-sheet-item {
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+.create-sheet-item:active { transform: scale(0.97); }
+.create-sheet-item:hover { border-color: var(--accent); }
+/* ===== END STEP 1 CSS ===== */
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
@@ -3228,6 +3412,11 @@ const ASSETS = {
 const I = {
   logo: (sz=28) => `<img src="data:image/png;base64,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" alt="CARBON" width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px;border-radius:${Math.round(sz*0.28)}px;object-fit:contain;display:inline-block;flex-shrink:0;" />`,
   home: (f=false) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/></svg>`,
+  quran: (f=false) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11a1 1 0 0 1 1 1v16a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 0 2 20.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13a1 1 0 0 0-1 1v16a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 1 2.5 2.5z"/></svg>`,
+  plusCenter: (sz=20) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  duaHands: (f=false, sz=22) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v5"/><path d="M8.5 8.5 12 12l3.5-3.5"/><path d="M7 14l-2 6h14l-2-6a5 5 0 0 0-10 0z"/></svg>`,
+  hadithScroll: (sz=22) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h10a2 2 0 0 1 2 2v12a4 4 0 0 1-4 4H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg>`,
+  crescent: (sz=18) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
   compass: (f=false) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${f?2.3:1.9}" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8" fill="${f?'currentColor':'none'}"/></svg>`,
   plusSq: () => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>`,
   reels: (f=false) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${f?2.2:1.9}" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 3l-2 6M15 3l-2 6"/><polygon points="10 12.5 15 15.2 10 18 10 12.5" fill="${f?'currentColor':'none'}"/></svg>`,
@@ -4210,6 +4399,7 @@ function renderShellChrome() {
       </button>
       <div style="display:flex;flex-direction:column;gap:4px;">
         <button class="nav-item-rail tap ${r==='home'?'active':''}" data-action="nav" data-route="home">${I.home(r==='home')} <span>Home</span></button>
+        <button class="nav-item-rail tap ${r==='quran'?'active':''}" data-action="nav" data-route="quran">${I.quran(r==='quran')} <span>Quran</span></button>
         <button class="nav-item-rail tap ${r==='explore'||r==='search'?'active':''}" data-action="nav" data-route="explore">${I.compass(r==='explore'||r==='search')} <span>Explore</span></button>
         <button class="nav-item-rail tap ${r==='reels'?'active':''}" data-action="nav" data-route="reels">${I.reels(r==='reels')} <span>Reels</span></button>
         <button class="nav-item-rail tap ${r==='messages'?'active':''}" data-action="nav" data-route="messages">
@@ -4240,43 +4430,35 @@ function renderShellChrome() {
       `}
     </div>`;
 
-  // Mobile floating glass bottom nav pill + detached + button (reference UI)
+  // Mobile fixed black-and-white 5-tab bar: Home | Quran | Create (+) | Chats | Profile
   document.body.classList.toggle('in-chat-thread', r === 'messages' && !!state.activeChatId && window.innerWidth < 900);
   const _bn = document.getElementById('bottom-nav');
   if (_bn) {
-    const _routes = ['messages', 'home', 'explore', 'profile'];
-    const _activeRoute = (r === 'search') ? 'explore' : r;
-    const _activeIdx = _routes.indexOf(_activeRoute);
-    if (!_bn.querySelector('.nav-pill-group')) {
-      _bn.innerHTML = `
-        <div class="nav-pill-group">
-          <span class="nav-active-glider" aria-hidden="true"></span>
-          <button class="nav-pill-btn tap" data-tab="messages" data-action="nav" data-route="messages" aria-label="Chats"></button>
-          <button class="nav-pill-btn tap" data-tab="home" data-action="nav" data-route="home" aria-label="Home"></button>
-          <button class="nav-pill-btn tap" data-tab="explore" data-action="nav" data-route="explore" aria-label="Explore"></button>
-          <button class="nav-pill-btn tap" data-tab="profile" data-action="nav" data-route="profile-me" aria-label="Profile"></button>
-        </div>
-        <button class="nav-fab-plus tap" data-action="open-composer" aria-label="Create">${I.plus(22)}</button>`;
-    }
-    const _glider = _bn.querySelector('.nav-active-glider');
-    if (_glider) {
-      if (_activeIdx >= 0) {
-        _glider.style.opacity = '1';
-        _glider.style.transform = `translate3d(${_activeIdx * 100}%, 0, 0)`;
-      } else {
-        _glider.style.opacity = '0';
-      }
-    }
-    const _bMsg = _bn.querySelector('[data-tab="messages"]');
-    const _bHome = _bn.querySelector('[data-tab="home"]');
-    const _bExp = _bn.querySelector('[data-tab="explore"]');
-    const _bProf = _bn.querySelector('[data-tab="profile"]');
-    if (_bMsg) { _bMsg.classList.toggle('active', _activeRoute==='messages'); _bMsg.innerHTML = `${I.msg(_activeRoute==='messages')}${mUnread ? `<span class="dot-badge">${mUnread}</span>` : ''}`; }
-    if (_bHome) { _bHome.classList.toggle('active', _activeRoute==='home'); _bHome.innerHTML = I.home(_activeRoute==='home'); }
-    if (_bExp) { _bExp.classList.toggle('active', _activeRoute==='explore'); _bExp.innerHTML = I.compass(_activeRoute==='explore'); }
-    if (_bProf) { _bProf.classList.toggle('active', _activeRoute==='profile'); _bProf.innerHTML = me ? avatarHtml(me, 30, 'border:none;display:block;') : I.user(_activeRoute==='profile'); }
-    const _fab = _bn.querySelector('.nav-fab-plus');
-    if (_fab) _fab.setAttribute('data-action', _activeRoute==='messages' ? 'new-chat-modal' : 'open-composer');
+    const _isHome = (r === 'home' || r === 'reels' || r === 'explore' || r === 'search');
+    const _isQuran = (r === 'quran');
+    const _isMsg = (r === 'messages');
+    const _isProf = (r === 'profile' && (!state.activeProfileId || state.activeProfileId === me?.id));
+    _bn.innerHTML = `
+      <button class="tab-btn ${_isHome ? 'active' : ''}" data-tab="home" data-action="nav" data-route="home" aria-label="Home">
+        ${I.home(_isHome)}
+        <span class="tab-label">Home</span>
+      </button>
+      <button class="tab-btn ${_isQuran ? 'active' : ''}" data-tab="quran" data-action="nav" data-route="quran" aria-label="Quran">
+        ${I.quran(_isQuran)}
+        <span class="tab-label">Quran</span>
+      </button>
+      <button class="tab-btn" data-tab="create" data-action="open-create-sheet" aria-label="Create">
+        <span class="tab-create-circle">${I.plusCenter(20)}</span>
+      </button>
+      <button class="tab-btn ${_isMsg ? 'active' : ''}" data-tab="messages" data-action="nav" data-route="messages" aria-label="Chats">
+        ${I.msg(_isMsg)}
+        ${mUnread ? `<span class="tab-btn-badge">${mUnread > 99 ? '99+' : mUnread}</span>` : ''}
+        <span class="tab-label">Chats</span>
+      </button>
+      <button class="tab-btn ${_isProf ? 'active' : ''}" data-tab="profile" data-action="nav" data-route="profile-me" aria-label="Profile">
+        ${I.user(_isProf)}
+        <span class="tab-label">Profile</span>
+      </button>`;
   }
 
   // Desktop right discovery rail
@@ -4359,6 +4541,7 @@ function renderMain() {
   }
   switch (state.route) {
     case 'home': return renderHome(stage);
+    case 'quran': return renderQuranPlaceholder(stage);
     case 'explore':
     case 'search': return renderExplore(stage);
     case 'reels': return renderReels(stage);
@@ -4383,7 +4566,7 @@ function renderMain() {
 function renderHome(stage) {
   const me = currentUser();
   const nUnread = unreadNotifCount();
-  const mUnread = unreadMsgCount();
+  const homeTab = state.homeTab || 'feed';
 
   // Group active stories by user
   const stories = activeStories();
@@ -4396,6 +4579,11 @@ function renderHome(stage) {
     .filter(p => p.postType !== 'reel' && canViewPost(p))
     .sort((a, b) => b.createdAt - a.createdAt);
 
+  // Reel posts authorized for current user
+  const visibleReels = state.posts
+    .filter(p => (p.postType === 'reel' || (p.media && p.media[0]?.type === 'video')) && canViewPost(p))
+    .sort((a, b) => b.createdAt - a.createdAt);
+
   stage.innerHTML = `
     <div class="feed-col anim-fade">
       <header class="top-bar glass">
@@ -4404,7 +4592,7 @@ function renderHome(stage) {
           <span class="wordmark" style="font-size:14px;">CARBON</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
-          <button class="tap" data-action="nav" data-route="reels" style="padding:8px;" aria-label="Reels" title="Reels">${I.reels(false)}</button>
+          <button class="tap" data-action="nav" data-route="explore" style="padding:8px;" aria-label="Search" title="Explore & Search">${I.search(19)}</button>
           <button class="tap" data-action="nav" data-route="notifications" style="padding:8px;position:relative;" aria-label="Notifications">
             ${I.bell(false)}
             ${nUnread ? `<span class="dot-badge">${nUnread}</span>` : ''}
@@ -4412,56 +4600,152 @@ function renderHome(stage) {
         </div>
       </header>
 
-      <!-- Stories Row -->
-      <section class="story-row no-scrollbar" aria-label="Stories">
-        <button class="story-bubble tap" data-action="open-story-composer">
-          <div class="story-ring self">
-            <div class="story-ring-inner" style="position:relative;">
-              ${me ? avatarHtml(me, 52) : `<span style="font-size:20px;">+</span>`}
-            </div>
-            <span style="position:absolute;right:-1px;bottom:-1px;width:20px;height:20px;border-radius:999px;background:var(--accent);color:var(--accent-inv);border:2px solid var(--bg-primary);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;">+</span>
+      <!-- Calm Prayer Card (AlAdhan API connects in Step 2) -->
+      <section class="prayer-card" aria-label="Prayer Times">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:36px;height:36px;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-primary);flex-shrink:0;">
+            ${I.crescent(18)}
           </div>
-          <span style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px;">Your story</span>
-        </button>
-        ${storyUserIds.map(uid => {
-          const u = getUser(uid);
-          if (!u) return '';
-          const list = byUser[uid];
-          const allViewed = me && list.every(s => (s.viewedBy || []).includes(me.id));
-          return `
-            <button class="story-bubble tap" data-action="view-story" data-user="${uid}">
-              <div class="story-ring ${allViewed ? 'viewed' : ''}">
-                <div class="story-ring-inner">${avatarHtml(u, 52)}</div>
-              </div>
-              <span style="font-size:11px;color:${allViewed?'var(--text-muted)':'var(--text-primary)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px;">${esc(u.username.split('.')[0])}</span>
-            </button>`;
-        }).join('')}
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--text-primary);">Prayer &amp; Qibla</div>
+            <div style="font-size:11px;color:var(--text-muted);">Live timings &amp; countdown arriving in Step 2</div>
+          </div>
+        </div>
+        <button class="btn-secondary tap" style="padding:7px 12px;font-size:11px;border-radius:999px;white-space:nowrap;" data-action="open-prayer-preview">View</button>
       </section>
 
-      <!-- Guest banner -->
-      ${!me ? `
-        <div style="margin:12px 16px;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--bg-card);display:flex;align-items:center;justify-content:space-between;gap:12px;">
-          <div style="font-size:12px;color:var(--text-secondary);line-height:1.4;">Browsing public feed. Create an account to post, follow, message, and record voice notes.</div>
-          <button class="btn-primary tap" style="padding:8px 14px;font-size:12px;white-space:nowrap;" data-action="prompt-auth">Join</button>
-        </div>
-      ` : ''}
-
-      <!-- Posts Stream -->
-      <div id="feed-stream">
-        ${visiblePosts.map(p => renderPostCard(p)).join('')}
+      <!-- Home Segmented Tabs: Feed | Reels | Duas -->
+      <div class="home-seg" role="tablist" aria-label="Home sections">
+        <button class="home-seg-btn tap ${homeTab==='feed'?'active':''}" role="tab" aria-selected="${homeTab==='feed'}" data-action="set-home-tab" data-tab="feed">Feed</button>
+        <button class="home-seg-btn tap ${homeTab==='reels'?'active':''}" role="tab" aria-selected="${homeTab==='reels'}" data-action="set-home-tab" data-tab="reels">Reels</button>
+        <button class="home-seg-btn tap ${homeTab==='duas'?'active':''}" role="tab" aria-selected="${homeTab==='duas'}" data-action="set-home-tab" data-tab="duas">Duas</button>
       </div>
 
-      ${visiblePosts.length === 0 ? `
-        <div style="text-align:center;padding:64px 24px;color:var(--text-muted);">
-          <div style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:6px;">Your feed is quiet</div>
-          <div style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Follow people you know or publish your first post.</div>
-          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-            <button class="btn-secondary tap" style="padding:10px 18px;font-size:13px;" data-action="nav" data-route="explore">Find people</button>
-            <button class="btn-primary tap" style="padding:10px 18px;font-size:13px;" data-action="open-composer">Create post</button>
+      ${homeTab === 'feed' ? `
+        <!-- Stories Row -->
+        <section class="story-row no-scrollbar" aria-label="Stories">
+          <button class="story-bubble tap" data-action="open-story-composer">
+            <div class="story-ring self">
+              <div class="story-ring-inner" style="position:relative;">
+                ${me ? avatarHtml(me, 52) : `<span style="font-size:20px;">+</span>`}
+              </div>
+              <span style="position:absolute;right:-1px;bottom:-1px;width:20px;height:20px;border-radius:999px;background:var(--accent);color:var(--accent-inv);border:2px solid var(--bg-primary);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;">+</span>
+            </div>
+            <span style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px;">Your story</span>
+          </button>
+          ${storyUserIds.map(uid => {
+            const u = getUser(uid);
+            if (!u) return '';
+            const list = byUser[uid];
+            const allViewed = me && list.every(s => (s.viewedBy || []).includes(me.id));
+            return `
+              <button class="story-bubble tap" data-action="view-story" data-user="${uid}">
+                <div class="story-ring ${allViewed ? 'viewed' : ''}">
+                  <div class="story-ring-inner">${avatarHtml(u, 52)}</div>
+                </div>
+                <span style="font-size:11px;color:${allViewed?'var(--text-muted)':'var(--text-primary)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px;">${esc(u.username.split('.')[0])}</span>
+              </button>`;
+          }).join('')}
+        </section>
+
+        <!-- Guest banner -->
+        ${!me ? `
+          <div style="margin:12px 16px;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--bg-card);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.4;">Browsing public feed. Create an account to share Islamic &amp; nature reflections, follow, and chat.</div>
+            <button class="btn-primary tap" style="padding:8px 14px;font-size:12px;white-space:nowrap;" data-action="prompt-auth">Join</button>
           </div>
+        ` : ''}
+
+        <!-- Posts Stream -->
+        <div id="feed-stream">
+          ${visiblePosts.map(p => renderPostCard(p)).join('')}
         </div>
-      ` : ''}
+
+        ${visiblePosts.length === 0 ? `
+          <div style="text-align:center;padding:64px 24px;color:var(--text-muted);">
+            <div style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:6px;">Your feed is quiet</div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Share an Islamic reminder or calm nature moment.</div>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button class="btn-secondary tap" style="padding:10px 18px;font-size:13px;" data-action="nav" data-route="explore">Find people</button>
+              <button class="btn-primary tap" style="padding:10px 18px;font-size:13px;" data-action="open-create-sheet">Create</button>
+            </div>
+          </div>
+        ` : ''}
+      ` : homeTab === 'reels' ? `
+        <div style="padding:6px 16px 24px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div style="font-size:13px;color:var(--text-secondary);">${visibleReels.length} reel${visibleReels.length===1?'':'s'}</div>
+            <button class="btn-secondary tap" style="padding:7px 14px;font-size:12px;border-radius:999px;" data-action="nav" data-route="reels">Full-screen Reels</button>
+          </div>
+          ${visibleReels.length ? visibleReels.map(p => renderPostCard(p)).join('') : `
+            <div style="text-align:center;padding:56px 24px;border:1px solid var(--border);border-radius:16px;background:var(--bg-card);">
+              <div style="margin-bottom:10px;color:var(--text-primary);">${I.reels(false)}</div>
+              <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:6px;">No reels yet</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:18px;">Share a calm Islamic or nature short video.</div>
+              <button class="btn-primary tap" style="padding:10px 18px;font-size:13px;" data-action="open-create-reel">Upload Reel</button>
+            </div>
+          `}
+        </div>
+      ` : `
+        <div style="margin:8px 16px 24px;text-align:center;padding:56px 24px;border:1px solid var(--border);border-radius:16px;background:var(--bg-card);">
+          <div style="margin-bottom:10px;color:var(--text-primary);">${I.duaHands(false, 28)}</div>
+          <div style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:6px;">Dua Requests</div>
+          <div style="font-size:13px;color:var(--text-secondary);line-height:1.5;max-width:280px;margin:0 auto 18px;">A quiet space to ask for prayers — with an anonymous option enforced by the database. Coming in Step 5.</div>
+          <button class="btn-secondary tap" style="padding:9px 16px;font-size:12px;" data-action="open-create-sheet">Create options</button>
+        </div>
+      `}
     </div>`;
+}
+
+function renderQuranPlaceholder(stage) {
+  stage.innerHTML = `
+    <div class="feed-col anim-fade">
+      <header class="top-bar glass">
+        <div style="display:flex;align-items:center;gap:9px;">
+          ${I.quran(true)}
+          <span class="wordmark" style="font-size:14px;">QURAN</span>
+        </div>
+      </header>
+      <div style="margin:18px 16px;padding:48px 24px;text-align:center;border:1px solid var(--border);border-radius:18px;background:var(--bg-card);">
+        <div style="margin-bottom:12px;color:var(--text-primary);">${I.quran(false)}</div>
+        <div style="font-size:17px;font-weight:700;color:var(--text-primary);margin-bottom:8px;">Quran &amp; Khatm Circles</div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.55;max-width:300px;margin:0 auto;">
+          Surah list, reader, bookmarks, and daily ayah reflections will connect to the free AlQuran Cloud API in Step 3. Shared 30-juz Khatm Circles arrive in Step 4.
+        </div>
+      </div>
+    </div>`;
+}
+
+function openCreateSheet() {
+  openModal('Create', `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="font-size:12px;color:var(--text-secondary);text-align:center;">
+        Please share only calm Islamic and nature content.
+      </div>
+      <div class="create-sheet-grid">
+        <button type="button" class="create-sheet-item tap" data-action="create-choice-post">
+          ${I.image()}
+          <div style="font-size:14px;font-weight:700;">Post</div>
+          <div style="font-size:11px;color:var(--text-muted);">Photo or reflection</div>
+        </button>
+        <button type="button" class="create-sheet-item tap" data-action="create-choice-reel">
+          ${I.reels(false)}
+          <div style="font-size:14px;font-weight:700;">Reel</div>
+          <div style="font-size:11px;color:var(--text-muted);">Short video</div>
+        </button>
+        <button type="button" class="create-sheet-item tap" data-action="create-choice-dua">
+          ${I.duaHands(false, 22)}
+          <div style="font-size:14px;font-weight:700;">Dua Request</div>
+          <div style="font-size:11px;color:var(--text-muted);">Ask for prayers</div>
+        </button>
+        <button type="button" class="create-sheet-item tap" data-action="create-choice-hadith">
+          ${I.hadithScroll(22)}
+          <div style="font-size:14px;font-weight:700;">Hadith</div>
+          <div style="font-size:11px;color:var(--text-muted);">With source &amp; grade</div>
+        </button>
+      </div>
+    </div>
+  `);
 }
 
 function renderPostCard(p) {
@@ -6001,7 +6285,7 @@ function openComposer(existingDraft = null) {
             </div>
           `:''}
           ${composerDraft.media.length > 1 ? `<div style="font-size:11px;color:var(--text-muted);">${composerDraft.media.length} items selected (carousel)</div>` : ''}
-        ` : `<div style="padding:18px;border:1px dashed var(--border);border-radius:14px;text-align:center;font-size:12px;color:var(--text-muted);">Add photos/videos or write a text-only post below.</div>`}
+        ` : `<div style="padding:18px;border:1px dashed var(--border);border-radius:14px;text-align:center;font-size:12px;color:var(--text-muted);">Add Islamic or nature photos/videos, or write a calm reflection below.</div>`}
         <textarea id="comp-cap" class="field-input" rows="3" maxlength="2200" placeholder="Write a caption...">${esc(composerDraft.caption)}</textarea>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <input id="comp-loc" class="field-input" placeholder="Location (optional)" value="${esc(composerDraft.location)}" />
@@ -6600,6 +6884,27 @@ document.addEventListener('click', (e) => {
   if (act === 'open-follow-list') { state.activeProfileId = el.dataset.id; state.route = el.dataset.kind; renderApp(); return; }
   if (act === 'set-profile-tab') { state.profileTab = el.dataset.tab; renderMain(); return; }
   if (act === 'open-composer') { openComposer(); return; }
+  if (act === 'open-create-sheet') { openCreateSheet(); return; }
+  if (act === 'set-home-tab') { state.homeTab = el.dataset.tab; renderMain(); return; }
+  if (act === 'open-prayer-preview') { toast('Prayer times & Qibla compass arrive in Step 2', 'info'); return; }
+  if (act === 'open-create-reel' || act === 'create-choice-reel') {
+    closeModal();
+    openComposer();
+    setTimeout(() => {
+      const vidInput = document.getElementById('comp-vid-cam') || document.getElementById('comp-files');
+      if (vidInput) vidInput.click();
+    }, 180);
+    return;
+  }
+  if (act === 'create-choice-post') { closeModal(); openComposer(); return; }
+  if (act === 'create-choice-dua') {
+    openModal('Dua Request', `<div style="padding:20px 6px;text-align:center;color:var(--text-secondary);font-size:13px;line-height:1.55;">Anonymous-safe Dua Requests (with database-enforced privacy and private Ameen counts) will be added in <strong style="color:var(--text-primary);">Step 5</strong>.</div>`);
+    return;
+  }
+  if (act === 'create-choice-hadith') {
+    openModal('Hadith Post', `<div style="padding:20px 6px;text-align:center;color:var(--text-secondary);font-size:13px;line-height:1.55;">Hadith posts with required collection, number, grade, and moderator verification will be added in <strong style="color:var(--text-primary);">Step 7</strong>.</div>`);
+    return;
+  }
   if (act === 'open-story-composer') { openStoryComposer(); return; }
   if (act === 'view-story') { openStoryViewer(el.dataset.user); return; }
   if (act === 'toggle-reels-mute') { reelsMuted = !reelsMuted; applyReelsMuteToAll(); return; }
@@ -8914,7 +9219,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '4.9.8';
+const CARBON_APP_VERSION = '4.9.9';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -10638,6 +10943,7 @@ window.addEventListener('DOMContentLoaded', () => {
       root.style.setProperty('--vv-height', vv.height + 'px');
       root.style.setProperty('--vv-offset-top', (vv.offsetTop || 0) + 'px');
       root.style.setProperty('--kb-safe-bottom', kbOpen ? '0px' : 'env(safe-area-inset-bottom, 0px)');
+      document.body.classList.toggle('kb-open-in-chat', kbOpen && (document.body.classList.contains('in-chat-thread') || state.route === 'messages'));
       if (document.body.classList.contains('in-chat-thread')) {
         const sc = document.getElementById('chat-scroll');
         if (sc) requestAnimationFrame(() => { sc.scrollTop = sc.scrollHeight; });
