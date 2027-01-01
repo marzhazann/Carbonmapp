@@ -1,4 +1,4 @@
 {
-  "version": "6.6.0",
+  "version": "6.7.0",
   "notes": "Added flowing white SVG wave ribbon inside bottom tab bar, turned comments OFF by default with Settings -> Privacy & Safety toggle, enforced opposite-gender sticker-only commenting on posts, and added smooth transition effects."
 }

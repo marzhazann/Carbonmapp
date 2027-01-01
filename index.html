@@ -10990,7 +10990,23 @@ let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
 
+function isNewerCarbonVersion(remoteVersion, currentVersion) {
+  if (!remoteVersion || !currentVersion) return false;
+  const parse = (v) => String(v).trim().replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const r = parse(remoteVersion);
+  const c = parse(currentVersion);
+  const len = Math.max(r.length, c.length);
+  for (let i = 0; i < len; i++) {
+    const rv = r[i] || 0;
+    const cv = c[i] || 0;
+    if (rv > cv) return true;
+    if (rv < cv) return false;
+  }
+  return false;
+}
+
 function showCarbonUpdateBanner(newVersion, notes) {
+  if (newVersion && !isNewerCarbonVersion(newVersion, CARBON_APP_VERSION)) return;
   if (_updateBannerDismissed && !newVersion) return;
   if (document.getElementById('carbon-update-banner')) return;
   const bar = document.createElement('div');
@@ -11019,22 +11035,25 @@ function showCarbonUpdateBanner(newVersion, notes) {
     try {
       // Preserve all user data (state, IndexedDB, Supabase session); only refresh app shell caches
       if (typeof saveState === 'function') saveState();
-      if (_waitingSw) {
-        _waitingSw.postMessage({ type: 'SKIP_WAITING' });
-      }
       if ('caches' in window) {
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => caches.delete(k)));
       }
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.update().catch(() => {})));
-      }
       if (newVersion) {
         try { localStorage.setItem('carbon_last_seen_version', newVersion); } catch (_) {}
       }
+      if (_waitingSw) {
+        _waitingSw.postMessage({ type: 'SKIP_WAITING' });
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      } else if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update().catch(() => {})));
+      }
     } catch (_) {}
-    window.location.reload();
+    if (!_swReloading) {
+      _swReloading = true;
+      window.location.reload();
+    }
   });
 }
 
@@ -11046,11 +11065,15 @@ async function checkForCarbonUpdate(manual = false) {
       return;
     }
     const info = await res.json();
-    if (info?.version && info.version !== CARBON_APP_VERSION) {
+    if (info?.version && isNewerCarbonVersion(info.version, CARBON_APP_VERSION)) {
       _updateBannerDismissed = false;
       showCarbonUpdateBanner(info.version, info.notes);
-    } else if (manual) {
-      toast('You are up to date (v' + CARBON_APP_VERSION + ')', 'success');
+    } else {
+      const existingBanner = document.getElementById('carbon-update-banner');
+      if (existingBanner && !_waitingSw) existingBanner.remove();
+      if (manual) {
+        toast('You are up to date (v' + CARBON_APP_VERSION + ')', 'success');
+      }
     }
   } catch (_) {
     if (manual) toast('Could not check for updates right now.', 'error');
