@@ -3914,7 +3914,8 @@ function renderProfile(stage, targetId) {
   const blocked = me && state.blocks.some(b => b.blockerId === me.id && b.blockedId === user.id);
   const rel = me ? followRecord(me.id, user.id) : null;
   const canSeeContent = isMe || canViewUser(user.id);
-  const userPosts = canSeeContent ? state.posts.filter(p => p.userId === user.id).sort((a,b) => b.createdAt - a.createdAt) : [];
+  const _allPosts = (typeof getSupabaseClient === 'function' && getSupabaseClient() && typeof sbPosts !== 'undefined' && Array.isArray(sbPosts)) ? sbPosts : state.posts;
+  const userPosts = canSeeContent ? _allPosts.filter(p => p.userId === user.id).sort((a,b) => b.createdAt - a.createdAt) : [];
   const followersCount = state.follows.filter(f => f.followingId === user.id && f.status === 'accepted').length;
   const followingCount = state.follows.filter(f => f.followerId === user.id && f.status === 'accepted').length;
   const joinedStr = new Date(user.joinedAt || Date.now()).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
@@ -5205,6 +5206,9 @@ function openComposer(existingDraft = null) {
           let storagePath = '';
           const firstMedia = composerDraft.media[0];
           if (firstMedia && firstMedia.type === 'image' && firstMedia.url) {
+            if (firstMedia.url.startsWith('file:') || firstMedia.url.startsWith('blob:')) {
+              throw new Error('Please choose a photo from your device gallery to upload.');
+            }
             const up = await sbUploadImage(firstMedia.url, authUser.id);
             imageUrl = up.publicUrl;
             storagePath = up.storagePath;
@@ -6925,10 +6929,11 @@ async function sbUploadImage(dataUrl, userId) {
   const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
   const storagePath = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error: upErr } = await sb.storage
-    .from('post-images')
+    .from('posts')
     .upload(storagePath, blob, { contentType: mime, upsert: false });
   if (upErr) throw new Error(`Image upload failed: ${upErr.message}`);
-  const { data: pubData } = sb.storage.from('post-images').getPublicUrl(storagePath);
+  const { data: pubData } = sb.storage.from('posts').getPublicUrl(storagePath);
+  if (!pubData?.publicUrl) throw new Error('Could not get public URL for uploaded image.');
   return { publicUrl: pubData.publicUrl, storagePath };
 }
 
@@ -7018,11 +7023,14 @@ async function sbFetchPosts(silent = false) {
         isSupabasePost: true
       };
     });
+    // Keep state.posts in sync so Profile, Explore, and Search always see the latest Supabase posts
+    state.posts = sbPosts.slice();
   } catch (ex) {
     sbPostsError = ex?.message || 'Failed to load posts from Supabase.';
+    toast('Could not load posts: ' + sbPostsError, 'error');
   } finally {
     sbLoadingPosts = false;
-    if (state.route === 'home') renderMain();
+    if (state.route === 'home' || state.route === 'profile' || state.route === 'explore') renderMain();
   }
 }
 
@@ -7032,10 +7040,14 @@ async function sbDeletePost(postId, storagePath) {
   try {
     const { error } = await sb.from('posts').delete().eq('id', postId);
     if (error) throw error;
+    const deletedPost = sbPosts.find(p => p.id === postId);
+    const imgUrl = deletedPost?.media?.[0]?.url || '';
+    const bucket = imgUrl.includes('/object/public/post-images/') ? 'post-images' : 'posts';
     if (storagePath) {
-      await sb.storage.from('post-images').remove([storagePath]).catch(() => {});
+      await sb.storage.from(bucket).remove([storagePath]).catch(() => {});
     }
     sbPosts = sbPosts.filter(p => p.id !== postId);
+    state.posts = sbPosts.slice();
     toast('Post deleted', 'success');
     renderMain();
   } catch (ex) {
