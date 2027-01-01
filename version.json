@@ -1,4 +1,4 @@
 {
-  "version": "4.8.5",
-  "notes": "Part 4: comment counts, clickable commenter profiles, post-owner comment deletion, realtime comments, Supabase reports, and server-side block enforcement."
+  "version": "4.8.6",
+  "notes": "Part 5: share posts & reels into chat with multi-select panel, optional note, rich cards, and deleted fallback."
 }
