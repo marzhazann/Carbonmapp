@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carbon-pwa-v6.8.0';
+const CACHE_NAME = 'carbon-pwa-v6.9.2';
 const MEDIA_CACHE = 'carbon-media-v1';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './prayer-lock-orb.gif'];
 
@@ -93,5 +93,17 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(() => caches.match(event.request).then((r) => r || caches.match('./index.html')))
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./');
+    })
   );
 });

@@ -5105,6 +5105,465 @@ html.cpl-locked #splash {
 }
 #carbon-loc-banner .clb-allow { background: #000000; color: #FFFFFF; }
 #carbon-loc-banner .clb-skip { background: #FFFFFF; color: #000000; }
+
+/* === CARBON v6.9.0 — WHITE/BLACK WAVE PRAYER CARD & NOTIFICATION PROMPT === */
+#home-prayer-card,
+html[data-theme="dark"] #home-prayer-card,
+html[data-theme="oled"] #home-prayer-card,
+html[data-theme="graphite"] #home-prayer-card,
+html[data-theme="light"] #home-prayer-card {
+  position: relative !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 13px 14px !important;
+  border-radius: 22px !important;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F4F5F7 52%, #FFFFFF 100%) !important;
+  color: #000000 !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  isolation: isolate;
+}
+#home-prayer-card .hp-wave-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+}
+@keyframes hpWaveFlow {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes hpWaveFlowSlow {
+  0%   { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes hpShimmerSweep {
+  0%   { transform: translate3d(-120%, 0, 0) skewX(-18deg); opacity: 0; }
+  30%  { opacity: 0.65; }
+  65%  { opacity: 0.35; }
+  100% { transform: translate3d(260%, 0, 0) skewX(-18deg); opacity: 0; }
+}
+#home-prayer-card .hp-wave-svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  will-change: transform;
+  animation: hpWaveFlow 9s linear infinite;
+}
+#home-prayer-card .hp-wave-svg-back {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 200%;
+  height: 92%;
+  opacity: 0.72;
+  will-change: transform;
+  animation: hpWaveFlowSlow 13.5s linear infinite;
+}
+#home-prayer-card .hp-shimmer {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 38%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.65) 50%, transparent 100%);
+  animation: hpShimmerSweep 6.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  pointer-events: none;
+}
+#home-prayer-card .hp-left,
+#home-prayer-card .hp-right {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+#home-prayer-card .hp-left {
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+#home-prayer-card .hp-right {
+  gap: 8px;
+  flex-shrink: 0;
+}
+#home-prayer-card .hp-icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: rgba(0, 0, 0, 0.055);
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000000;
+  flex-shrink: 0;
+}
+#home-prayer-card .hp-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#home-prayer-card #hp-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #000000 !important;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.01em;
+}
+#home-prayer-card #hp-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.68) !important;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home-prayer-card .prayer-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #000000 !important;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.12);
+  margin-right: 6px;
+  vertical-align: middle;
+  transform: translateY(-1px);
+  animation: carbonPulseDot 1.9s ease-in-out infinite;
+}
+#home-prayer-card #hp-countdown {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #000000 !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+#home-prayer-card .hp-open-btn {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #000000 !important;
+  padding: 8px 12px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18) !important;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease !important;
+}
+#home-prayer-card .hp-open-btn:active {
+  transform: scale(0.94) !important;
+}
+@media (max-width: 380px) {
+  #home-prayer-card {
+    padding: 12px 11px !important;
+    gap: 8px !important;
+  }
+  #home-prayer-card .hp-icon-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+  #home-prayer-card #hp-title { font-size: 12.2px; }
+  #home-prayer-card #hp-countdown { font-size: 10.5px; }
+  #home-prayer-card .hp-open-btn { padding: 7px 10px !important; font-size: 11px !important; }
+}
+
+
+/* === CARBON v6.9.1 — SIMPLE, CLEAN HOME UI & NON-BLOCKING TOASTS === */
+#toast-stack {
+  top: auto !important;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  align-items: center !important;
+  pointer-events: none !important;
+  z-index: 980 !important;
+}
+#toast-stack .toast {
+  max-width: min(92vw, 360px) !important;
+  text-align: center !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+}
+.home-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 2px 14px 4px;
+}
+.hq-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, border-color 0.18s ease;
+}
+.hq-btn:active {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.11);
+}
+.hq-btn .hq-ico {
+  font-size: 16px;
+  line-height: 1;
+}
+html[data-theme="light"] .hq-btn {
+  background: #FFFFFF;
+  border-color: rgba(0, 0, 0, 0.09);
+  color: #000000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+#home-prayer-card {
+  margin: 4px 14px 6px !important;
+}
+.home-seg {
+  margin: 6px 14px 8px !important;
+}
+#home-filter-btn-wrap {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 0 16px 4px !important;
+}
+#home-filter-btn-wrap .home-stories-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+
+/* === CARBON v6.9.2 — CLEAN POLISH, ALIGNED GRID & SMOOTH 60FPS ANIMATIONS === */
+@keyframes carbonStageFade {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes carbonFloatMoon {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50%      { transform: translate3d(0, -1.8px, 0) rotate(-6deg); }
+}
+@keyframes carbonToastPop {
+  0%   { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.94); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes carbonSheetSpring {
+  0%   { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes carbonSoftGlow {
+  0%, 100% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), 0 0 0 0 rgba(255, 255, 255, 0.08), inset 0 1px 0 #FFFFFF; }
+  50%      { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34), 0 0 0 4px rgba(255, 255, 255, 0), inset 0 1px 0 #FFFFFF; }
+}
+
+/* Smooth safe-area bottom cushion so content never hides behind the bottom nav */
+#main-stage,
+.main-stage,
+main.stage {
+  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+  scroll-padding-bottom: 112px;
+}
+
+/* Harmonized aligned edges on Home */
+#home-prayer-card {
+  margin: 4px 14px 8px !important;
+  animation: carbonStageFade 0.38s cubic-bezier(0.22, 1, 0.36, 1) both, carbonSoftGlow 4.8s ease-in-out infinite !important;
+}
+#home-prayer-card .hp-icon-box svg {
+  animation: carbonFloatMoon 3.6s ease-in-out infinite;
+  transform-origin: center;
+}
+.home-quick-grid {
+  padding: 0 14px 6px !important;
+  animation: carbonStageFade 0.42s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hq-btn {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease !important;
+}
+.hq-btn:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+.home-seg {
+  margin: 4px 14px 8px !important;
+  animation: carbonStageFade 0.44s 0.09s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.story-row {
+  animation: carbonStageFade 0.46s 0.13s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.story-bubble button {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.story-bubble button:active {
+  transform: scale(0.92);
+}
+
+/* Smooth spring entrance for toasts & modals */
+#toast-stack .toast {
+  animation: carbonToastPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.modal-sheet {
+  animation: carbonSheetSpring 0.3s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* Clean crisp button micro-interactions */
+.btn-primary,
+.btn-secondary {
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity 0.16s ease,
+              box-shadow 0.2s ease !important;
+}
+.btn-primary:active,
+.btn-secondary:active {
+  transform: scale(0.95) !important;
+}
+
+/* Crisp empty state & card fade-in */
+.post-card {
+  animation: carbonStageFade 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+.empty-state {
+  animation: carbonStageFade 0.48s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth subtle scrollbars & accessible focus ring */
+:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #home-prayer-card,
+  #home-prayer-card .hp-icon-box svg,
+  .home-quick-grid,
+  .home-seg,
+  .story-row,
+  .post-card,
+  .empty-state,
+  .modal-sheet,
+  #toast-stack .toast {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Smooth Notification Permission Prompt Banner */
+#carbon-notif-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  max-width: 460px;
+  margin: 0 auto;
+  z-index: 955;
+  background: #FFFFFF;
+  color: #000000;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 18px;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
+  animation: cplFadeZoomIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+#carbon-notif-banner.cnb-hiding {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.98);
+  pointer-events: none;
+}
+#carbon-notif-banner .cnb-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #000000;
+}
+#carbon-notif-banner .cnb-text {
+  font-size: 11.8px;
+  line-height: 1.35;
+  color: rgba(0, 0, 0, 0.72);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#carbon-notif-banner .cnb-text strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #000000;
+  margin-bottom: 1px;
+}
+#carbon-notif-banner .cnb-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#carbon-notif-banner button {
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #000000;
+  white-space: nowrap;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+#carbon-notif-banner button:active { transform: scale(0.94); }
+#carbon-notif-banner .cnb-allow { background: #000000; color: #FFFFFF; }
+#carbon-notif-banner .cnb-deny  { background: #FFFFFF; color: #000000; }
+@media (max-width: 400px) {
+  #carbon-notif-banner {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+  #carbon-notif-banner .cnb-actions {
+    width: 100%;
+    justify-content: flex-end;
+    margin-top: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #home-prayer-card .hp-wave-svg,
+  #home-prayer-card .hp-wave-svg-back,
+  #home-prayer-card .hp-shimmer {
+    animation: none !important;
+  }
+}
 </style>
 <script id="carbon-prayer-lock-prerender">
 /* =====================================================================
@@ -5127,6 +5586,7 @@ html.cpl-locked #splash {
   var SERVER_OFFSET_KEY = 'carbon_server_time_offset_v1';
   var DEV_LOCK_KEY = 'carbon_prayer_lock_dev_v1';
   var LOC_ASKED_KEY = 'carbon_prayer_loc_asked_v1';
+  var LIVE_API_KEY = 'carbon_live_prayer_api_v1';
   var DEFAULT_FALLBACK = { city: 'Colombo', country: 'Sri Lanka', lat: 6.9271, lng: 79.8612, method: 1, school: 0 };
   var PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
   var SUPABASE_HOST = 'smnkeirtheqgmrnthkiz.supabase.co';
@@ -5207,7 +5667,9 @@ html.cpl-locked #splash {
   }
   function saveServerOffset(serverMs, source) {
     if (!isFinite(serverMs) || serverMs < 1577836800000) return;
-    _serverState.offsetMs = Math.round(serverMs - Date.now());
+    var nextOffset = Math.round(serverMs - Date.now());
+    if (Math.abs(nextOffset) > 36 * 3600 * 1000) return;
+    _serverState.offsetMs = nextOffset;
     _serverState.syncedAtMs = Date.now();
     _serverState.source = source || 'server';
     try { localStorage.setItem(SERVER_OFFSET_KEY, JSON.stringify(_serverState)); } catch (_) {}
@@ -5329,6 +5791,36 @@ html.cpl-locked #splash {
     var y = dateObj.getFullYear();
     var m = dateObj.getMonth() + 1;
     var day = dateObj.getDate();
+
+    // 0. Prefer verified live AlAdhan API timings for today when location/method/school match
+    try {
+      var liveRaw = JSON.parse(localStorage.getItem(LIVE_API_KEY) || 'null');
+      var dateKey = y + '-' + String(m).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      var locKey = dateKey + '|' + Number(lat).toFixed(2) + '|' + Number(lng).toFixed(2) + '|' + Number(methodId) + '|' + (Number(school) === 1 ? 1 : 0);
+      if (liveRaw && liveRaw.key === locKey && liveRaw.timings && liveRaw.timings.Fajr && liveRaw.timings.Asr && liveRaw.timings.Maghrib && liveRaw.timings.Isha) {
+        function parseLiveHHMM(str, adjMin) {
+          var clean = String(str || '').trim().split(' ')[0];
+          var parts = clean.split(':');
+          var hh = Number(parts[0]), mm = Number(parts[1]);
+          if (!isFinite(hh) || !isFinite(mm)) return null;
+          var dt = new Date(y, m - 1, day, hh, mm, 0, 0);
+          if (adjMin) dt.setMinutes(dt.getMinutes() + (Number(adjMin) || 0));
+          return dt;
+        }
+        var liveOut = {
+          Fajr: parseLiveHHMM(liveRaw.timings.Fajr, adj.Fajr),
+          Sunrise: parseLiveHHMM(liveRaw.timings.Sunrise, 0),
+          Dhuhr: parseLiveHHMM(liveRaw.timings.Dhuhr, adj.Dhuhr),
+          Asr: parseLiveHHMM(liveRaw.timings.Asr, adj.Asr),
+          Maghrib: parseLiveHHMM(liveRaw.timings.Maghrib, adj.Maghrib),
+          Isha: parseLiveHHMM(liveRaw.timings.Isha, adj.Isha),
+          engine: 'aladhan-live'
+        };
+        if (liveOut.Fajr && liveOut.Dhuhr && liveOut.Asr && liveOut.Maghrib && liveOut.Isha) {
+          return liveOut;
+        }
+      }
+    } catch (_) {}
 
     // 1. Prefer official window.adhan library when loaded
     if (window.adhan && typeof window.adhan.PrayerTimes === 'function' && window.adhan.Coordinates) {
@@ -5556,7 +6048,7 @@ html.cpl-locked #splash {
   }
 
   function setAppInert(locked) {
-    var ids = ['app-shell', 'auth-root', 'modal-root', 'bottom-nav', 'toast-stack', 'carbon-loc-banner'];
+    var ids = ['app-shell', 'auth-root', 'modal-root', 'bottom-nav', 'toast-stack', 'carbon-loc-banner', 'carbon-notif-banner'];
     ids.forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
@@ -5973,13 +6465,27 @@ function toast(msg, kind = 'normal') {
   if (kind !== 'error' && kind !== 'prayer-force' && typeof isInPrayerMuteWindow === 'function' && isInPrayerMuteWindow()) return;
   const stack = document.getElementById('toast-stack');
   if (!stack) return;
+  const text = String(msg || '');
+  // Prevent duplicate stacked toasts with the exact same message
+  const existing = Array.from(stack.querySelectorAll('.toast'));
+  if (existing.some(t => t.textContent === text && t.dataset.closing !== '1')) return;
+  // Cap visible toasts to 2 so they never cover the prayer card
+  while (stack.children.length >= 2) {
+    stack.removeChild(stack.firstElementChild);
+  }
   const el = document.createElement('div');
   el.className = 'toast';
-  el.textContent = msg;
+  el.textContent = text;
   stack.appendChild(el);
   if (kind === 'error') haptic('error');
   else if (kind === 'success') haptic('success');
-  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-6px)'; el.style.transition = '0.2s ease'; setTimeout(() => el.remove(), 220); }, 2500);
+  setTimeout(() => {
+    el.dataset.closing = '1';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-6px)';
+    el.style.transition = '0.2s ease';
+    setTimeout(() => el.remove(), 220);
+  }, 2400);
 }
 
 function copyText(text, label = 'Link copied') {
@@ -6434,7 +6940,7 @@ function renderAuth() {
             <input type="hidden" id="reg-gender" name="gender" value="" required />
             <div id="reg-gender-group" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
               <button type="button" class="tap reg-gender-btn" data-gender="male" style="padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.15s;">
-                <span>👨</span><span>Man</span>
+                <span>👨</span><span>Men</span>
               </button>
               <button type="button" class="tap reg-gender-btn" data-gender="female" style="padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.15s;">
                 <span>👩</span><span>Woman</span>
@@ -7118,30 +7624,64 @@ function renderHome(stage) {
         </div>
       </header>
 
-      <!-- Live Prayer Card (AlAdhan API) -->
+      <!-- Live Prayer Card (White/Black with smooth wave effect + Real-Time AlAdhan API) -->
       <section id="home-prayer-card" class="prayer-card" aria-label="Prayer Times">
-        <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-          <div style="width:38px;height:38px;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-primary);flex-shrink:0;">
+        <span class="hp-wave-wrap" aria-hidden="true">
+          <svg class="hp-wave-svg-back" viewBox="0 0 1200 72" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,44 C110,20 220,62 330,38 C440,14 520,58 600,44 C710,20 820,62 930,38 C1040,14 1120,58 1200,44 L1200,72 L0,72 Z" fill="rgba(0,0,0,0.042)"/>
+            <path d="M0,44 C110,20 220,62 330,38 C440,14 520,58 600,44 C710,20 820,62 930,38 C1040,14 1120,58 1200,44" fill="none" stroke="rgba(0,0,0,0.09)" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <svg class="hp-wave-svg" viewBox="0 0 1200 72" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hpWaveFill" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(0,0,0,0.025)"/>
+                <stop offset="28%" stop-color="rgba(0,0,0,0.075)"/>
+                <stop offset="52%" stop-color="rgba(0,0,0,0.035)"/>
+                <stop offset="78%" stop-color="rgba(0,0,0,0.085)"/>
+                <stop offset="100%" stop-color="rgba(0,0,0,0.025)"/>
+              </linearGradient>
+              <linearGradient id="hpWaveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(0,0,0,0.06)"/>
+                <stop offset="30%" stop-color="rgba(0,0,0,0.22)"/>
+                <stop offset="55%" stop-color="rgba(0,0,0,0.09)"/>
+                <stop offset="82%" stop-color="rgba(0,0,0,0.20)"/>
+                <stop offset="100%" stop-color="rgba(0,0,0,0.06)"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,48 C100,24 210,64 320,40 C420,18 510,58 600,48 C700,24 810,64 920,40 C1020,18 1110,58 1200,48 L1200,72 L0,72 Z" fill="url(#hpWaveFill)"/>
+            <path d="M0,50 C120,28 220,62 340,38 C440,18 520,56 600,50 C720,28 820,62 940,38 C1040,18 1120,56 1200,50" fill="none" stroke="url(#hpWaveStroke)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="hp-shimmer"></span>
+        </span>
+        <div class="hp-left">
+          <div class="hp-icon-box">
             ${I.crescent(18)}
           </div>
-          <div style="min-width:0;">
-            <div id="hp-title" style="font-size:13px;font-weight:700;color:var(--text-primary);">Prayer &amp; Qibla</div>
-            <div id="hp-sub" style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Tap to set location or city</div>
+          <div class="hp-text">
+            <div id="hp-title">Prayer &amp; Qibla</div>
+            <div id="hp-sub">Loading live times…</div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <span id="hp-countdown" style="font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;"></span>
-          <button class="btn-secondary tap" style="padding:8px 12px;font-size:11.5px;font-weight:700;border-radius:999px;white-space:nowrap;" data-action="open-prayer-modal">Prayer times</button>
+        <div class="hp-right">
+          <span id="hp-countdown"></span>
+          <button type="button" class="hp-open-btn tap" data-action="open-prayer-modal">Prayer times</button>
         </div>
       </section>
 
-      <!-- Quick links to Community & Fiqh -->
-      <div class="quick-chips no-scrollbar">
-        <button class="quick-chip tap" data-action="nav" data-route="worship">Daily Worship</button>
-        <button class="quick-chip tap" data-action="nav" data-route="ramadan">Ramadan &amp; Zakat</button>
-        <button class="quick-chip tap" data-action="nav" data-route="community">Community &amp; Mosques</button>
-        <button class="quick-chip tap" data-action="nav" data-route="fiqh">Fiqh Q&amp;A</button>
-        <button class="quick-chip tap" data-action="open-prayer-modal">Qibla Compass</button>
+      <!-- Clean 4-button Home Quick Actions (simple, balanced, zero clipping) -->
+      <div class="home-quick-grid" aria-label="Quick actions">
+        <button type="button" class="hq-btn tap" data-action="nav" data-route="worship">
+          <span class="hq-ico">📿</span><span>Worship</span>
+        </button>
+        <button type="button" class="hq-btn tap" data-action="nav" data-route="ramadan">
+          <span class="hq-ico">🌙</span><span>Ramadan</span>
+        </button>
+        <button type="button" class="hq-btn tap" data-action="nav" data-route="community">
+          <span class="hq-ico">🕌</span><span>Community</span>
+        </button>
+        <button type="button" class="hq-btn tap" data-action="open-prayer-modal">
+          <span class="hq-ico">🧭</span><span>Qibla</span>
+        </button>
       </div>
 
       <!-- Home Segmented Tabs: Feed | Reels | Duas -->
@@ -8146,7 +8686,7 @@ function renderMessages(stage) {
           const msgs = state.messages.filter(m => m.conversationId === c.id && isRealMessage(m)).sort((a,b) => b.createdAt - a.createdAt);
           const last = msgs[0];
           const unread = msgs.filter(m => m.senderId !== me.id && !m.readAt).length;
-          const preview = !last ? 'Say hello' : last.type === 'voice' ? '🎤 Voice message' : last.type === 'image' ? '📷 Photo' : last.content;
+          const preview = !last ? 'Assalamu Alaikum' : last.type === 'voice' ? '🎤 Voice message' : last.type === 'image' ? '📷 Photo' : last.content;
           return `
             <button class="tap" data-action="open-chat" data-id="${c.id}" style="width:100%;display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border-subtle);background:${activeConv?.id===c.id?'var(--bg-card)':'transparent'};text-align:left;">
               <div style="position:relative;">${avatarHtml(other, 46)}${other?.isOnline?`<span class="online-dot"></span>`:''}</div>
@@ -8725,7 +9265,7 @@ function renderPrivacy(stage) {
             </div>
             <select id="priv-gender" class="field-input" style="width:auto;padding:6px 10px;font-size:13px;">
               <option value="" ${!me.gender?'selected':''} disabled>Select...</option>
-              <option value="male" ${me.gender==='male'?'selected':''}>Man</option>
+              <option value="male" ${me.gender==='male'?'selected':''}>Men</option>
               <option value="female" ${me.gender==='female'?'selected':''}>Woman</option>
             </select>
           </div>
@@ -10220,7 +10760,7 @@ renderMessages = function(stage) {
           const title = isGrp ? (c.groupName || 'Group Chat') : (other?.displayName || 'User');
           const verified = !isGrp && other?.isVerified;
           const lastSender = last && isGrp && last.senderId !== me.id ? (getUser(last.senderId)?.displayName?.split(' ')[0] + ': ') : '';
-          const preview = !last ? 'Say hello' : last.type === 'voice' ? `${lastSender}🎤 Voice message (${formatDuration(last.duration||0)})` : last.type === 'image' || last.type === 'media-stack' ? `${lastSender}📷 Photo` : last.type === 'shared_post' ? `${lastSender}${(() => { try { const d = JSON.parse(last.content || '{}'); return d.isReel ? '🎬 Shared a reel' : '↗ Shared a post'; } catch (_) { return '↗ Shared a post'; } })()}` : `${lastSender}${last.content}`;
+          const preview = !last ? 'Assalamu Alaikum' : last.type === 'voice' ? `${lastSender}🎤 Voice message (${formatDuration(last.duration||0)})` : last.type === 'image' || last.type === 'media-stack' ? `${lastSender}📷 Photo` : last.type === 'shared_post' ? `${lastSender}${(() => { try { const d = JSON.parse(last.content || '{}'); return d.isReel ? '🎬 Shared a reel' : '↗ Shared a post'; } catch (_) { return '↗ Shared a post'; } })()}` : `${lastSender}${last.content}`;
           const avHtml = isGrp
             ? `<div style="width:50px;height:50px;border-radius:999px;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center;color:#FFF;font-weight:700;font-size:18px;border:1px solid rgba(255,255,255,0.2);">${esc((title[0]||'G').toUpperCase())}</div>`
             : `${avatarHtml(other, 50)}<span class="online-green-dot" data-presence-dot="${esc(otherId)}" style="display:${isUserOnline(otherId) ? 'block' : 'none'};"></span>`;
@@ -11942,7 +12482,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '6.8.0';
+const CARBON_APP_VERSION = '6.9.2';
 
 /* =========================================================
    CLOUD SETTINGS SYNC (Supabase user_settings table)
@@ -14842,7 +15382,7 @@ function openMessageLongPressSheet(msgId, convId) {
 }
 
 // Wrap renderMessages to apply carbon-fibre background, glass cards, sliding pill highlight,
-// swipe-to-pin/mute/delete, "Say hello 👋", mic->send swap, "↓ New message", and typing dots
+// swipe-to-pin/mute/delete, "Assalamu Alaikum", mic->send swap, "↓ New message", and typing dots
 const _p7PrevRenderMessages = typeof renderMessages === 'function' ? renderMessages : null;
 if (_p7PrevRenderMessages) {
   renderMessages = function(stage) {
@@ -14927,7 +15467,7 @@ if (_p7PrevRenderMessages) {
       });
     });
 
-    // Inside open chat thread: polish bubbles, typing indicator, "Say hello 👋", reply bar, mic->send, "↓ New message"
+    // Inside open chat thread: polish bubbles, typing indicator, "Assalamu Alaikum", reply bar, mic->send, "↓ New message"
     const scroll = document.getElementById('chat-scroll');
     const inp = document.getElementById('chat-text-input');
     const sendBtn = document.getElementById('chat-send-btn');
@@ -14937,17 +15477,17 @@ if (_p7PrevRenderMessages) {
     if (scroll && convId) {
       scroll.classList.add('carbon-weave-bg');
 
-      // Empty chat -> "Say hello 👋" wave button
+      // Empty chat -> "Assalamu Alaikum" greeting button
       const msgs = (state.messages || []).filter(m => m.conversationId === convId && isRealMessage(m));
       if (msgs.length === 0) {
         scroll.innerHTML = `<div style="margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
           <div style="font-size:44px;">👋</div>
           <div style="font-size:15px;font-weight:700;color:#FFF;">Start the conversation</div>
-          <div style="font-size:12px;color:#A1A1AA;">Send a quick wave to break the ice.</div>
-          <button type="button" id="chat-wave-btn" class="btn-primary tap" style="border-radius:999px;padding:10px 22px;background:#FFFFFF;color:#08080A;font-weight:700;">Say hello 👋</button>
+          <div style="font-size:12px;color:#A1A1AA;">Send a warm greeting to start the conversation.</div>
+          <button type="button" id="chat-wave-btn" class="btn-primary tap" style="border-radius:999px;padding:10px 22px;background:#FFFFFF;color:#08080A;font-weight:700;">Assalamu Alaikum</button>
         </div>`;
         document.getElementById('chat-wave-btn')?.addEventListener('click', () => {
-          pushMessage(convId, { type: 'text', content: '👋 Hey!' });
+          pushMessage(convId, { type: 'text', content: 'Assalamu Alaikum 👋' });
         });
       } else {
         // Add bouncing typing indicator at bottom of thread
@@ -15453,37 +15993,207 @@ async function geocodeCityCountry(city, country) {
   return null;
 }
 
+function getLocalDateKey(dateObj) {
+  const d = dateObj || new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getDeviceTimezone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Colombo';
+  } catch (_) {
+    return 'Asia/Colombo';
+  }
+}
+
+let _fetchingLivePrayer = false;
 async function fetchPrayerTimes(force = false) {
   ensurePrayerDefaults();
   const p = islamicState.prayer;
-  // Always compute locally via Adhan engine so lock screen and UI match 100%
-  const pt = getComputedTodayPrayerDates();
-  if (pt) {
+  const now = window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date();
+  const dateKey = getLocalDateKey(now);
+  const dd = String(now.getDate()).padStart(2, '0');
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const yyyy = now.getFullYear();
+  const locKey = `${dateKey}|${Number(p.lat).toFixed(2)}|${Number(p.lng).toFixed(2)}|${Number(p.method)}|${Number(p.school) === 1 ? 1 : 0}`;
+
+  // 1. Instant local/cached paint so card is never blank
+  const ptLocal = getComputedTodayPrayerDates(now);
+  if (ptLocal) {
     const fm = (d) => window.CarbonPrayerLock ? window.CarbonPrayerLock.formatHHMM24(d) : '--:--';
     p.timings = {
-      Fajr: fm(pt.Fajr),
-      Sunrise: fm(pt.Sunrise),
-      Dhuhr: fm(pt.Dhuhr),
-      Asr: fm(pt.Asr),
-      Maghrib: fm(pt.Maghrib),
-      Isha: fm(pt.Isha)
+      Fajr: fm(ptLocal.Fajr),
+      Sunrise: fm(ptLocal.Sunrise),
+      Dhuhr: fm(ptLocal.Dhuhr),
+      Asr: fm(ptLocal.Asr),
+      Maghrib: fm(ptLocal.Maghrib),
+      Isha: fm(ptLocal.Isha)
     };
-    p.fetchedDate = todayISO();
-    saveIslamicState();
-    if (typeof window.updateHomePrayerCard === 'function') window.updateHomePrayerCard();
+    p.source = ptLocal.engine || 'local';
+    p.fetchedDate = dateKey;
+    updateHomePrayerCard();
     if (window.CarbonPrayerLock) window.CarbonPrayerLock.evaluateLock();
-    return p.timings;
   }
+
+  // 2. Skip network call only if we already have fresh live AlAdhan timings for this exact day/location/method/school
+  try {
+    const cachedLive = JSON.parse(localStorage.getItem('carbon_live_prayer_api_v1') || 'null');
+    if (!force && cachedLive && cachedLive.key === locKey && (Date.now() - (cachedLive.fetchedAt || 0) < 6 * 3600 * 1000)) {
+      p.source = 'aladhan-live';
+      saveIslamicState();
+      updateHomePrayerCard();
+      return p.timings;
+    }
+  } catch (_) {}
+
+  if (_fetchingLivePrayer) return p.timings;
+  _fetchingLivePrayer = true;
+  try {
+    const tz = getDeviceTimezone();
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+    const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${encodeURIComponent(p.lat)}&longitude=${encodeURIComponent(p.lng)}&method=${encodeURIComponent(p.method)}&school=${Number(p.school) === 1 ? 1 : 0}&timezonestring=${encodeURIComponent(tz)}`;
+    const nativeFetch = window.__carbonNativeFetch || window.fetch.bind(window);
+    const res = await nativeFetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+    if (timer) clearTimeout(timer);
+    if (res && res.ok) {
+      const json = await res.json();
+      const timings = json && json.data && json.data.timings;
+      if (timings && timings.Fajr && timings.Dhuhr && timings.Asr && timings.Maghrib && timings.Isha) {
+        const clean = (v) => String(v || '').trim().split(' ')[0];
+        const liveTimings = {
+          Fajr: clean(timings.Fajr),
+          Sunrise: clean(timings.Sunrise),
+          Dhuhr: clean(timings.Dhuhr),
+          Asr: clean(timings.Asr),
+          Maghrib: clean(timings.Maghrib),
+          Isha: clean(timings.Isha)
+        };
+        try {
+          localStorage.setItem('carbon_live_prayer_api_v1', JSON.stringify({
+            key: locKey,
+            timings: liveTimings,
+            meta: (json.data && json.data.meta) || null,
+            hijri: (json.data && json.data.date && json.data.date.hijri) || null,
+            fetchedAt: Date.now()
+          }));
+        } catch (_) {}
+        const ptLive = getComputedTodayPrayerDates(now);
+        const fm = (d) => window.CarbonPrayerLock ? window.CarbonPrayerLock.formatHHMM24(d) : '--:--';
+        p.timings = ptLive ? {
+          Fajr: fm(ptLive.Fajr),
+          Sunrise: fm(ptLive.Sunrise),
+          Dhuhr: fm(ptLive.Dhuhr),
+          Asr: fm(ptLive.Asr),
+          Maghrib: fm(ptLive.Maghrib),
+          Isha: fm(ptLive.Isha)
+        } : liveTimings;
+        p.source = 'aladhan-live';
+        p.fetchedDate = dateKey;
+        if (typeof v6State === 'object' && v6State && json.data && json.data.date && json.data.date.hijri) {
+          const h = json.data.date.hijri;
+          v6State.hijriObj = { day: Number(h.day), month: Number(h.month.number), monthName: h.month.en, year: Number(h.year) };
+          v6State.hijri = `${h.day} ${h.month.en} ${h.year} AH`;
+          v6State.hijriDateISO = todayISO();
+          if (typeof saveV6State === 'function') saveV6State();
+        }
+        saveIslamicState();
+        updateHomePrayerCard();
+        if (window.CarbonPrayerLock) window.CarbonPrayerLock.evaluateLock();
+        return p.timings;
+      }
+    }
+  } catch (_) {
+    // Graceful offline fallback already rendered above
+  } finally {
+    _fetchingLivePrayer = false;
+  }
+  saveIslamicState();
+  updateHomePrayerCard();
+  if (window.CarbonPrayerLock) window.CarbonPrayerLock.evaluateLock();
   return p.timings;
 }
 
+async function fetchWithTimeout(url, ms = 4500) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+  try {
+    return await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function detectLocationByIP() {
+  try {
+    const res = await fetchWithTimeout('https://ipwho.is/', 4500);
+    if (res && res.ok) {
+      const j = await res.json();
+      if (j && j.success !== false && isFinite(Number(j.latitude)) && isFinite(Number(j.longitude))) {
+        return {
+          city: j.city || j.region || 'Colombo',
+          country: j.country || 'Sri Lanka',
+          lat: Number(j.latitude),
+          lng: Number(j.longitude)
+        };
+      }
+    }
+  } catch (_) {}
+  try {
+    const res2 = await fetchWithTimeout('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en', 4500);
+    if (res2 && res2.ok) {
+      const j2 = await res2.json();
+      if (j2 && isFinite(Number(j2.latitude)) && isFinite(Number(j2.longitude))) {
+        return {
+          city: j2.city || j2.locality || j2.principalSubdivision || 'Colombo',
+          country: j2.countryName || 'Sri Lanka',
+          lat: Number(j2.latitude),
+          lng: Number(j2.longitude)
+        };
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+let _locSyncInFlight = null;
 function requestDeviceLocationAndSync(silent = false) {
-  return new Promise((resolve) => {
-    if (!navigator.geolocation) {
-      if (!silent) toast('Location not supported on this device — using Colombo, Sri Lanka', 'info');
+  if (_locSyncInFlight) return _locSyncInFlight;
+  _locSyncInFlight = new Promise((resolve) => {
+    const fallbackWithIP = async () => {
       ensurePrayerDefaults();
-      fetchPrayerTimes(true);
+      const p = islamicState.prayer;
+      if (window.CarbonPrayerLock) window.CarbonPrayerLock.setLocAsked();
+      const ipGeo = await detectLocationByIP();
+      if (ipGeo) {
+        p.lat = ipGeo.lat;
+        p.lng = ipGeo.lng;
+        p.city = ipGeo.city;
+        p.country = ipGeo.country;
+        if (p.methodAuto !== false && window.CarbonPrayerLock) {
+          p.method = window.CarbonPrayerLock.detectMethodForRegion(p.country, p.lat, p.lng);
+        }
+        saveIslamicState();
+        await fetchPrayerTimes(true);
+        if (!silent) toast(`Location set to ${p.city}${p.country ? ', ' + p.country : ''}`, 'prayer-force');
+        resolve(true);
+        return;
+      }
+      if (!p.city || p.city === 'Current Location') {
+        p.city = 'Colombo';
+        p.country = 'Sri Lanka';
+        p.lat = 6.9271;
+        p.lng = 79.8612;
+        p.method = 1;
+      }
+      saveIslamicState();
+      await fetchPrayerTimes(true);
+      if (!silent) toast(`Using ${p.city}${p.country ? ', ' + p.country : ''} for prayer times`, 'info');
       resolve(false);
+    };
+
+    if (!navigator.geolocation) {
+      fallbackWithIP();
       return;
     }
     navigator.geolocation.getCurrentPosition(async pos => {
@@ -15492,8 +16202,8 @@ function requestDeviceLocationAndSync(silent = false) {
       p.lat = pos.coords.latitude;
       p.lng = pos.coords.longitude;
       const geo = await reverseGeocodeCoords(p.lat, p.lng);
-      p.city = geo.city || p.city || 'Current Location';
-      p.country = geo.country || p.country || '';
+      p.city = geo.city || p.city || 'Colombo';
+      p.country = geo.country || p.country || 'Sri Lanka';
       if (p.methodAuto !== false && window.CarbonPrayerLock) {
         p.method = window.CarbonPrayerLock.detectMethodForRegion(p.country, p.lat, p.lng);
       }
@@ -15503,23 +16213,10 @@ function requestDeviceLocationAndSync(silent = false) {
       if (!silent) toast(`Location set to ${p.city}${p.country ? ', ' + p.country : ''}`, 'prayer-force');
       resolve(true);
     }, () => {
-      ensurePrayerDefaults();
-      const p = islamicState.prayer;
-      if (window.CarbonPrayerLock) window.CarbonPrayerLock.setLocAsked();
-      // Fallback to Colombo, Sri Lanka if denied and no custom city set
-      if (!p.city || p.city === 'Current Location') {
-        p.city = 'Colombo';
-        p.country = 'Sri Lanka';
-        p.lat = 6.9271;
-        p.lng = 79.8612;
-        p.method = 1;
-      }
-      saveIslamicState();
-      fetchPrayerTimes(true);
-      if (!silent) toast(`Location denied — using ${p.city}${p.country ? ', ' + p.country : ''}`, 'info');
-      resolve(false);
-    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
-  });
+      fallbackWithIP();
+    }, { enableHighAccuracy: false, timeout: 6000, maximumAge: 600000 });
+  }).finally(() => { _locSyncInFlight = null; });
+  return _locSyncInFlight;
 }
 
 function showLocationPermissionBannerIfNeeded() {
@@ -15544,6 +16241,7 @@ function showLocationPermissionBannerIfNeeded() {
   document.getElementById('clb-btn-allow')?.addEventListener('click', async () => {
     banner.remove();
     await requestDeviceLocationAndSync(false);
+    setTimeout(showNotificationPermissionBannerIfNeeded, 550);
   });
   document.getElementById('clb-btn-skip')?.addEventListener('click', () => {
     window.CarbonPrayerLock.setLocAsked();
@@ -15551,11 +16249,161 @@ function showLocationPermissionBannerIfNeeded() {
     fetchPrayerTimes(true);
     banner.remove();
     toast('Using Colombo, Sri Lanka for prayer times', 'info');
+    setTimeout(showNotificationPermissionBannerIfNeeded, 550);
   });
 }
 
-// Prompt for location gently after app boots (if not locked and not asked yet)
-setTimeout(showLocationPermissionBannerIfNeeded, 2200);
+const NOTIF_ASKED_KEY = 'carbon_notif_asked_v1';
+function getNotifAsked() {
+  try { return localStorage.getItem(NOTIF_ASKED_KEY); } catch (_) { return null; }
+}
+function setNotifAsked(val) {
+  try { localStorage.setItem(NOTIF_ASKED_KEY, String(val)); } catch (_) {}
+}
+
+function dismissNotifBanner(banner) {
+  if (!banner) return;
+  banner.classList.add('cnb-hiding');
+  setTimeout(() => { try { banner.remove(); } catch (_) {} }, 250);
+}
+
+async function sendSmoothNotification(title, body, tag) {
+  const opts = {
+    body: body || '',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: tag || 'carbon-prayer-alert',
+    renotify: true,
+    vibrate: [120, 60, 120]
+  };
+  try {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.ready.catch(() => null);
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(title, opts);
+        return true;
+      }
+    }
+    new Notification(title, opts);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function requestNotificationPermissionSmooth() {
+  ensurePrayerDefaults();
+  const p = islamicState.prayer;
+  if (typeof Notification === 'undefined') {
+    setNotifAsked('unsupported');
+    toast('Notifications are not supported on this browser', 'info');
+    return 'unsupported';
+  }
+  if (Notification.permission === 'granted') {
+    setNotifAsked('allowed');
+    p.alertsEnabled = true;
+    saveIslamicState();
+    await sendSmoothNotification('Notifications enabled', 'You will receive timely Azan and app alerts on CARBON.', 'carbon-notif-enabled');
+    toast('Notifications enabled', 'prayer-force');
+    return 'granted';
+  }
+  if (Notification.permission === 'denied') {
+    setNotifAsked('denied');
+    p.alertsEnabled = false;
+    saveIslamicState();
+    toast('Notifications are blocked in your browser settings', 'info');
+    return 'denied';
+  }
+  try {
+    const result = await Notification.requestPermission();
+    if (result === 'granted') {
+      setNotifAsked('allowed');
+      p.alertsEnabled = true;
+      saveIslamicState();
+      playGentlePrayerChime();
+      await sendSmoothNotification('Notifications enabled', 'You will receive timely Azan and app alerts on CARBON.', 'carbon-notif-enabled');
+      toast('Notifications allowed ✓', 'prayer-force');
+    } else {
+      setNotifAsked('denied');
+      p.alertsEnabled = false;
+      saveIslamicState();
+      toast('Notifications turned off — you can enable anytime in Prayer settings', 'info');
+    }
+    return result;
+  } catch (_) {
+    setNotifAsked('denied');
+    return 'denied';
+  }
+}
+
+function showNotificationPermissionBannerIfNeeded() {
+  if (window.CarbonPrayerLock && window.CarbonPrayerLock.isLocked()) return;
+  if (document.getElementById('carbon-loc-banner')) return;
+  if (document.getElementById('carbon-notif-banner')) return;
+  if (typeof Notification === 'undefined') return;
+  if (Notification.permission === 'granted') {
+    setNotifAsked('allowed');
+    return;
+  }
+  if (getNotifAsked()) return;
+
+  const banner = document.createElement('div');
+  banner.id = 'carbon-notif-banner';
+  banner.setAttribute('role', 'dialog');
+  banner.setAttribute('aria-label', 'Notification permission');
+  banner.innerHTML = `
+    <div class="cnb-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </div>
+    <div class="cnb-text">
+      <strong>Allow notifications?</strong>
+      <span>Get real-time prayer reminders and app alerts right on your device.</span>
+    </div>
+    <div class="cnb-actions">
+      <button type="button" class="cnb-deny" id="cnb-btn-deny">Don't allow</button>
+      <button type="button" class="cnb-allow" id="cnb-btn-allow">Allow</button>
+    </div>
+  `;
+  document.body.appendChild(banner);
+  document.getElementById('cnb-btn-allow')?.addEventListener('click', async () => {
+    dismissNotifBanner(banner);
+    await requestNotificationPermissionSmooth();
+    const cb = document.getElementById('pr-alerts');
+    if (cb) cb.checked = !!islamicState.prayer.alertsEnabled;
+  });
+  document.getElementById('cnb-btn-deny')?.addEventListener('click', () => {
+    setNotifAsked('denied');
+    ensurePrayerDefaults();
+    islamicState.prayer.alertsEnabled = false;
+    saveIslamicState();
+    dismissNotifBanner(banner);
+    toast("Notifications won't be shown — change anytime in Prayer settings", 'info');
+  });
+}
+
+// Prompt gently after app boots (location first if needed, then notifications)
+setTimeout(() => {
+  showLocationPermissionBannerIfNeeded();
+  if (!document.getElementById('carbon-loc-banner')) {
+    showNotificationPermissionBannerIfNeeded();
+  }
+}, 1800);
+
+// Auto-refresh live prayer times when returning to app or coming back online
+let _lastPrayerDateKey = getLocalDateKey();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    const dk = getLocalDateKey();
+    fetchPrayerTimes(dk !== _lastPrayerDateKey);
+    _lastPrayerDateKey = dk;
+    updateHomePrayerCard();
+  }
+});
+window.addEventListener('online', () => { fetchPrayerTimes(true); });
 
 function updateHomePrayerCard() {
   const tEl = document.getElementById('hp-title');
@@ -15565,14 +16413,18 @@ function updateHomePrayerCard() {
   const next = getNextPrayerInfo();
   if (!next) {
     tEl.textContent = 'Prayer & Qibla';
-    sEl.textContent = `${islamicState.prayer.city || 'Colombo'} · Tap Open`;
+    sEl.textContent = `${islamicState.prayer.city || 'Colombo'} · Tap to open`;
     cEl.textContent = '';
     return;
   }
   const muted = isInPrayerMuteWindow();
-  tEl.innerHTML = `<span class="prayer-live-dot"></span>${next.name} at ${next.time}${muted ? ' · Locked' : ''}`;
-  sEl.textContent = `${islamicState.prayer.city || 'Colombo'} · ${islamicState.prayer.school === 1 ? 'Hanafi' : 'Standard'}`;
-  cEl.textContent = next.isActive ? 'NOW' : formatCountdown(next.ms);
+  const srcLabel = islamicState.prayer.source === 'aladhan-live' ? 'Live' : 'Auto';
+  const titleHtml = `<span class="prayer-live-dot"></span>${next.name} at ${next.time}${muted ? ' · Locked' : ''}`;
+  if (tEl.innerHTML !== titleHtml) tEl.innerHTML = titleHtml;
+  const subText = `${islamicState.prayer.city || 'Colombo'} · ${islamicState.prayer.school === 1 ? 'Hanafi' : 'Standard'} · ${srcLabel}`;
+  if (sEl.textContent !== subText) sEl.textContent = subText;
+  const cdText = next.isActive ? 'NOW' : formatCountdown(next.ms);
+  if (cEl.textContent !== cdText) cEl.textContent = cdText;
 }
 
 let _qiblaListener = null;
@@ -15619,11 +16471,7 @@ function triggerPrayerAlert(name, timeStr, isTest = false) {
   playGentlePrayerChime();
   haptic('success');
   toast(`${title} · ${timeStr}`, 'prayer-force');
-  try {
-    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      new Notification(title, { body, icon: './icon-192.png' });
-    }
-  } catch (_) {}
+  sendSmoothNotification(title, body, isTest ? 'carbon-prayer-test' : `carbon-prayer-${String(name).toLowerCase()}`);
 }
 
 function checkPrayerTimeAlerts() {
@@ -15638,7 +16486,7 @@ function checkPrayerTimeAlerts() {
     if (!dt) continue;
     const diffSec = (now.getTime() - dt.getTime()) / 1000;
     const alertKey = `${today}:${name}`;
-    if (diffSec >= 0 && diffSec < 90 && p.lastAlertKey !== alertKey) {
+    if (diffSec >= 0 && diffSec < 120 && p.lastAlertKey !== alertKey) {
       p.lastAlertKey = alertKey;
       saveIslamicState();
       triggerPrayerAlert(getPrayerLabel(name, dt), window.CarbonPrayerLock.formatTime12(dt), false);
@@ -15647,8 +16495,15 @@ function checkPrayerTimeAlerts() {
   }
 }
 
-setInterval(updateHomePrayerCard, 1000);
-setInterval(checkPrayerTimeAlerts, 15000);
+setInterval(() => {
+  updateHomePrayerCard();
+  const dk = getLocalDateKey();
+  if (dk !== _lastPrayerDateKey) {
+    _lastPrayerDateKey = dk;
+    fetchPrayerTimes(true);
+  }
+}, 1000);
+setInterval(checkPrayerTimeAlerts, 10000);
 setTimeout(() => fetchPrayerTimes(false), 300);
 setTimeout(() => { if (typeof syncDuasFromSupabase === 'function') syncDuasFromSupabase(); }, 1800);
 
@@ -15906,12 +16761,18 @@ function openPrayerAndQiblaModal() {
   });
 
   document.getElementById('pr-alerts')?.addEventListener('change', async (e) => {
-    p.alertsEnabled = !!e.target.checked;
-    if (p.alertsEnabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      try { await Notification.requestPermission(); } catch (_) {}
+    const wantsOn = !!e.target.checked;
+    if (wantsOn) {
+      const perm = await requestNotificationPermissionSmooth();
+      e.target.checked = perm === 'granted' || (typeof Notification !== 'undefined' && Notification.permission === 'granted');
+      p.alertsEnabled = e.target.checked;
+      saveIslamicState();
+    } else {
+      p.alertsEnabled = false;
+      setNotifAsked('denied');
+      saveIslamicState();
+      toast('Prayer time alerts disabled', 'info');
     }
-    saveIslamicState();
-    toast(p.alertsEnabled ? 'Prayer time alerts enabled' : 'Prayer time alerts disabled', 'prayer-force');
   });
 
   document.getElementById('pr-test-alert')?.addEventListener('click', () => {
@@ -17644,23 +18505,7 @@ window.formatCountdownShort = function(ms) {
   const sec = String(s % 60).padStart(2, '0');
   return h > 0 ? `${h}:${m}:${sec}` : `${Number(m)}:${sec}`;
 };
-window.updateHomePrayerCard = function() {
-  const tEl = document.getElementById('hp-title');
-  const sEl = document.getElementById('hp-sub');
-  const cEl = document.getElementById('hp-countdown');
-  if (!tEl || !sEl || !cEl) return;
-  const next = getNextPrayerInfo();
-  if (!next) {
-    tEl.textContent = 'Prayer & Qibla';
-    sEl.textContent = `${islamicState.prayer.city || 'Set city'}`;
-    cEl.textContent = '';
-    return;
-  }
-  const locked = window.CarbonPrayerLock && window.CarbonPrayerLock.isLocked();
-  tEl.innerHTML = `<span class="prayer-live-dot"></span>${next.name} ${next.isActive ? 'now' : 'in ' + formatCountdownShort(next.ms)}${locked ? ' · Locked' : ''}`;
-  sEl.textContent = `${islamicState.prayer.city || 'Colombo'} · ${next.time}`;
-  cEl.textContent = '';
-};
+window.updateHomePrayerCard = updateHomePrayerCard;
 
 // 5. Inject clean Filter button beside Home segmented tabs
 const _v61OrigRenderHome = window.renderHome;
@@ -17674,7 +18519,7 @@ if (typeof _v61OrigRenderHome === 'function') {
       fWrap.id = 'home-filter-btn-wrap';
       fWrap.style.cssText = 'display:flex;justify-content:flex-end;padding:0 16px 6px;';
       const curF = state.feedFilter || 'all';
-      fWrap.innerHTML = `<button type="button" class="btn-secondary tap" style="padding:6px 12px;font-size:11.5px;border-radius:999px;" data-action="open-filter-modal">Filter${curF!=='all'?`: ${curF}`:''}</button>`;
+      fWrap.innerHTML = `<span class="home-stories-label">Stories</span><button type="button" class="btn-secondary tap" style="padding:5px 12px;font-size:11px;font-weight:700;border-radius:999px;" data-action="open-filter-modal">Filter${curF!=='all'?`: ${curF}`:''}</button>`;
       seg.parentNode.insertBefore(fWrap, seg.nextSibling);
     }
     // Remove "Your note" completely; keep clean Stories row visible with Your Story + followed users' stories

@@ -1,4 +1,4 @@
 {
-  "version": "6.8.0",
-  "notes": "Added full-screen Prayer Time Lock (15-min freeze with rotating MM:SS countdown, server-synced clock, pre-render check, Adhan library calculation, regional method auto-detect, Friday Jumu'ah, \u00b1min prayer adjustments, device location prompt with Colombo fallback, white/black highlighted prayer tile, backend mutation blocking, and developer 1-min test mode)."
+  "version": "6.9.2",
+  "notes": "Clean, aligned UI polish with smooth 60fps animations (staggered Home reveal, floating crescent, subtle prayer card glow, spring modal & toast transitions, safe-area bottom scroll cushion), IP-lookup timeout guards, and zero duplicate/spam toasts."
 }
