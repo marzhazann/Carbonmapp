@@ -5754,16 +5754,58 @@ document.addEventListener('click', (e) => {
     const target = getUser(targetId);
     if (!target || targetId === me.id) return;
     const existing = followRecord(me.id, targetId);
+    const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
     if (existing) {
-      state.follows = state.follows.filter(f => f !== existing);
-      toast(`Unfollowed @${target.username}`);
+      state.follows = state.follows.filter(f => !(f.followerId === me.id && f.followingId === targetId));
+      saveState(); renderApp();
+      if (sb) {
+        sb.from('follows').delete().eq('follower_id', me.id).eq('following_id', targetId).then(({ error }) => {
+          if (error) {
+            state.follows.push({ followerId: me.id, followingId: targetId, status: existing.status || 'accepted', createdAt: existing.createdAt || Date.now() });
+            saveState(); renderApp();
+            toast('Could not unfollow: ' + error.message, 'error');
+          } else {
+            toast(`Unfollowed @${target.username}`);
+          }
+        }).catch((err) => {
+          state.follows.push({ followerId: me.id, followingId: targetId, status: existing.status || 'accepted', createdAt: existing.createdAt || Date.now() });
+          saveState(); renderApp();
+          toast('Could not unfollow: ' + (err?.message || 'Network error'), 'error');
+        });
+      } else {
+        toast(`Unfollowed @${target.username}`);
+      }
     } else {
-      const status = target.isPrivate ? 'pending' : 'accepted';
-      state.follows.push({ followerId: me.id, followingId: targetId, status, createdAt: Date.now() });
-      addNotification(targetId, status === 'pending' ? 'follow_request' : 'follow', status === 'pending' ? 'requested to follow you' : 'started following you');
-      toast(status === 'pending' ? 'Follow request sent' : `Following @${target.username}`, 'success');
+      const status = 'accepted';
+      const newRec = { followerId: me.id, followingId: targetId, status, createdAt: Date.now() };
+      state.follows.push(newRec);
+      saveState(); renderApp();
+      if (sb) {
+        sb.from('follows').upsert({ follower_id: me.id, following_id: targetId }, { onConflict: 'follower_id,following_id' }).then(({ error }) => {
+          if (error) {
+            state.follows = state.follows.filter(f => !(f.followerId === me.id && f.followingId === targetId));
+            saveState(); renderApp();
+            toast('Could not follow: ' + error.message, 'error');
+          } else {
+            addNotification(targetId, 'follow', 'started following you');
+            sb.from('notifications').insert({
+              recipient_id: targetId,
+              actor_id: me.id,
+              type: 'follow',
+              description: `${me.username} started following you`
+            }).then(() => {}).catch(() => {});
+            toast(`Following @${target.username}`, 'success');
+          }
+        }).catch((err) => {
+          state.follows = state.follows.filter(f => !(f.followerId === me.id && f.followingId === targetId));
+          saveState(); renderApp();
+          toast('Could not follow: ' + (err?.message || 'Network error'), 'error');
+        });
+      } else {
+        toast(`Following @${target.username}`, 'success');
+      }
     }
-    saveState(); renderApp(); return;
+    return;
   }
 
   if (act === 'respond-request') {
@@ -7692,7 +7734,7 @@ document.addEventListener('click', (e) => {
       if (state.route === 'messages') renderMain();
     });
   } else if (act === 'open-profile') {
-    sbSyncProfiles().then(() => {
+    Promise.all([sbSyncProfiles(), typeof sbSyncFollows === 'function' ? sbSyncFollows() : Promise.resolve()]).then(() => {
       if (state.route === 'profile') renderMain();
     });
   }
@@ -8797,14 +8839,25 @@ async function sbSyncFollows() {
   const sb = getSupabaseClient();
   if (!sb) return;
   try {
-    const { data, error } = await sb.from('follows').select('follower_id, following_id');
-    if (error || !Array.isArray(data)) return;
-    state.follows = data.map(r => ({ followerId: r.follower_id, followingId: r.following_id }));
+    const { data, error } = await sb.from('follows').select('follower_id, following_id, created_at');
+    if (error) {
+      toast('Could not load follows: ' + error.message, 'error');
+      return;
+    }
+    if (!Array.isArray(data)) return;
+    state.follows = data.map(r => ({
+      followerId: r.follower_id,
+      followingId: r.following_id,
+      status: 'accepted',
+      createdAt: r.created_at ? new Date(r.created_at).getTime() : Date.now()
+    }));
     saveState();
     if (state.route === 'profile' || state.route === 'followers' || state.route === 'following') {
       renderMain();
     }
-  } catch (_) {}
+  } catch (err) {
+    toast('Could not load follows: ' + (err?.message || 'Network error'), 'error');
+  }
 }
 
 async function sbSyncSavedPosts(myUserId) {
@@ -8834,26 +8887,6 @@ document.addEventListener('click', (e) => {
   const sb = getSupabaseClient();
   const me = currentUser();
   if (!sb || !me) return;
-
-  if (act === 'toggle-follow' && el.dataset.id) {
-    const targetId = el.dataset.id;
-    setTimeout(async () => {
-      const isNowFollowing = state.follows.some(f => f.followerId === me.id && f.followingId === targetId);
-      try {
-        if (isNowFollowing) {
-          await sb.from('follows').upsert({ follower_id: me.id, following_id: targetId });
-          sb.from('notifications').insert({
-            recipient_id: targetId,
-            actor_id: me.id,
-            type: 'follow',
-            description: `${me.username} started following you`
-          }).then(() => {}).catch(() => {});
-        } else {
-          await sb.from('follows').delete().eq('follower_id', me.id).eq('following_id', targetId);
-        }
-      } catch (_) {}
-    }, 60);
-  }
 
   if (act === 'toggle-save' && el.dataset.id) {
     const pid = el.dataset.id;
@@ -9254,17 +9287,18 @@ async function sbSyncAllUserData() {
   if (!sb || !me) return;
   try {
     const [profRes, followRes] = await Promise.allSettled([
-      sb.from('profiles').select('id, username, display_name, bio, avatar_url, banner_url, website, location, status_note, is_verified, is_online, updated_at'),
+      sb.from('profiles').select('id, username, display_name, full_name, bio, avatar_url, banner_url, website, location, status_note, is_verified, is_online, created_at, updated_at'),
       sb.from('follows').select('follower_id, following_id, created_at')
     ]);
-    if (profRes.status === 'fulfilled' && !profRes.value.error && Array.isArray(profRes.value.data) && profRes.value.data.length) {
+    if (profRes.status === 'fulfilled' && !profRes.value.error && Array.isArray(profRes.value.data)) {
       profRes.value.data.forEach(p => {
+        const display = p.full_name || p.display_name || p.username || 'User';
         let u = state.users.find(x => x.id === p.id);
         if (!u) {
           u = {
             id: p.id,
             username: p.username || 'user',
-            displayName: p.display_name || p.username || 'User',
+            displayName: display,
             bio: p.bio || '',
             avatarUrl: p.avatar_url || '',
             bannerUrl: p.banner_url || '',
@@ -9273,17 +9307,17 @@ async function sbSyncAllUserData() {
             isVerified: !!p.is_verified,
             isOnline: !!p.is_online,
             isPrivate: false,
-            joinedAt: new Date(p.updated_at || Date.now()).getTime()
+            joinedAt: new Date(p.created_at || p.updated_at || Date.now()).getTime()
           };
           state.users.push(u);
         } else {
           if (p.username) u.username = p.username;
-          if (p.display_name) u.displayName = p.display_name;
-          if (typeof p.bio === 'string' && p.bio) u.bio = p.bio;
-          if (p.avatar_url) u.avatarUrl = p.avatar_url;
-          if (p.banner_url) u.bannerUrl = p.banner_url;
-          if (typeof p.website === 'string' && p.website) u.website = p.website;
-          if (typeof p.location === 'string' && p.location) u.location = p.location;
+          u.displayName = display;
+          u.bio = typeof p.bio === 'string' ? p.bio : '';
+          u.avatarUrl = typeof p.avatar_url === 'string' ? p.avatar_url : '';
+          u.bannerUrl = typeof p.banner_url === 'string' ? p.banner_url : '';
+          u.website = typeof p.website === 'string' ? p.website : '';
+          u.location = typeof p.location === 'string' ? p.location : '';
           u.isVerified = !!p.is_verified;
           u.isOnline = !!p.is_online;
         }
@@ -9292,13 +9326,18 @@ async function sbSyncAllUserData() {
           state.userNotes[p.id] = { text: p.status_note, createdAt: Date.now() };
         }
       });
+    } else if (profRes.status === 'fulfilled' && profRes.value.error) {
+      toast('Could not sync profiles: ' + profRes.value.error.message, 'error');
     }
     if (followRes.status === 'fulfilled' && !followRes.value.error && Array.isArray(followRes.value.data)) {
       state.follows = followRes.value.data.map(r => ({
         followerId: r.follower_id,
         followingId: r.following_id,
+        status: 'accepted',
         createdAt: r.created_at ? new Date(r.created_at).getTime() : Date.now()
       }));
+    } else if (followRes.status === 'fulfilled' && followRes.value.error) {
+      toast('Could not sync follows: ' + followRes.value.error.message, 'error');
     }
     saveState();
   } catch (_) {}
