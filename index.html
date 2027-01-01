@@ -649,17 +649,19 @@ body {
    05. REELS VERTICAL SNAP VIEW
    ========================================================= */
 .reels-scroller {
-  height: calc(100vh - 60px - env(safe-area-inset-bottom, 0px));
+  height: calc(100dvh - 60px - env(safe-area-inset-bottom, 0px));
   overflow-y: scroll;
   scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
   background: #000;
+  -webkit-overflow-scrolling: touch;
 }
 @media (min-width: 900px) {
-  .reels-scroller { height: 100vh; }
+  .reels-scroller { height: 100dvh; }
 }
 .reel-slide {
   position: relative;
-  height: calc(100vh - 60px - env(safe-area-inset-bottom, 0px));
+  height: calc(100dvh - 60px - env(safe-area-inset-bottom, 0px));
   scroll-snap-align: start;
   scroll-snap-stop: always;
   background: #050505;
@@ -669,8 +671,27 @@ body {
   justify-content: center;
 }
 @media (min-width: 900px) {
-  .reel-slide { height: 100vh; }
+  .reel-slide { height: 100dvh; }
 }
+.reel-sound-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.9);
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 6;
+}
+.reel-sound-flash.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .reel-media {
   width: 100%;
   height: 100%;
@@ -2514,6 +2535,7 @@ html {
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
 </head>
 <body>
 
@@ -3779,7 +3801,7 @@ function renderPostCard(p) {
       ${activeMedia ? `
         <div class="post-media-wrap" data-action="media-tap" data-id="${p.id}">
           ${activeMedia.type === 'video' ? `
-            <video src="${activeMedia.url}" controls playsinline preload="metadata" style="width:100%;max-height:580px;background:#000;"></video>
+            <video src="${activeMedia.url}" ${activeMedia.thumbnailUrl || p.thumbnailUrl ? `poster="${esc(activeMedia.thumbnailUrl || p.thumbnailUrl)}"` : ''} controls playsinline muted preload="metadata" style="width:100%;max-height:580px;background:#000;display:block;"></video>
           ` : `
             <img src="${activeMedia.url}" class="${fltClass}" alt="${esc(p.caption || 'Post image')}" loading="lazy" />
           `}
@@ -3924,46 +3946,127 @@ function renderExplore(stage) {
    09. REELS / VERTICAL SHORT-VIDEO EXPERIENCE
    ========================================================= */
 let reelsMuted = true;
+let _reelsObserver = null;
+function applyReelsMuteToAll() {
+  document.querySelectorAll('.reel-video-el').forEach(v => { v.muted = reelsMuted; });
+  document.querySelectorAll('[data-action="toggle-reels-mute"]').forEach(btn => {
+    btn.innerHTML = reelsMuted ? I.mute() : I.vol();
+  });
+}
 function renderReels(stage) {
+  if (_reelsObserver) { _reelsObserver.disconnect(); _reelsObserver = null; }
   const me = currentUser();
-  const reels = state.posts.filter(p => (p.postType === 'reel' || p.media?.[0]?.type === 'video') && canViewPost(p));
-  const fallbackList = reels.length ? reels : state.posts.filter(p => p.media?.length && canViewPost(p)).slice(0, 3);
+  const sourcePosts = (typeof sbPosts !== 'undefined' && Array.isArray(sbPosts) && sbPosts.length > 0) ? sbPosts : state.posts;
+  if (typeof sbLoadingPosts !== 'undefined' && sbLoadingPosts && sourcePosts.length === 0) {
+    stage.innerHTML = `<div style="height:calc(100dvh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--text-muted);background:#000;">
+      <div class="skeleton" style="width:42px;height:42px;border-radius:999px;"></div>
+      <div style="font-size:13px;">Loading Reels...</div>
+    </div>`;
+    return;
+  }
+  if (typeof sbPostsError !== 'undefined' && sbPostsError && sourcePosts.length === 0) {
+    stage.innerHTML = `<div style="height:calc(100dvh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#000;color:#FFF;">
+      <div style="font-size:15px;font-weight:700;">Couldn't load Reels</div>
+      <div style="font-size:13px;color:var(--text-muted);">${esc(sbPostsError)}</div>
+      <button class="btn-primary tap" data-action="retry-sb-posts">Retry</button>
+    </div>`;
+    return;
+  }
+  const reels = sourcePosts.filter(p => (p.postType === 'reel' || p.media?.[0]?.type === 'video' || (typeof isVideoMediaUrl === 'function' && isVideoMediaUrl(p.media?.[0]?.url))) && canViewPost(p));
+  if (reels.length === 0) {
+    stage.innerHTML = `<div style="height:calc(100dvh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center;background:#000;color:#FFF;">
+      <div style="width:64px;height:64px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;">${I.reels(true)}</div>
+      <div style="font-size:16px;font-weight:700;">No Reels yet</div>
+      <div style="font-size:13px;color:var(--text-muted);max-width:260px;">Tap the + button to upload or record your first video.</div>
+      <button class="btn-primary tap" data-action="open-composer">Upload Video</button>
+    </div>`;
+    return;
+  }
 
   stage.innerHTML = `
-    <div class="reels-scroller anim-fade" aria-label="Reels feed">
-      ${fallbackList.map(p => {
+    <div class="reels-scroller anim-fade" id="reels-scroller" aria-label="Reels feed">
+      ${reels.map((p, idx) => {
         const u = getUser(p.userId);
         const m = p.media?.[0];
         const liked = me && p.likes.includes(me.id);
         const saved = me && state.savedPosts.some(s => s.userId === me.id && s.postId === p.id);
+        const poster = m?.thumbnailUrl || p.thumbnailUrl || '';
         return `
-          <section class="reel-slide">
-            ${m?.type === 'video' ? `<video class="reel-media" src="${m.url}" loop playsinline ${reelsMuted?'muted':''} autoplay></video>` : `<img class="reel-media ${m?.filter?'flt-'+m.filter:''}" src="${m?.url}" alt="" />`}
-            <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.28) 0%, transparent 32%, transparent 62%, rgba(0,0,0,0.88) 100%);pointer-events:none;"></div>
-            <div style="position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;color:#FFF;">
+          <section class="reel-slide" data-reel-id="${p.id}">
+            <video class="reel-media reel-video-el" data-reel-idx="${idx}" src="${m?.url || ''}" ${poster ? `poster="${esc(poster)}"` : ''} loop playsinline webkit-playsinline muted preload="${idx < 2 ? 'auto' : 'metadata'}"></video>
+            <div class="reel-error-msg" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.85);color:#FFF;padding:24px;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;z-index:5;">
+              <div style="font-size:14px;font-weight:700;">Video can't play on this device</div>
+              <div style="font-size:12px;color:#A1A1AA;max-width:260px;">iPhone HEVC (.mov) videos may not play on some Android browsers. Try uploading an MP4 (H.264).</div>
+            </div>
+            <div class="reel-sound-flash">${reelsMuted ? I.mute() : I.vol()}</div>
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.32) 0%, transparent 28%, transparent 62%, rgba(0,0,0,0.88) 100%);pointer-events:none;z-index:2;"></div>
+            <div style="position:absolute;top:calc(max(env(safe-area-inset-top,0px),10px) + 8px);left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;color:#FFF;z-index:4;">
               <div style="display:flex;align-items:center;gap:10px;">
-                <button class="tap" data-action="nav" data-route="home" style="padding:6px;background:rgba(0,0,0,0.45);border-radius:999px;" aria-label="Back">${I.back()}</button>
+                <button class="tap" data-action="nav" data-route="home" style="padding:7px;background:rgba(0,0,0,0.48);border-radius:999px;backdrop-filter:blur(8px);" aria-label="Back">${I.back()}</button>
                 <span style="font-size:15px;font-weight:700;letter-spacing:0.06em;">REELS</span>
               </div>
-              <button class="tap" data-action="toggle-reels-mute" style="padding:8px;background:rgba(0,0,0,0.45);border-radius:999px;" aria-label="Mute toggle">${reelsMuted ? I.mute() : I.vol()}</button>
+              <button class="tap" data-action="toggle-reels-mute" style="padding:8px;background:rgba(0,0,0,0.48);border-radius:999px;backdrop-filter:blur(8px);" aria-label="Mute toggle">${reelsMuted ? I.mute() : I.vol()}</button>
             </div>
-            <div style="position:absolute;right:14px;bottom:28px;display:flex;flex-direction:column;align-items:center;gap:18px;color:#FFF;">
+            <div style="position:absolute;right:14px;bottom:28px;display:flex;flex-direction:column;align-items:center;gap:18px;color:#FFF;z-index:4;">
               <button class="tap" data-action="toggle-like" data-id="${p.id}" style="display:flex;flex-direction:column;align-items:center;gap:4px;">${I.heart(liked, 26)}<span style="font-size:11px;font-weight:600;">${p.likes.length}</span></button>
               <button class="tap" data-action="open-comments" data-id="${p.id}" style="display:flex;flex-direction:column;align-items:center;gap:4px;">${I.comment(24)}<span style="font-size:11px;font-weight:600;">${p.comments.length}</span></button>
               <button class="tap" data-action="share-post" data-id="${p.id}">${I.share(22)}</button>
               <button class="tap" data-action="toggle-save" data-id="${p.id}">${I.bookmark(saved, 23)}</button>
             </div>
-            <div style="position:absolute;left:16px;right:76px;bottom:24px;color:#FFF;">
+            <div style="position:absolute;left:16px;right:76px;bottom:24px;color:#FFF;z-index:4;">
               <button class="tap" data-action="open-profile" data-id="${u?.id}" style="display:flex;align-items:center;gap:9px;margin-bottom:8px;">
                 ${avatarHtml(u, 34, 'border:1.5px solid #FFF;')}
                 <span style="font-size:14px;font-weight:600;">@${esc(u?.username || 'creator')}</span>
                 ${u?.isVerified ? I.verified() : ''}
               </button>
               <div style="font-size:13px;line-height:1.45;color:#E4E4E7;">${esc(p.caption)}</div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.65);margin-top:6px;">Tap video for sound · Swipe up for next</div>
             </div>
           </section>`;
       }).join('')}
     </div>`;
+
+  const scroller = document.getElementById('reels-scroller');
+  const slides = Array.from(stage.querySelectorAll('.reel-slide'));
+  slides.forEach(slide => {
+    const v = slide.querySelector('video');
+    const flash = slide.querySelector('.reel-sound-flash');
+    const errBox = slide.querySelector('.reel-error-msg');
+    if (!v) return;
+    v.muted = reelsMuted;
+    v.addEventListener('error', () => {
+      if (errBox) errBox.style.display = 'flex';
+    });
+    v.addEventListener('click', () => {
+      reelsMuted = !reelsMuted;
+      applyReelsMuteToAll();
+      if (v.paused) v.play().catch(() => {});
+      if (flash) {
+        flash.innerHTML = reelsMuted ? I.mute() : I.vol();
+        flash.classList.add('show');
+        clearTimeout(flash._t);
+        flash._t = setTimeout(() => flash.classList.remove('show'), 650);
+      }
+    });
+  });
+
+  if ('IntersectionObserver' in window && scroller) {
+    _reelsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        const v = en.target.querySelector('video');
+        if (!v) return;
+        if (en.isIntersecting && en.intersectionRatio >= 0.6) {
+          v.muted = reelsMuted;
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      });
+    }, { root: scroller, threshold: [0.6] });
+    slides.forEach(s => _reelsObserver.observe(s));
+  } else if (slides[0]) {
+    slides[0].querySelector('video')?.play().catch(() => {});
+  }
 }
 
 /* =========================================================
@@ -4068,7 +4171,13 @@ function renderProfile(stage, targetId) {
                 const m = p.media?.[0];
                 return `
                   <button class="grid-tile tap" data-action="open-post-modal" data-id="${p.id}">
-                    ${m ? `<img src="${m.url}" class="${m.filter?'flt-'+m.filter:''}" alt="" loading="lazy" />` : `<div style="padding:14px;font-size:12px;text-align:left;line-height:1.4;">${esc(p.caption)}</div>`}
+                    ${m ? (
+                      m.type === 'video'
+                        ? ((m.thumbnailUrl || p.thumbnailUrl)
+                            ? `<img src="${esc(m.thumbnailUrl || p.thumbnailUrl)}" alt="" loading="lazy" />`
+                            : `<video src="${m.url}" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;pointer-events:none;"></video>`)
+                        : `<img src="${m.url}" class="${m.filter?'flt-'+m.filter:''}" alt="" loading="lazy" />`
+                    ) : `<div style="padding:14px;font-size:12px;text-align:left;line-height:1.4;">${esc(p.caption)}</div>`}
                     ${p.media?.length > 1 ? `<span style="position:absolute;top:8px;right:8px;color:#FFF;">${I.multi()}</span>` : ''}
                     ${p.postType === 'reel' || m?.type === 'video' ? `<span style="position:absolute;top:8px;right:8px;color:#FFF;">${I.videoIcon()}</span>` : ''}
                   </button>`;
@@ -5140,12 +5249,13 @@ function openComposer(existingDraft = null) {
     openModal('New post', `
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <label class="btn-secondary tap" style="font-size:12px;padding:9px 12px;cursor:pointer;">${I.image()} Upload media<input id="comp-files" type="file" accept="image/*,video/*" multiple style="display:none;" /></label>
-          <label class="btn-secondary tap" style="font-size:12px;padding:9px 12px;cursor:pointer;">${I.camera()} Camera<input id="comp-cam" type="file" accept="image/*" capture="environment" style="display:none;" /></label>
+          <label class="btn-secondary tap" style="font-size:12px;padding:9px 12px;cursor:pointer;">${I.image()} Photo / Video<input id="comp-files" type="file" accept="image/*,video/mp4,video/quicktime,video/x-m4v,video/webm,.mov,.mp4" multiple style="display:none;" /></label>
+          <label class="btn-secondary tap" style="font-size:12px;padding:9px 12px;cursor:pointer;">${I.camera()} Photo<input id="comp-cam" type="file" accept="image/*" capture="environment" style="display:none;" /></label>
+          <label class="btn-secondary tap" style="font-size:12px;padding:9px 12px;cursor:pointer;">${I.videoIcon()} Record<input id="comp-vid-cam" type="file" accept="video/mp4,video/quicktime,video/*" capture="environment" style="display:none;" /></label>
         </div>
         ${first ? `
           <div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#000;">
-            ${first.type === 'video' ? `<video src="${first.url}" controls style="width:100%;max-height:280px;"></video>` : `<img src="${first.url}" class="flt-${composerDraft.activeFilter}" style="width:100%;max-height:280px;object-fit:cover;display:block;" />`}
+            ${first.type === 'video' ? `<video src="${first.url}" ${first.thumbnailUrl ? `poster="${esc(first.thumbnailUrl)}"` : ''} controls playsinline muted style="width:100%;max-height:300px;display:block;"></video>${first.file ? `<div style="position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.72);color:#FFF;font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;">${(first.file.size/1048576).toFixed(1)} MB${first.isMov ? ' · MOV (iPhone HEVC may not play on Android)' : ''}</div>` : ''}` : `<img src="${first.url}" class="flt-${composerDraft.activeFilter}" style="width:100%;max-height:280px;object-fit:cover;display:block;" />`}
             <div style="position:absolute;top:8px;right:8px;display:flex;gap:6px;">
               ${first.type==='image'?`<button type="button" id="comp-rotate" class="tap" style="background:rgba(0,0,0,0.7);color:#FFF;padding:7px;border-radius:999px;" title="Rotate 90°">${I.rotate()}</button>`:''}
               <button type="button" id="comp-remove" class="tap" style="background:rgba(0,0,0,0.7);color:#FFF;padding:7px;border-radius:999px;" title="Remove">${I.trash()}</button>
@@ -5171,7 +5281,13 @@ function openComposer(existingDraft = null) {
           ${['Architecture','Street','Design','Nature','Fashion'].map(c => `<option value="${c}" ${composerDraft.category===c?'selected':''}>${c}</option>`).join('')}
         </select>
         <div id="comp-err" style="display:none;font-size:13px;background:#1A1A1A;color:#FFFFFF;border:1px solid #3F3F46;border-radius:10px;padding:10px 12px;"></div>
-        <div id="comp-prog" style="display:none;height:4px;border-radius:99px;background:var(--border);overflow:hidden;"><div style="height:100%;width:0%;background:var(--accent);transition:width 0.15s;"></div></div>
+        <div id="comp-prog-wrap" style="display:none;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-secondary);">
+            <span id="comp-prog-label">Uploading... 0%</span>
+            <button type="button" id="comp-cancel-up" class="tap" style="color:#F87171;font-weight:600;font-size:12px;">Cancel</button>
+          </div>
+          <div id="comp-prog" style="height:6px;border-radius:99px;background:var(--border);overflow:hidden;"><div style="height:100%;width:0%;background:#FFFFFF;transition:width 0.15s;"></div></div>
+        </div>
         <div style="display:flex;gap:8px;">
           <button type="button" id="comp-save-draft" class="btn-secondary tap" style="flex:1;font-size:13px;">${I.draft(15)} Save Draft</button>
           <button id="comp-publish" class="btn-primary tap" style="flex:1.4;">Publish</button>
@@ -5214,10 +5330,21 @@ function openComposer(existingDraft = null) {
     const handleFiles = (files) => {
       syncDraftText();
       Array.from(files).slice(0, 6).forEach(file => {
-        if (file.type.startsWith('video/')) {
-          const r = new FileReader();
-          r.onload = () => { composerDraft.media.push({ url: r.result, type: 'video', filter: 'none' }); renderComposerBody(); };
-          r.readAsDataURL(file);
+        if (file.type.startsWith('video/') || /\.(mp4|mov|m4v|webm)$/i.test(file.name || '')) {
+          if (file.size > CARBON_MAX_VIDEO_BYTES) {
+            toast(`Video is ${(file.size / 1048576).toFixed(1)} MB. Max allowed is 50 MB.`, 'error');
+            const eb = document.getElementById('comp-err');
+            if (eb) { eb.textContent = `This video is ${(file.size / 1048576).toFixed(1)} MB. Please choose a video 50 MB or smaller.`; eb.style.display = 'block'; }
+            return;
+          }
+          const objUrl = URL.createObjectURL(file);
+          const isMov = /\.(mov)$/i.test(file.name || '') || file.type === 'video/quicktime';
+          const item = { url: objUrl, file, type: 'video', isMov, thumbnailUrl: '', filter: 'none' };
+          composerDraft.media = [item];
+          renderComposerBody();
+          generateVideoThumbnail(file).then(thumb => {
+            if (thumb) { item.thumbnailUrl = thumb; }
+          });
         } else {
           readImageFile(file, 1080, (url) => { composerDraft.media.push({ url, type: 'image', filter: 'none' }); renderComposerBody(); });
         }
@@ -5226,6 +5353,7 @@ function openComposer(existingDraft = null) {
 
     document.getElementById('comp-files')?.addEventListener('change', (e) => handleFiles(e.target.files));
     document.getElementById('comp-cam')?.addEventListener('change', (e) => handleFiles(e.target.files));
+    document.getElementById('comp-vid-cam')?.addEventListener('change', (e) => handleFiles(e.target.files));
     document.querySelectorAll('.comp-flt').forEach(btn => btn.onclick = () => { syncDraftText(); composerDraft.activeFilter = btn.dataset.flt; renderComposerBody(); });
     document.getElementById('comp-remove')?.addEventListener('click', () => { syncDraftText(); composerDraft.media.shift(); renderComposerBody(); });
     document.getElementById('comp-rotate')?.addEventListener('click', () => {
@@ -5248,20 +5376,29 @@ function openComposer(existingDraft = null) {
       syncDraftText();
       const errBox = document.getElementById('comp-err');
       const pubBtn = document.getElementById('comp-publish');
+      const progWrap = document.getElementById('comp-prog-wrap');
+      const progLabel = document.getElementById('comp-prog-label');
       const prog = document.getElementById('comp-prog');
       const bar = prog.querySelector('div');
+      const cancelBtn = document.getElementById('comp-cancel-up');
       if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
       if (!composerDraft.caption.trim() && composerDraft.media.length === 0) {
-        if (errBox) { errBox.textContent = 'Add a photo or caption before publishing.'; errBox.style.display = 'block'; }
+        if (errBox) { errBox.textContent = 'Add a photo, video, or caption before publishing.'; errBox.style.display = 'block'; }
         else toast('Add text or media before publishing', 'error');
         return;
       }
       const sb = getSupabaseClient();
       if (sb) {
+        let cancelFn = null;
+        let canceled = false;
+        if (cancelBtn) cancelBtn.onclick = () => { canceled = true; if (cancelFn) cancelFn(); };
         pubBtn.disabled = true;
-        pubBtn.textContent = composerDraft.media.length ? 'Uploading photo...' : 'Publishing...';
-        prog.style.display = 'block';
-        bar.style.width = '30%';
+        const firstMedia = composerDraft.media[0];
+        const isVideo = firstMedia && firstMedia.type === 'video';
+        pubBtn.textContent = isVideo ? 'Uploading video...' : (firstMedia ? 'Uploading photo...' : 'Publishing...');
+        if (progWrap) progWrap.style.display = 'flex';
+        if (progLabel) progLabel.textContent = 'Starting upload... 0%';
+        bar.style.width = '10%';
         try {
           const { data: sessionData, error: sessErr } = await sb.auth.getSession();
           if (sessErr || !sessionData?.session?.user) {
@@ -5270,22 +5407,47 @@ function openComposer(existingDraft = null) {
           const authUser = sessionData.session.user;
           let imageUrl = '';
           let storagePath = '';
-          const firstMedia = composerDraft.media[0];
-          if (firstMedia && firstMedia.type === 'image' && firstMedia.url) {
+          let mediaType = 'image';
+          let thumbnailUrl = '';
+          if (isVideo) {
+            mediaType = 'video';
+            if (!firstMedia.file) throw new Error('Please pick or record a video file first.');
+            if (progLabel) progLabel.textContent = 'Uploading video... 0%';
+            const up = await sbUploadVideoWithProgress(firstMedia.file, authUser.id, {
+              onProgress: (pct) => {
+                bar.style.width = Math.max(5, Math.min(92, pct)) + '%';
+                if (progLabel) progLabel.textContent = `Uploading video... ${pct}%`;
+              },
+              onCancelRef: (fn) => { cancelFn = fn; }
+            });
+            if (canceled) throw new Error('Upload canceled.');
+            imageUrl = up.publicUrl;
+            storagePath = up.storagePath;
+            if (firstMedia.thumbnailUrl) {
+              if (progLabel) progLabel.textContent = 'Uploading thumbnail...';
+              try {
+                thumbnailUrl = await sbUploadProfileMedia(authUser.id, 'thumb', firstMedia.thumbnailUrl);
+              } catch (_) {}
+            }
+          } else if (firstMedia && firstMedia.type === 'image' && firstMedia.url) {
             if (firstMedia.url.startsWith('file:') || firstMedia.url.startsWith('blob:')) {
               throw new Error('Please choose a photo from your device gallery to upload.');
             }
+            bar.style.width = '35%';
             const up = await sbUploadImage(firstMedia.url, authUser.id);
             imageUrl = up.publicUrl;
             storagePath = up.storagePath;
           }
-          bar.style.width = '75%';
+          bar.style.width = '96%';
+          if (progLabel) progLabel.textContent = 'Saving post...';
           pubBtn.textContent = 'Saving post...';
           const me = currentUser();
           const { error: insErr } = await sb.from('posts').insert({
             user_id: authUser.id,
             image_url: imageUrl,
             storage_path: storagePath,
+            media_type: mediaType,
+            thumbnail_url: thumbnailUrl,
             caption: composerDraft.caption.trim(),
             author_username: me?.username || (authUser.email || 'user').split('@')[0],
             author_name: me?.displayName || (authUser.email || 'User').split('@')[0],
@@ -5294,15 +5456,15 @@ function openComposer(existingDraft = null) {
           if (insErr) throw insErr;
           bar.style.width = '100%';
           closeModal();
-          state.route = 'home';
-          toast('Post published!', 'success');
+          state.route = isVideo ? 'reels' : 'home';
+          toast(isVideo ? 'Video published to Home & Reels!' : 'Post published!', 'success');
           await sbFetchPosts(true);
           renderApp();
           return;
         } catch (ex) {
           pubBtn.disabled = false;
-          pubBtn.textContent = 'Publish';
-          prog.style.display = 'none';
+          pubBtn.textContent = 'Retry Publish';
+          if (progWrap) progWrap.style.display = 'none';
           const msg = ex?.message || 'Could not publish post. Check your Supabase table, bucket, and RLS policies.';
           if (errBox) { errBox.textContent = msg; errBox.style.display = 'block'; }
           toast(msg, 'error');
@@ -5675,7 +5837,7 @@ document.addEventListener('click', (e) => {
   if (act === 'open-composer') { openComposer(); return; }
   if (act === 'open-story-composer') { openStoryComposer(); return; }
   if (act === 'view-story') { openStoryViewer(el.dataset.user); return; }
-  if (act === 'toggle-reels-mute') { reelsMuted = !reelsMuted; renderMain(); return; }
+  if (act === 'toggle-reels-mute') { reelsMuted = !reelsMuted; applyReelsMuteToAll(); return; }
   if (act === 'set-explore-cat') { state.exploreCategory = el.dataset.cat; renderMain(); return; }
   if (act === 'clear-search') { state.searchQuery = ''; renderMain(); return; }
   if (act === 'apply-search') { state.searchQuery = el.dataset.term; renderMain(); return; }
@@ -7069,7 +7231,7 @@ async function sbFetchPosts(silent = false) {
     }
     const { data, error } = await sb
       .from('posts')
-      .select('id, user_id, image_url, storage_path, caption, author_username, author_name, author_verified, created_at')
+      .select('id, user_id, image_url, storage_path, media_type, thumbnail_url, caption, author_username, author_name, author_verified, created_at')
       .order('created_at', { ascending: false });
     if (error) throw error;
     const postIds = (data || []).map(r => r.id);
@@ -7123,12 +7285,15 @@ async function sbFetchPosts(silent = false) {
           isOnline: false
         });
       }
+      const isVid = row.media_type === 'video' || (typeof isVideoMediaUrl === 'function' && isVideoMediaUrl(row.image_url));
+      const thumb = row.thumbnail_url || '';
       return {
         id: row.id,
         userId: row.user_id,
         caption: row.caption || '',
-        postType: row.image_url ? 'image' : 'text',
-        media: row.image_url ? [{ type: 'image', url: row.image_url, filter: 'none' }] : [],
+        postType: row.image_url ? (isVid ? 'reel' : 'image') : 'text',
+        media: row.image_url ? [{ type: isVid ? 'video' : 'image', url: row.image_url, thumbnailUrl: thumb, filter: 'none' }] : [],
+        thumbnailUrl: thumb,
         storagePath: row.storage_path || '',
         location: '',
         category: '',
@@ -7878,7 +8043,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '4.8.2';
+const CARBON_APP_VERSION = '4.8.3';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -9611,6 +9776,146 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   updateVV();
 })();
+
+
+/* ---- Part 2: Video Upload (50 MB max, Resumable > 6 MB, Thumbnail, Cancel & Retry) ---- */
+const CARBON_MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB Supabase Free limit
+const CARBON_RESUMABLE_THRESHOLD = 6 * 1024 * 1024; // 6 MB
+
+function generateVideoThumbnail(file) {
+  return new Promise((resolve) => {
+    try {
+      const url = URL.createObjectURL(file);
+      const vid = document.createElement('video');
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = 'auto';
+      let done = false;
+      const finish = (dataUrl) => {
+        if (done) return;
+        done = true;
+        try { URL.revokeObjectURL(url); } catch (_) {}
+        resolve(dataUrl || '');
+      };
+      const timer = setTimeout(() => finish(''), 4500);
+      vid.addEventListener('error', () => { clearTimeout(timer); finish(''); });
+      vid.addEventListener('loadeddata', () => {
+        try {
+          vid.currentTime = Math.min(0.3, (vid.duration || 1) / 3);
+        } catch (_) {
+          capture();
+        }
+      });
+      vid.addEventListener('seeked', capture);
+      function capture() {
+        try {
+          const w = vid.videoWidth || 0;
+          const h = vid.videoHeight || 0;
+          if (!w || !h) { clearTimeout(timer); finish(''); return; }
+          const maxW = 720;
+          const scale = Math.min(1, maxW / w);
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(w * scale);
+          cv.height = Math.round(h * scale);
+          cv.getContext('2d').drawImage(vid, 0, 0, cv.width, cv.height);
+          clearTimeout(timer);
+          finish(cv.toDataURL('image/jpeg', 0.8));
+        } catch (_) {
+          clearTimeout(timer);
+          finish('');
+        }
+      }
+      vid.src = url;
+    } catch (_) {
+      resolve('');
+    }
+  });
+}
+
+function sbUploadVideoWithProgress(file, userId, { onProgress, onCancelRef } = {}) {
+  return new Promise(async (resolve, reject) => {
+    const sb = getSupabaseClient();
+    if (!sb) return reject(new Error('Supabase is not configured.'));
+    const { data: sessionData } = await sb.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    if (!token) return reject(new Error('Please sign in to upload videos.'));
+    if (file.size > CARBON_MAX_VIDEO_BYTES) {
+      return reject(new Error(`Video is ${(file.size / 1048576).toFixed(1)} MB. Max size is 50 MB on the free plan.`));
+    }
+    const lowerName = (file.name || '').toLowerCase();
+    const isMov = lowerName.endsWith('.mov') || file.type === 'video/quicktime';
+    const isMp4 = lowerName.endsWith('.mp4') || lowerName.endsWith('.m4v') || file.type === 'video/mp4';
+    const isWebm = lowerName.endsWith('.webm') || file.type === 'video/webm';
+    if (!isMov && !isMp4 && !isWebm && !file.type.startsWith('video/')) {
+      return reject(new Error('Unsupported video type. Please pick an MP4 or MOV video.'));
+    }
+    const ext = isMov ? 'mov' : isWebm ? 'webm' : 'mp4';
+    const contentType = isMov ? 'video/quicktime' : isWebm ? 'video/webm' : 'video/mp4';
+    const bucket = 'posts';
+    const storagePath = `${userId}/videos/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const getPubUrl = () => sb.storage.from(bucket).getPublicUrl(storagePath).data?.publicUrl || '';
+
+    // Resumable TUS upload for files > 6 MB
+    if (file.size > CARBON_RESUMABLE_THRESHOLD && window.tus && window.tus.Upload) {
+      const projectRef = CARBON_SUPABASE_URL.replace(/^https?:\/\//, '').split('.')[0];
+      const endpoint = `https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`;
+      const upload = new window.tus.Upload(file, {
+        endpoint,
+        retryDelays: [0, 2000, 5000, 10000],
+        headers: {
+          authorization: `Bearer ${token}`,
+          apikey: CARBON_SUPABASE_ANON_KEY,
+          'x-upsert': 'false'
+        },
+        uploadDataDuringCreation: true,
+        removeFingerprintOnSuccess: true,
+        chunkSize: 6 * 1024 * 1024,
+        metadata: {
+          bucketName: bucket,
+          objectName: storagePath,
+          contentType,
+          cacheControl: '3600'
+        },
+        onError: (err) => reject(new Error(err?.message || 'Resumable upload failed.')),
+        onProgress: (uploaded, total) => {
+          if (onProgress && total > 0) onProgress(Math.round((uploaded / total) * 100));
+        },
+        onSuccess: () => resolve({ publicUrl: getPubUrl(), storagePath, bucket })
+      });
+      if (onCancelRef) onCancelRef(() => { try { upload.abort(); } catch (_) {} });
+      upload.findPreviousUploads().then((prev) => {
+        if (prev.length) upload.resumeFromPreviousUpload(prev[0]);
+        upload.start();
+      }).catch(() => upload.start());
+      return;
+    }
+
+    // Standard XHR upload for files <= 6 MB (supports progress & cancel)
+    const xhr = new XMLHttpRequest();
+    const uploadUrl = `${CARBON_SUPABASE_URL}/storage/v1/object/${bucket}/${storagePath}`;
+    xhr.open('POST', uploadUrl, true);
+    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.setRequestHeader('apikey', CARBON_SUPABASE_ANON_KEY);
+    xhr.setRequestHeader('Content-Type', contentType);
+    xhr.setRequestHeader('x-upsert', 'false');
+    if (onCancelRef) onCancelRef(() => { try { xhr.abort(); } catch (_) {} });
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable && onProgress) onProgress(Math.round((ev.loaded / ev.total) * 100));
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve({ publicUrl: getPubUrl(), storagePath, bucket });
+      } else {
+        let msg = `Upload failed (${xhr.status})`;
+        try { const j = JSON.parse(xhr.responseText); if (j.message || j.error) msg = j.message || j.error; } catch (_) {}
+        reject(new Error(msg));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Network error during video upload.'));
+    xhr.onabort = () => reject(new Error('Upload canceled.'));
+    xhr.send(file);
+  });
+}
 
 </script>
 </body>

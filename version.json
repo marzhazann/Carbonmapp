@@ -1,4 +1,4 @@
 {
-  "version": "4.8.2",
-  "notes": "Part 1 fixes: mobile chat keyboard & viewport sync, safe-area top padding, duplicate chat/ghost unread dot cleanup, and follows/profile persistence."
+  "version": "4.8.3",
+  "notes": "Part 2: video upload (MP4/MOV, 50 MB max, resumable > 6 MB, progress/cancel/retry, thumbnails) and full-screen Reels."
 }
