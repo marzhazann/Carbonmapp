@@ -1,4 +1,4 @@
 {
-  "version": "4.8.4",
-  "notes": "Part 3: case-insensitive unique usernames, live availability check with 3 suggestions before login, reserved names, and race-safe error handling."
+  "version": "4.8.5",
+  "notes": "Part 4: comment counts, clickable commenter profiles, post-owner comment deletion, realtime comments, Supabase reports, and server-side block enforcement."
 }

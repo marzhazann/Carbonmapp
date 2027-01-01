@@ -3848,7 +3848,7 @@ function renderPostCard(p) {
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px 4px;">
         <div style="display:flex;align-items:center;gap:14px;">
           <button class="tap" data-action="toggle-like" data-id="${p.id}" aria-label="${liked?'Unlike':'Like'}" style="display:flex;align-items:center;gap:5px;color:var(--text-primary);">${I.heart(liked, 22)}</button>
-          <button class="tap" data-action="open-comments" data-id="${p.id}" aria-label="Comments">${I.comment(21)}</button>
+          <button class="tap" data-action="open-comments" data-id="${p.id}" aria-label="Comments" style="display:flex;align-items:center;gap:5px;color:var(--text-primary);">${I.comment(21)}<span class="comment-count-label" style="font-size:12px;font-weight:600;">${(p.comments || []).length || ''}</span></button>
           <button class="tap" data-action="share-post" data-id="${p.id}" aria-label="Share">${I.share(19)}</button>
         </div>
         <button class="tap" data-action="toggle-save" data-id="${p.id}" aria-label="${saved?'Remove saved':'Save post'}">${I.bookmark(saved, 21)}</button>
@@ -5612,11 +5612,29 @@ function openCommentsModal(postId) {
           }).join('')}
         </div>
         <form id="cm-form" style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border-subtle);">
-          <input id="cm-input" class="field-input" style="border-radius:999px;padding:10px 14px;" placeholder="${replyToId ? 'Write a reply...' : 'Add a comment...'}" required />
+          <input id="cm-input" class="field-input" type="text" enterkeyhint="send" style="border-radius:999px;padding:10px 14px;font-size:16px;" placeholder="${replyToId ? 'Write a reply...' : 'Add a comment...'}" required />
           <button class="btn-primary tap" style="border-radius:999px;padding:10px 16px;" type="submit">Post</button>
         </form>
       </div>`);
 
+    document.querySelectorAll('.cm-profile-link').forEach(b => b.onclick = () => {
+      const uidTarget = b.dataset.uid;
+      if (!uidTarget) return;
+      closeModal();
+      state.route = 'profile';
+      state.activeProfileId = uidTarget;
+      renderApp();
+    });
+    document.querySelectorAll('.cm-report').forEach(b => b.onclick = () => {
+      closeModal();
+      const fake = document.createElement('button');
+      fake.dataset.action = 'open-report';
+      fake.dataset.type = 'user';
+      fake.dataset.id = b.dataset.uid;
+      document.body.appendChild(fake);
+      fake.click();
+      fake.remove();
+    });
     document.querySelectorAll('.cm-reply').forEach(b => b.onclick = () => {
       replyToId = b.dataset.id;
       const inp = document.getElementById('cm-input');
@@ -6244,18 +6262,41 @@ document.addEventListener('click', (e) => {
       <textarea id="rep-reason" class="field-input" rows="4" placeholder="Describe the issue clearly..." required minlength="3"></textarea>
       <button type="submit" class="btn-primary tap">Submit report</button>
     </form>`);
-    document.getElementById('rep-form').onsubmit = (ev) => {
+    document.getElementById('rep-form').onsubmit = async (ev) => {
       ev.preventDefault();
+      const reasonTxt = document.getElementById('rep-reason').value.trim();
+      const me = currentUser();
+      const targetUserId = rType === 'user' ? rId : null;
+      const targetPostId = rType === 'post' ? rId : null;
       state.reports.unshift({
         id: uid('rep'),
-        reporterId: currentUser()?.id || 'guest',
-        reportedUserId: rType === 'user' ? rId : null,
-        postId: rType === 'post' ? rId : null,
-        reason: document.getElementById('rep-reason').value.trim(),
+        reporterId: me?.id || 'guest',
+        reportedUserId: targetUserId,
+        postId: targetPostId,
+        reason: reasonTxt,
         status: 'open',
         createdAt: Date.now()
       });
-      saveState(); closeModal(); toast('Report submitted to moderation', 'success');
+      saveState();
+      const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+      if (sb && me) {
+        try {
+          const { error: repErr } = await sb.from('reports').insert({
+            reporter_id: me.id,
+            target_user_id: (targetUserId && typeof isUuid === 'function' && isUuid(targetUserId)) ? targetUserId : null,
+            target_post_id: (targetPostId && typeof isUuid === 'function' && isUuid(targetPostId)) ? targetPostId : null,
+            reason: rType,
+            details: reasonTxt
+          });
+          if (repErr) throw repErr;
+        } catch (err) {
+          toast('Report saved locally (DB sync failed: ' + (err?.message || 'Error') + ')', 'error');
+          closeModal();
+          return;
+        }
+      }
+      closeModal();
+      toast('Report submitted for review', 'success');
     };
     return;
   }
@@ -8113,7 +8154,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '4.8.4';
+const CARBON_APP_VERSION = '4.8.5';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -8662,32 +8703,51 @@ openCommentsModal = function(postId) {
             return `
               <div>
                 <div style="display:flex;gap:10px;align-items:flex-start;">
-                  ${avatarHtml(u, 32)}
+                  <button type="button" class="tap cm-profile-link" data-uid="${esc(c.userId || '')}" style="flex-shrink:0;padding:0;background:none;border:none;">${avatarHtml(u, 32)}</button>
                   <div style="flex:1;font-size:13px;">
-                    <div><strong>${esc(u.username || c.authorUsername || 'user')}</strong> <span style="color:var(--text-muted);font-size:11px;">${relTime(c.createdAt)}</span></div>
+                    <div><button type="button" class="tap cm-profile-link" data-uid="${esc(c.userId || '')}" style="font-weight:700;color:var(--text-primary);padding:0;background:none;border:none;">@${esc(u.username || c.authorUsername || 'user')}</button> <span style="color:var(--text-muted);font-size:11px;">${relTime(c.createdAt)}</span></div>
                     <div style="margin-top:2px;line-height:1.4;word-break:break-word;">${esc(c.content)}</div>
                     <div style="display:flex;gap:12px;margin-top:4px;font-size:11px;color:var(--text-muted);">
-                      <button class="cm-reply tap" data-id="${c.id}" data-user="${esc(u.username || c.authorUsername || '')}">Reply</button>
-                      ${me && c.userId === me.id ? `<button class="cm-del tap" data-id="${c.id}">Delete</button>` : ''}
+                      <button type="button" class="cm-reply tap" data-id="${c.id}" data-user="${esc(u.username || c.authorUsername || '')}">Reply</button>
+                      ${me && (c.userId === me.id || p.userId === me.id) ? `<button type="button" class="cm-del tap" data-id="${c.id}" style="color:#F87171;">Delete</button>` : ''}
+                      ${me && c.userId !== me.id ? `<button type="button" class="cm-report tap" data-uid="${esc(c.userId || '')}" data-post="${esc(p.id)}">Report</button>` : ''}
                     </div>
                   </div>
                 </div>
                 ${replies.map(r => {
                   const ru = getUser(r.userId) || { username: r.authorUsername || 'user', displayName: r.authorName || 'User', avatarUrl: '' };
                   return `<div style="display:flex;gap:8px;margin-left:40px;margin-top:8px;font-size:12px;">
-                    ${avatarHtml(ru, 24)}
-                    <div style="word-break:break-word;"><strong>${esc(ru.username || r.authorUsername || 'user')}</strong> ${esc(r.content)} ${me && r.userId === me.id ? `<button class="cm-del tap" data-id="${r.id}" style="color:var(--text-muted);margin-left:6px;">Delete</button>` : ''}</div>
+                    <button type="button" class="tap cm-profile-link" data-uid="${esc(r.userId || '')}" style="flex-shrink:0;padding:0;background:none;border:none;">${avatarHtml(ru, 24)}</button>
+                    <div style="word-break:break-word;"><button type="button" class="tap cm-profile-link" data-uid="${esc(r.userId || '')}" style="font-weight:700;color:var(--text-primary);padding:0;background:none;border:none;">@${esc(ru.username || r.authorUsername || 'user')}</button> ${esc(r.content)} <span style="color:var(--text-muted);font-size:10px;margin-left:4px;">${relTime(r.createdAt)}</span> ${me && (r.userId === me.id || p.userId === me.id) ? `<button type="button" class="cm-del tap" data-id="${r.id}" style="color:#F87171;margin-left:6px;">Delete</button>` : ''}</div>
                   </div>`;
                 }).join('')}
               </div>`;
           }).join('')}
         </div>
         <form id="cm-form" style="display:flex;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);">
-          <input id="cm-input" class="field-input" style="border-radius:999px;padding:10px 14px;" placeholder="${replyToId ? 'Write a reply...' : 'Add a comment...'}" required />
+          <input id="cm-input" class="field-input" type="text" enterkeyhint="send" style="border-radius:999px;padding:10px 14px;font-size:16px;" placeholder="${replyToId ? 'Write a reply...' : 'Add a comment...'}" required />
           <button class="btn-primary tap" style="border-radius:999px;padding:10px 16px;" type="submit">Post</button>
         </form>
       </div>`);
 
+    document.querySelectorAll('.cm-profile-link').forEach(b => b.onclick = () => {
+      const uidTarget = b.dataset.uid;
+      if (!uidTarget) return;
+      closeModal();
+      state.route = 'profile';
+      state.activeProfileId = uidTarget;
+      renderApp();
+    });
+    document.querySelectorAll('.cm-report').forEach(b => b.onclick = () => {
+      closeModal();
+      const fake = document.createElement('button');
+      fake.dataset.action = 'open-report';
+      fake.dataset.type = 'user';
+      fake.dataset.id = b.dataset.uid;
+      document.body.appendChild(fake);
+      fake.click();
+      fake.remove();
+    });
     document.querySelectorAll('.cm-reply').forEach(b => b.onclick = () => {
       replyToId = b.dataset.id;
       const inp = document.getElementById('cm-input');
@@ -10072,6 +10132,76 @@ function renderUsernameFeedback(container, res, onPickSuggestion) {
     });
   }
 }
+
+
+/* ---- Part 4: Live Realtime Comments, Block Sync & Safety Helpers ---- */
+async function sbSyncBlocks() {
+  const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+  const me = currentUser();
+  if (!sb || !me) return;
+  try {
+    const { data, error } = await sb.from('blocks').select('blocker_id, blocked_id, created_at').eq('blocker_id', me.id);
+    if (error || !Array.isArray(data)) return;
+    state.blocks = data.map(r => ({
+      blockerId: r.blocker_id,
+      blockedId: r.blocked_id,
+      createdAt: r.created_at ? new Date(r.created_at).getTime() : Date.now()
+    }));
+    saveState();
+  } catch (_) {}
+}
+(function bindPart4CommentsRealtime() {
+  let _cmChan = null;
+  function tryBind() {
+    const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+    if (!sb || _cmChan) return;
+    try {
+      _cmChan = sb.channel('carbon-comments-live')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments' }, (payload) => {
+          const row = payload.new;
+          if (!row || !row.post_id) return;
+          const post = (typeof findAnyPost === 'function') ? findAnyPost(row.post_id) : null;
+          if (!post) return;
+          post.comments = post.comments || [];
+          if (post.comments.some(c => c.id === row.id)) return;
+          post.comments.push({
+            id: row.id,
+            userId: row.user_id,
+            authorUsername: row.author_username || 'user',
+            authorName: row.author_name || 'User',
+            content: row.content || '',
+            parentId: row.parent_id || null,
+            createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+            isSupabaseComment: true
+          });
+          const card = document.getElementById('post-' + post.id);
+          const cnt = card?.querySelector('.comment-count-label');
+          if (cnt) cnt.textContent = post.comments.length || '';
+          if (typeof patchPostCommentsDOM === 'function') patchPostCommentsDOM(post.id, post);
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'comments' }, (payload) => {
+          const oldRow = payload.old;
+          if (!oldRow || !oldRow.id) return;
+          const pool = (typeof sbPosts !== 'undefined' && Array.isArray(sbPosts) && sbPosts.length) ? sbPosts : state.posts;
+          pool.forEach(post => {
+            const before = (post.comments || []).length;
+            post.comments = (post.comments || []).filter(c => c.id !== oldRow.id && c.parentId !== oldRow.id);
+            if (post.comments.length !== before) {
+              const card = document.getElementById('post-' + post.id);
+              const cnt = card?.querySelector('.comment-count-label');
+              if (cnt) cnt.textContent = post.comments.length || '';
+              if (typeof patchPostCommentsDOM === 'function') patchPostCommentsDOM(post.id, post);
+            }
+          });
+        })
+        .subscribe();
+    } catch (_) {}
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(tryBind, 800);
+    setTimeout(sbSyncBlocks, 1000);
+  });
+})();
 
 </script>
 </body>
