@@ -1,4 +1,4 @@
 {
-  "version": "4.8.3",
-  "notes": "Part 2: video upload (MP4/MOV, 50 MB max, resumable > 6 MB, progress/cancel/retry, thumbnails) and full-screen Reels."
+  "version": "4.8.4",
+  "notes": "Part 3: case-insensitive unique usernames, live availability check with 3 suggestions before login, reserved names, and race-safe error handling."
 }

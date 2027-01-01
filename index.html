@@ -3154,8 +3154,8 @@ function renderAuth() {
           </div>
           <div>
             <label class="field-label" for="reg-username">Username</label>
-            <input id="reg-username" class="field-input" type="text" placeholder="maya.visuals" required minlength="3" maxlength="30" autocomplete="username" />
-            <div id="reg-user-hint" style="font-size:11px; color:var(--text-muted); margin-top:4px;">Letters, numbers, dots, and underscores only.</div>
+            <input id="reg-username" class="field-input" type="text" placeholder="maya.visuals" required minlength="3" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" />
+            <div id="reg-user-hint" style="font-size:11px; color:var(--text-muted); margin-top:4px;">3–20 characters: letters, numbers, dot, underscore.</div>
           </div>
           <div>
             <label class="field-label" for="reg-email">Email address</label>
@@ -3194,15 +3194,40 @@ function renderAuth() {
         document.getElementById('reg-avatar-preview').outerHTML = `<img id="reg-avatar-preview" src="${url}" class="avatar" style="width:62px;height:62px;border:1px solid var(--border);" />`;
       });
     });
-    document.getElementById('reg-username')?.addEventListener('input', (e) => {
-      const val = e.target.value.trim().toLowerCase();
+    let _regUsernameOk = false;
+    let _regCheckSeq = 0;
+    let _regDebounce = null;
+    const runRegUsernameCheck = async (raw) => {
+      const inp = document.getElementById('reg-username');
       const hint = document.getElementById('reg-user-hint');
-      if (!val) { hint.textContent = 'Letters, numbers, dots, and underscores only.'; return; }
-      if (!/^[a-z0-9._]{3,30}$/.test(val)) { hint.textContent = 'Use 3–30 chars: a-z, 0-9, . or _'; return; }
-      const taken = state.users.some(u => u.username.toLowerCase() === val);
-      hint.textContent = taken ? 'Username is already taken.' : 'Username is available ✓';
-      hint.style.color = taken ? 'var(--text-primary)' : 'var(--text-secondary)';
+      const btn = document.getElementById('reg-submit');
+      const seq = ++_regCheckSeq;
+      _regUsernameOk = false;
+      if (btn) btn.disabled = true;
+      if (!raw || !raw.trim()) {
+        renderUsernameFeedback(hint, { available: false, reason: 'empty', message: '3–20 characters: letters, numbers, dot, underscore.', suggestions: [] });
+        return;
+      }
+      const local = validateUsernameLocal(raw);
+      if (!local.ok) {
+        const res = { available: false, reason: local.reason, message: local.message, suggestions: local.reason === 'reserved' ? makeUsernameSuggestionsLocal(raw) : [] };
+        renderUsernameFeedback(hint, res, (s) => { if (inp) { inp.value = s; runRegUsernameCheck(s); } });
+        return;
+      }
+      if (hint) hint.innerHTML = '<span style="color:var(--text-muted);">Checking availability...</span>';
+      const res = await checkUsernameAvailabilityRemote(raw, null);
+      if (seq !== _regCheckSeq) return;
+      _regUsernameOk = !!res.available;
+      if (btn) btn.disabled = !_regUsernameOk;
+      renderUsernameFeedback(hint, res, (s) => { if (inp) { inp.value = s; runRegUsernameCheck(s); } });
+    };
+    document.getElementById('reg-username')?.addEventListener('input', (e) => {
+      clearTimeout(_regDebounce);
+      const val = e.target.value;
+      _regDebounce = setTimeout(() => runRegUsernameCheck(val), 280);
     });
+    const _initRegBtn = document.getElementById('reg-submit');
+    if (_initRegBtn) _initRegBtn.disabled = true;
     document.getElementById('reg-pw')?.addEventListener('input', (e) => {
       const v = e.target.value;
       let score = 0;
@@ -3223,8 +3248,10 @@ function renderAuth() {
       const email = document.getElementById('reg-email').value.trim().toLowerCase();
       const pw = document.getElementById('reg-pw').value;
       const pw2 = document.getElementById('reg-pw2').value;
-      if (!/^[a-z0-9._]{3,30}$/.test(username)) return showErr('Username must be 3–30 characters using letters, numbers, dots, or underscores.');
-      if (state.users.some(u => u.username.toLowerCase() === username)) return showErr('That username is already taken.');
+      const _uVal = validateUsernameLocal(username);
+      if (!_uVal.ok) return showErr(_uVal.message.replace(/^✗\s*/, ''));
+      const _uCheck = await checkUsernameAvailabilityRemote(username, null);
+      if (!_uCheck.available) return showErr(_uCheck.reason === 'reserved' ? 'That username is reserved.' : 'Already taken');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr('Please enter a valid email address.');
       if (state.users.some(u => u.email && u.email.toLowerCase() === email)) return showErr('An account with that email already exists.');
       if (pw.length < 8) return showErr('Password must be at least 8 characters.');
@@ -3245,7 +3272,7 @@ function renderAuth() {
           });
           if (error) {
             btn.disabled = false; btn.textContent = 'Create account';
-            const msg = error.message || 'Sign-up failed. Please check your details and try again.';
+            const msg = isUniqueViolationError(error) ? 'Already taken' : (error.message || 'Sign-up failed. Please check your details and try again.');
             return showErr(msg);
           }
           if (!data.session) {
@@ -4379,8 +4406,8 @@ function renderEditProfile(stage) {
         </div>
         <div>
           <label class="field-label" for="ep-username">Username</label>
-          <input id="ep-username" class="field-input" value="${esc(me.username)}" required minlength="3" maxlength="30" />
-          <div id="ep-u-status" style="font-size:11px;color:var(--text-muted);margin-top:4px;"></div>
+          <input id="ep-username" class="field-input" value="${esc(me.username)}" required minlength="3" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          <div id="ep-u-status" style="font-size:11px;color:var(--text-muted);margin-top:4px;">3–20 characters: letters, numbers, dot, underscore.</div>
         </div>
         <div>
           <label class="field-label" for="ep-bio">Bio</label>
@@ -4436,11 +4463,54 @@ function renderEditProfile(stage) {
       </div>`);
   });
 
+  let _epUsernameOk = true;
+  let _epCheckSeq = 0;
+  let _epDebounce = null;
+  const epSaveBtn = document.querySelector('#form-edit-profile button[type="submit"]');
+  const runEpUsernameCheck = async (raw) => {
+    const inp = document.getElementById('ep-username');
+    const statusEl = document.getElementById('ep-u-status');
+    const norm = normalizeUsernameInput(raw);
+    const seq = ++_epCheckSeq;
+    if (norm && norm === normalizeUsernameInput(me.username)) {
+      _epUsernameOk = true;
+      if (epSaveBtn) epSaveBtn.disabled = false;
+      renderUsernameFeedback(statusEl, { available: true, reason: 'ok', message: '✓ Current username', suggestions: [] });
+      return;
+    }
+    _epUsernameOk = false;
+    if (epSaveBtn) epSaveBtn.disabled = true;
+    const local = validateUsernameLocal(raw);
+    if (!local.ok) {
+      const res = { available: false, reason: local.reason, message: local.message, suggestions: local.reason === 'reserved' ? makeUsernameSuggestionsLocal(raw, me.id) : [] };
+      renderUsernameFeedback(statusEl, res, (s) => { if (inp) { inp.value = s; runEpUsernameCheck(s); } });
+      return;
+    }
+    if (statusEl) statusEl.innerHTML = '<span style="color:var(--text-muted);">Checking availability...</span>';
+    const res = await checkUsernameAvailabilityRemote(raw, me.id);
+    if (seq !== _epCheckSeq) return;
+    _epUsernameOk = !!res.available;
+    if (epSaveBtn) epSaveBtn.disabled = !_epUsernameOk;
+    renderUsernameFeedback(statusEl, res, (s) => { if (inp) { inp.value = s; runEpUsernameCheck(s); } });
+  };
+  document.getElementById('ep-username')?.addEventListener('input', (e) => {
+    clearTimeout(_epDebounce);
+    const val = e.target.value;
+    _epDebounce = setTimeout(() => runEpUsernameCheck(val), 280);
+  });
+
   document.getElementById('form-edit-profile')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const newUn = document.getElementById('ep-username').value.trim().toLowerCase();
-    if (!/^[a-z0-9._]{3,30}$/.test(newUn)) return toast('Invalid username format', 'error');
-    if (state.users.some(u => u.id !== me.id && u.username.toLowerCase() === newUn)) return toast('Username already taken', 'error');
+    const newUn = normalizeUsernameInput(document.getElementById('ep-username').value);
+    const _v = validateUsernameLocal(newUn);
+    if (!_v.ok) return toast(_v.message.replace(/^✗\s*/, ''), 'error');
+    if (newUn !== normalizeUsernameInput(me.username)) {
+      const _chk = await checkUsernameAvailabilityRemote(newUn, me.id);
+      if (!_chk.available) {
+        if (epSaveBtn) epSaveBtn.disabled = true;
+        return toast(_chk.reason === 'reserved' ? 'That username is reserved.' : 'Already taken', 'error');
+      }
+    }
     const submitBtn = e.target.querySelector('button[type="submit"]');
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving...'; }
     try {
@@ -7574,7 +7644,7 @@ async function sbUpsertProfile(authUser, localUser, explicitSave = false) {
   }
   const { error } = await sb.from('profiles').upsert(payload);
   if (error) {
-    const msg = `Could not save profile: ${error.message}`;
+    const msg = isUniqueViolationError(error) ? 'Already taken' : `Could not save profile: ${error.message}`;
     toast(msg, 'error');
     throw new Error(msg);
   }
@@ -8043,7 +8113,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '4.8.3';
+const CARBON_APP_VERSION = '4.8.4';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -9915,6 +9985,92 @@ function sbUploadVideoWithProgress(file, userId, { onProgress, onCancelRef } = {
     xhr.onabort = () => reject(new Error('Upload canceled.'));
     xhr.send(file);
   });
+}
+
+
+/* ---- Part 3: Unique Case-Insensitive Usernames (3-20 chars, reserved names, live RPC + 3 suggestions) ---- */
+const CARBON_RESERVED_USERNAMES = new Set(['admin', 'carbon', 'support']);
+const CARBON_USERNAME_RE = /^[a-z0-9._]{3,20}$/;
+
+function normalizeUsernameInput(raw) {
+  return String(raw || '').trim().replace(/^@+/, '').toLowerCase();
+}
+function isUniqueViolationError(err) {
+  if (!err) return false;
+  const code = String(err.code || err.status || '');
+  const msg = String(err.message || err.details || '').toLowerCase();
+  return code === '23505' || msg.includes('duplicate key') || msg.includes('unique constraint') || msg.includes('already taken') || msg.includes('profiles_username_lower');
+}
+function validateUsernameLocal(raw) {
+  const u = normalizeUsernameInput(raw);
+  if (!u) return { ok: false, username: u, reason: 'empty', message: '3–20 characters: letters, numbers, dot, underscore.' };
+  if (u.length < 3 || u.length > 20) return { ok: false, username: u, reason: 'length', message: '✗ Use 3–20 characters.' };
+  if (!CARBON_USERNAME_RE.test(u)) return { ok: false, username: u, reason: 'format', message: '✗ Letters, numbers, dot (.) and underscore (_) only.' };
+  if (CARBON_RESERVED_USERNAMES.has(u)) return { ok: false, username: u, reason: 'reserved', message: '✗ This username is reserved.' };
+  return { ok: true, username: u };
+}
+function makeUsernameSuggestionsLocal(raw, excludeId = null) {
+  const base = normalizeUsernameInput(raw).replace(/[^a-z0-9._]/g, '').slice(0, 14) || 'user';
+  const taken = new Set((state.users || []).filter(u => !excludeId || u.id !== excludeId).map(u => normalizeUsernameInput(u.username)));
+  const pool = [
+    `${base}_1`, `${base}.${new Date().getFullYear().toString().slice(-2)}`, `${base}.hq`,
+    `${base}_01`, `${base}_app`, `${base}.me`, `${base}2`, `${base}3`
+  ];
+  const out = [];
+  for (const cand of pool) {
+    if (out.length >= 3) break;
+    if (CARBON_USERNAME_RE.test(cand) && !CARBON_RESERVED_USERNAMES.has(cand) && !taken.has(cand)) out.push(cand);
+  }
+  return out.slice(0, 3);
+}
+async function checkUsernameAvailabilityRemote(raw, excludeUserId = null) {
+  const local = validateUsernameLocal(raw);
+  if (!local.ok) {
+    const sug = (local.reason === 'reserved') ? makeUsernameSuggestionsLocal(raw, excludeUserId) : [];
+    return { available: false, username: local.username, reason: local.reason, message: local.message, suggestions: sug };
+  }
+  const u = local.username;
+  const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+  if (sb) {
+    try {
+      const { data, error } = await sb.rpc('check_username_availability', {
+        p_username: u,
+        p_exclude_user_id: excludeUserId || null
+      });
+      if (!error && data && typeof data === 'object') {
+        const avail = !!data.available;
+        const msg = avail ? '✓ Available' : (data.reason === 'reserved' ? '✗ This username is reserved.' : '✗ Already taken');
+        const sug = Array.isArray(data.suggestions) && data.suggestions.length
+          ? data.suggestions.slice(0, 3)
+          : (avail ? [] : makeUsernameSuggestionsLocal(u, excludeUserId));
+        return { available: avail, username: u, reason: data.reason || (avail ? 'ok' : 'taken'), message: msg, suggestions: sug };
+      }
+    } catch (_) {}
+  }
+  const takenLocal = (state.users || []).some(x => (!excludeUserId || x.id !== excludeUserId) && normalizeUsernameInput(x.username) === u);
+  return {
+    available: !takenLocal,
+    username: u,
+    reason: takenLocal ? 'taken' : 'ok',
+    message: takenLocal ? '✗ Already taken' : '✓ Available',
+    suggestions: takenLocal ? makeUsernameSuggestionsLocal(u, excludeUserId) : []
+  };
+}
+function renderUsernameFeedback(container, res, onPickSuggestion) {
+  if (!container) return;
+  const color = res.available ? '#4ADE80' : (res.reason === 'empty' ? 'var(--text-muted)' : '#F87171');
+  const sugHtml = (!res.available && Array.isArray(res.suggestions) && res.suggestions.length > 0)
+    ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center;">
+        <span style="font-size:11px;color:var(--text-muted);">Try:</span>
+        ${res.suggestions.map(s => `<button type="button" class="tap un-sug-chip" data-sug="${esc(s)}" style="font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.16);color:#FFF;">@${esc(s)}</button>`).join('')}
+      </div>`
+    : '';
+  container.innerHTML = `<div style="color:${color};font-weight:${res.reason === 'empty' ? 400 : 600};">${esc(res.message)}</div>${sugHtml}`;
+  if (onPickSuggestion) {
+    container.querySelectorAll('.un-sug-chip').forEach(btn => {
+      btn.addEventListener('click', () => onPickSuggestion(btn.dataset.sug));
+    });
+  }
 }
 
 </script>
