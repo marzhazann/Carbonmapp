@@ -4169,6 +4169,283 @@ html[data-theme="light"] .liquid-search-bg {
   }
 }
 /* ===== END v6.0.0 CSS ===== */
+
+/* =====================================================================
+   CARBON v6.1.0 — BLACK & WHITE + GOLD ONLY, PILL TAB BAR, MODAL FIX
+   ===================================================================== */
+html, body {
+  background: #000000 !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#app-shell {
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  background: #000000 !important;
+}
+
+/* 4. HIDDEN CONTENT: Modals ALWAYS above tab bar & scrollable on small iPhones */
+.modal-backdrop {
+  z-index: 950 !important;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-top: calc(16px + env(safe-area-inset-top, 0px)) !important;
+}
+.modal-sheet {
+  max-height: calc(100dvh - 120px - env(safe-area-inset-bottom, 0px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background: #121212 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+.modal-body {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  flex: 1 1 auto !important;
+  padding: 16px 18px 22px !important;
+}
+@media (max-width: 899px) {
+  body:not(.in-chat-thread) .main-stage {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* 3. TAB BAR: Black fully round pill, thin white border, NO box highlight, NO dividers */
+#bottom-nav.bottom-nav {
+  position: fixed !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  width: auto !important;
+  max-width: 480px !important;
+  height: 66px !important;
+  min-height: 66px !important;
+  margin: 0 auto !important;
+  padding: 0 6px !important;
+  border-radius: 999px !important;
+  background: #000000 !important;
+  border: 1px solid rgba(255, 255, 255, 0.30) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78) !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  overflow: hidden !important;
+  z-index: 650 !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+}
+/* Hide old box-shaped gold ring & old wave */
+#bottom-nav .bn-gold-ring,
+#bottom-nav .bn-gold-wave,
+#bottom-nav .tab-btn::after {
+  display: none !important;
+  content: none !important;
+}
+/* Smooth wave in the bar's top edge that moves with the active tab */
+#bottom-nav .bn-top-wave {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 72px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 2;
+  transition: transform 350ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  will-change: transform;
+}
+/* Gliding white circle behind the active tab */
+#bottom-nav .bn-white-circle {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 50px;
+  height: 50px;
+  margin-top: -25px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 350ms cubic-bezier(0.34, 1.4, 0.64, 1), opacity 180ms ease;
+  will-change: transform, opacity;
+  box-shadow: 0 4px 14px rgba(255, 255, 255, 0.22);
+}
+/* Soft finger ripple spreading on tap (~350ms) */
+#bottom-nav .bn-tap-ripple {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.34);
+  transform: translate(-50%, -50%) scale(0.4);
+  pointer-events: none;
+  z-index: 2;
+  animation: bnTapRipple 350ms ease-out forwards;
+}
+@keyframes bnTapRipple {
+  to { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+}
+#bottom-nav .tab-btn {
+  position: relative !important;
+  z-index: 3 !important;
+  width: 100% !important;
+  height: 54px !important;
+  min-height: 54px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 999px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  color: #FFFFFF !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+}
+#bottom-nav .tab-btn.active {
+  color: #000000 !important;
+  background: transparent !important;
+}
+#bottom-nav .tab-label {
+  display: block !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.01em !important;
+  color: inherit !important;
+}
+#bottom-nav .tab-btn svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+/* Middle + button: white outline circle */
+#bottom-nav .tab-create-circle {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: 1.8px solid #FFFFFF !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#bottom-nav .tab-btn-badge {
+  position: absolute !important;
+  top: 4px !important;
+  left: 50% !important;
+  margin-left: 6px !important;
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+}
+
+/* 2. ON/OFF SWITCHES — ONLY GOLD AND BLACK (ZERO pink, red, or purple!) */
+.dt-sky-night {
+  background: linear-gradient(180deg, #040406 0%, #121216 65%, #1d1a10 100%) !important;
+  opacity: 1 !important;
+}
+.dt-sky-day {
+  background: linear-gradient(180deg, #8A6A1F 0%, #D9B03C 45%, #F2C94C 78%, #FFE9A3 100%) !important;
+  opacity: 0 !important;
+}
+.dt-sun {
+  position: absolute;
+  left: 14px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #FFF6D6;
+  box-shadow: 0 0 8px rgba(255, 246, 214, 0.9);
+  opacity: 0;
+  transform: translateY(10px) scale(0.7);
+  transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 300ms ease;
+}
+.desert-toggle-wrap[aria-checked="true"] .dt-sun {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.dt-clouds { display: none !important; }
+.dt-dunes-night path:first-child { fill: #241f12 !important; }
+.dt-dunes-night path:last-child { fill: #12100a !important; }
+.dt-dunes-day path:first-child { fill: #8A6A1F !important; }
+.dt-dunes-day path:last-child { fill: #4e3b0f !important; }
+/* OFF knob = GOLD, ON knob = BLACK */
+.dt-knob {
+  background: linear-gradient(135deg, #8A6A1F 0%, #F2C94C 45%, #FFE9A3 70%, #B8860B 100%) !important;
+  box-shadow: 0 0 0 2px rgba(242, 201, 76, 0.35), 0 2px 6px rgba(0, 0, 0, 0.6) !important;
+  transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1), background 260ms ease !important;
+}
+.desert-toggle-wrap[aria-checked="true"] .dt-knob {
+  background: #0A0A0C !important;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* 1. Spinner for Quran API loading */
+.carbon-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2.5px solid rgba(255, 255, 255, 0.16);
+  border-top-color: #FFFFFF;
+  margin: 0 auto 10px;
+  animation: carbonSpin 0.75s linear infinite;
+}
+@keyframes carbonSpin { to { transform: rotate(360deg); } }
+
+/* 5. HOME: "Your note" and "Your story" side by side in ONE row, note above face */
+.home-note-story-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 6px 16px 8px;
+  overflow-x: auto;
+}
+.hns-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 66px;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0;
+}
+.hns-note-pill {
+  font-size: 10px;
+  color: #FFFFFF;
+  background: #1A1A1D;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 3px 8px;
+  max-width: 78px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+/* Hide the old stacked notes strip & multi-chip filter row so posts show higher */
+.notes-strip,
+.feed-filter-strip {
+  display: none !important;
+}
+.ram-day.locked {
+  opacity: 0.36 !important;
+  cursor: not-allowed !important;
+  border-style: dashed !important;
+}
+/* ===== END v6.1.0 CSS ===== */
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
@@ -5248,7 +5525,7 @@ function renderShellChrome() {
       `}
     </div>`;
 
-  // Mobile floating 72px round pill tab bar (Image 1) with metallic gold ring + wave animation
+  // Mobile black round pill tab bar with white circle active + top-edge wave + labels
   document.body.classList.toggle('in-chat-thread', r === 'messages' && !!state.activeChatId && window.innerWidth < 900);
   const _bn = document.getElementById('bottom-nav');
   if (_bn) {
@@ -5258,14 +5535,16 @@ function renderShellChrome() {
     const _isProf = (r === 'profile' && (!state.activeProfileId || state.activeProfileId === me?.id));
     const _activeSlot = _isHome ? 0 : _isQuran ? 1 : _isMsg ? 3 : _isProf ? 4 : 0;
 
-    if (!_bn.querySelector('.bn-gold-ring')) {
+    if (!_bn.querySelector('.bn-white-circle')) {
       _bn.innerHTML = `
-        <span class="bn-gold-wave" aria-hidden="true"></span>
-        <span class="bn-gold-ring" aria-hidden="true"></span>
+        <svg class="bn-top-wave" viewBox="0 0 72 12" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 1 Q20 1 28 7 T36 10 T44 7 Q52 1 72 1" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>
+        </svg>
+        <span class="bn-white-circle" aria-hidden="true"></span>
         <button class="tab-btn" data-slot="0" data-tab="home" data-action="nav" data-route="home" aria-label="Home"></button>
         <button class="tab-btn" data-slot="1" data-tab="quran" data-action="nav" data-route="quran" aria-label="Quran"></button>
         <button class="tab-btn" data-slot="2" data-tab="create" data-action="open-create-sheet" aria-label="Create">
-          <span class="tab-create-circle">${I.plusCenter(22)}</span>
+          <span class="tab-create-circle">${I.plusCenter(20)}</span>
         </button>
         <button class="tab-btn" data-slot="3" data-tab="messages" data-action="nav" data-route="messages" aria-label="Chats"></button>
         <button class="tab-btn" data-slot="4" data-tab="profile" data-action="nav" data-route="profile-me" aria-label="Profile"></button>`;
@@ -5275,55 +5554,23 @@ function renderShellChrome() {
     const _bQuran = _bn.querySelector('[data-tab="quran"]');
     const _bMsg = _bn.querySelector('[data-tab="messages"]');
     const _bProf = _bn.querySelector('[data-tab="profile"]');
-    if (_bHome) { _bHome.classList.toggle('active', _activeSlot === 0); _bHome.innerHTML = I.home(_activeSlot === 0); }
-    if (_bQuran) { _bQuran.classList.toggle('active', _activeSlot === 1); _bQuran.innerHTML = I.quran(_activeSlot === 1); }
-    if (_bMsg) { _bMsg.classList.toggle('active', _activeSlot === 3); _bMsg.innerHTML = `${I.msg(_activeSlot === 3)}${mUnread ? `<span class="tab-btn-badge">${mUnread > 99 ? '99+' : mUnread}</span>` : ''}`; }
-    if (_bProf) { _bProf.classList.toggle('active', _activeSlot === 4); _bProf.innerHTML = I.user(_activeSlot === 4); }
+    if (_bHome) { _bHome.classList.toggle('active', _activeSlot === 0); _bHome.innerHTML = `${I.home(_activeSlot === 0)}<span class="tab-label">Home</span>`; }
+    if (_bQuran) { _bQuran.classList.toggle('active', _activeSlot === 1); _bQuran.innerHTML = `${I.quran(_activeSlot === 1)}<span class="tab-label">Quran</span>`; }
+    if (_bMsg) { _bMsg.classList.toggle('active', _activeSlot === 3); _bMsg.innerHTML = `${I.msg(_activeSlot === 3)}${mUnread ? `<span class="tab-btn-badge">${mUnread > 99 ? '99+' : mUnread}</span>` : ''}<span class="tab-label">Chats</span>`; }
+    if (_bProf) { _bProf.classList.toggle('active', _activeSlot === 4); _bProf.innerHTML = `${I.user(_activeSlot === 4)}<span class="tab-label">Profile</span>`; }
 
-    // Glide the 56px metallic gold ring to active slot (NEVER onto slot 2 / Create)
-    const _ring = _bn.querySelector('.bn-gold-ring');
-    const _wave = _bn.querySelector('.bn-gold-wave');
-    const _prevSlot = Number(_bn.dataset.lastSlot ?? _activeSlot);
-    const _positionRing = () => {
+    // Glide white circle & top-edge wave to active tab (350ms)
+    const _circle = _bn.querySelector('.bn-white-circle');
+    const _twave = _bn.querySelector('.bn-top-wave');
+    const _moveIndicators = () => {
       const btn = _bn.querySelector(`[data-slot="${_activeSlot}"]`);
-      if (!btn || !_ring) return;
-      const bw = _bn.clientWidth;
-      if (!bw) return;
-      const x = btn.offsetLeft + (btn.offsetWidth - 56) / 2;
-      _ring.style.transform = `translate3d(${x}px, 0, 0)`;
+      if (!btn || !_bn.clientWidth) return;
+      const cx = btn.offsetLeft + btn.offsetWidth / 2;
+      if (_circle) _circle.style.transform = `translate3d(${cx - 25}px, 0, 0)`;
+      if (_twave) _twave.style.transform = `translate3d(${cx - 36}px, 0, 0)`;
     };
-    requestAnimationFrame(_positionRing);
-
-    if (_prevSlot !== _activeSlot) {
-      _bn.dataset.lastSlot = String(_activeSlot);
-      if (_ring) {
-        _ring.classList.remove('stretching');
-        void _ring.offsetWidth;
-        _ring.classList.add('stretching');
-      }
-      if (_wave) {
-        const pct = ((_activeSlot + 0.5) / 5) * 100;
-        _wave.style.setProperty('--wx', pct + '%');
-        _wave.classList.remove('rippling');
-        void _wave.offsetWidth;
-        _wave.classList.add('rippling');
-      }
-      // Nearby icons rise 4px sequentially
-      _bn.querySelectorAll('.tab-btn').forEach(btn => {
-        const s = Number(btn.dataset.slot);
-        if (s === 2) return;
-        const dist = Math.abs(s - _activeSlot);
-        if (dist <= 2) {
-          setTimeout(() => {
-            btn.classList.remove('bn-rise');
-            void btn.offsetWidth;
-            btn.classList.add('bn-rise');
-          }, dist * 70);
-        }
-      });
-    } else if (_bn.dataset.lastSlot === undefined) {
-      _bn.dataset.lastSlot = String(_activeSlot);
-    }
+    requestAnimationFrame(_moveIndicators);
+    _bn.dataset.lastSlot = String(_activeSlot);
   }
 
   // Desktop right discovery rail
@@ -5482,7 +5729,7 @@ function renderHome(stage) {
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
           <span id="hp-countdown" style="font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;"></span>
-          <button class="btn-secondary tap" style="padding:7px 12px;font-size:11px;border-radius:999px;white-space:nowrap;" data-action="open-prayer-modal">Open</button>
+          <button class="btn-secondary tap" style="padding:8px 12px;font-size:11.5px;font-weight:700;border-radius:999px;white-space:nowrap;" data-action="open-prayer-modal">Prayer times</button>
         </div>
       </section>
 
@@ -10095,7 +10342,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '6.0.0';
+const CARBON_APP_VERSION = '6.1.0';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -14253,7 +14500,7 @@ function carbonDesertToggleHtml(checked, ariaLabel, attrs = '') {
           <span style="position:absolute;left:32px;top:11px;width:1.5px;height:1.5px;border-radius:9px;background:#FFE9A3;"></span>
           <span style="position:absolute;left:44px;top:6px;width:2px;height:2px;border-radius:9px;background:#fff;"></span>
         </span>
-        <span class="dt-moon"></span>
+        <span class="dt-moon"></span><span class="dt-sun"></span>
         <span class="dt-clouds">
           <svg width="24" height="12" viewBox="0 0 24 12" fill="#FFFFFF"><path d="M5 11h14a3 3 0 0 0 .3-5.98A4.5 4.5 0 0 0 11 4.2 3.2 3.2 0 0 0 5 6a2.5 2.5 0 0 0 0 5z"/></svg>
         </span>
@@ -14839,6 +15086,262 @@ document.addEventListener('click', (e) => {
         : `Net Zakatable: ${net.toFixed(2)} (below Nisab ${nisab.toFixed(2)} — Zakat may not be due).`;
     }
     return;
+  }
+});
+</script>
+
+<script>
+/* =====================================================================
+   CARBON v6.1.0 — FINAL FIXES (QURAN, PRAYER FORMAT, RAMADAN HIJRI, HOME)
+   ===================================================================== */
+// 3. Soft finger ripple on tab bar tap (~350ms)
+document.addEventListener('pointerdown', (e) => {
+  const bn = document.getElementById('bottom-nav');
+  if (!bn || !bn.contains(e.target)) return;
+  const rect = bn.getBoundingClientRect();
+  const rip = document.createElement('span');
+  rip.className = 'bn-tap-ripple';
+  rip.style.left = (e.clientX - rect.left) + 'px';
+  rip.style.top = (e.clientY - rect.top) + 'px';
+  bn.appendChild(rip);
+  setTimeout(() => rip.remove(), 380);
+}, { passive: true });
+
+// 1. Force Quran tab to ALWAYS show its own screen with spinner + Retry if API fails
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action="nav"][data-route="quran"]');
+  if (!btn) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  state.route = 'quran';
+  state.activeChatId = null;
+  renderShellChrome();
+  const stage = document.getElementById('main-stage');
+  if (stage && typeof renderQuranHub === 'function') renderQuranHub(stage);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}, true);
+
+// 1. Upgrade ensureSurahList with error state & Retry button
+let _quranLoadError = false;
+const _origEnsureSurahList = window.ensureSurahList;
+window.ensureSurahList = async function() {
+  if (islamicState.quran.surahs.length === 114) return islamicState.quran.surahs;
+  _quranLoadError = false;
+  try {
+    const res = await fetch('https://api.alquran.cloud/v1/surah');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (json && Array.isArray(json.data) && json.data.length) {
+      islamicState.quran.surahs = json.data;
+      return json.data;
+    }
+    throw new Error('Empty list');
+  } catch (_) {
+    _quranLoadError = true;
+    return [];
+  }
+};
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-action="quran-retry"]')) {
+    _quranLoadError = false;
+    ensureSurahList().then(() => renderMain());
+  }
+  if (e.target.closest('[data-action="open-filter-modal"]')) {
+    const cur = state.feedFilter || 'all';
+    openModal('Filter Feed', `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${[['all','All posts'],['following','Following'],['photos','Photos'],['videos','Videos'],['popular','Popular']].map(([k,lbl]) => `
+          <button type="button" class="btn-secondary tap" style="width:100%;justify-content:center;${cur===k?'background:#FFFFFF;color:#000000;':''}" data-action="apply-feed-filter" data-filter="${k}">${lbl}</button>
+        `).join('')}
+      </div>
+    `);
+  }
+  const ff = e.target.closest('[data-action="apply-feed-filter"]');
+  if (ff) {
+    state.feedFilter = ff.dataset.filter || 'all';
+    closeModal();
+    renderMain();
+    toast('Filter: ' + state.feedFilter);
+  }
+});
+
+// 5. Format Prayer card exactly as "Maghrib in 1:32:34"
+window.formatCountdownShort = function(ms) {
+  if (ms < 0) ms = 0;
+  const s = Math.floor(ms / 1000);
+  const h = Math.floor(s / 3600);
+  const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+  const sec = String(s % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${m}:${sec}` : `${Number(m)}:${sec}`;
+};
+window.updateHomePrayerCard = function() {
+  const tEl = document.getElementById('hp-title');
+  const sEl = document.getElementById('hp-sub');
+  const cEl = document.getElementById('hp-countdown');
+  if (!tEl || !sEl || !cEl) return;
+  const next = getNextPrayerInfo();
+  if (!next) {
+    tEl.textContent = 'Prayer & Qibla';
+    sEl.textContent = `${islamicState.prayer.city || 'Set city'}`;
+    cEl.textContent = '';
+    return;
+  }
+  const muted = isInPrayerMuteWindow();
+  tEl.innerHTML = `<span class="prayer-live-dot"></span>${next.name} in ${formatCountdownShort(next.ms)}${muted ? ' · Muted' : ''}`;
+  sEl.textContent = `${islamicState.prayer.city || 'Location'} · ${next.time}`;
+  cEl.textContent = '';
+};
+
+// 5. Inject clean Filter button beside Home segmented tabs
+const _v61OrigRenderHome = window.renderHome;
+if (typeof _v61OrigRenderHome === 'function') {
+  window.renderHome = function(stage) {
+    _v61OrigRenderHome.apply(this, arguments);
+    // Replace stacked story row top with side-by-side "Your note" + "Your story" + single Filter button
+    const seg = stage.querySelector('.home-seg');
+    if (seg && !stage.querySelector('#home-filter-btn-wrap')) {
+      const fWrap = document.createElement('div');
+      fWrap.id = 'home-filter-btn-wrap';
+      fWrap.style.cssText = 'display:flex;justify-content:flex-end;padding:0 16px 6px;';
+      const curF = state.feedFilter || 'all';
+      fWrap.innerHTML = `<button type="button" class="btn-secondary tap" style="padding:6px 12px;font-size:11.5px;border-radius:999px;" data-action="open-filter-modal">Filter${curF!=='all'?`: ${curF}`:''}</button>`;
+      seg.parentNode.insertBefore(fWrap, seg.nextSibling);
+    }
+    const me = currentUser();
+    const storyRow = stage.querySelector('.story-row');
+    if (me && storyRow && !stage.querySelector('.home-note-story-row')) {
+      const noteText = (state.userNotes && state.userNotes[me.id]?.text) || 'Your note';
+      const ns = document.createElement('div');
+      ns.className = 'home-note-story-row no-scrollbar';
+      ns.innerHTML = `
+        <button type="button" class="hns-item tap" data-action="open-note-composer" aria-label="Your note">
+          <span class="hns-note-pill">${esc(noteText)}</span>
+          ${avatarHtml(me, 48)}
+          <span style="font-size:10.5px;color:#8E8E93;">Your note</span>
+        </button>
+        <button type="button" class="hns-item tap" data-action="open-story-composer" aria-label="Your story">
+          <span class="hns-note-pill" style="opacity:0.7;">+ Add</span>
+          ${avatarHtml(me, 48)}
+          <span style="font-size:10.5px;color:#8E8E93;">Your story</span>
+        </button>`;
+      storyRow.parentNode.insertBefore(ns, storyRow);
+      storyRow.style.display = 'none';
+    }
+  };
+}
+
+// 6. Ramadan Tracker: Hijri calendar, lock future days, "Ramadan starts in X days", moon-sighting ±1 day
+if (typeof v6State.ramadan.hijriOffset !== 'number') v6State.ramadan.hijriOffset = 0;
+
+window.computeRamadanStatus = function() {
+  const offset = Number(v6State.ramadan.hijriOffset || 0);
+  const raw = v6State.hijriObj; // { day, month, year }
+  if (!raw) return { inRamadan: false, currentDay: 0, daysUntil: null, label: 'Loading Hijri date...' };
+  const d = Number(raw.day) + offset;
+  const m = Number(raw.month);
+  if (m === 9) {
+    const curDay = Math.max(1, Math.min(30, d));
+    return { inRamadan: true, currentDay: curDay, daysUntil: 0, label: `Ramadan Day ${curDay} · ${raw.year} AH` };
+  }
+  const monthsAway = m < 9 ? (9 - m) : (12 - m + 9);
+  const estDays = Math.max(1, Math.round((monthsAway * 29.53) - d + 1));
+  return { inRamadan: false, currentDay: 0, daysUntil: estDays, label: `Ramadan starts in ~${estDays} days` };
+};
+
+async function ensureHijriObj() {
+  if (v6State.hijriObj && v6State.hijriDateISO === todayISO()) return;
+  try {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2,'0'), mm = String(now.getMonth()+1).padStart(2,'0'), yyyy = now.getFullYear();
+    const r = await fetch(`https://api.aladhan.com/v1/gToH/${dd}-${mm}-${yyyy}`);
+    const j = await r.json();
+    const h = j?.data?.hijri;
+    if (h) {
+      v6State.hijriObj = { day: Number(h.day), month: Number(h.month.number), monthName: h.month.en, year: Number(h.year) };
+      v6State.hijri = `${h.day} ${h.month.en} ${h.year} AH`;
+      v6State.hijriDateISO = todayISO();
+      saveV6State();
+    }
+  } catch (_) {}
+}
+
+window.renderRamadanHub = function(stage) {
+  if (!v6State.hijriObj) ensureHijriObj().then(() => { if (state.route === 'ramadan') renderMain(); });
+  const t = islamicState.prayer.timings || {};
+  const st = computeRamadanStatus();
+  const days = v6State.ramadan.days || {};
+  const off = Number(v6State.ramadan.hijriOffset || 0);
+
+  stage.innerHTML = `
+    <div class="feed-col anim-fade">
+      <header class="top-bar glass">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="tap" data-action="nav" data-route="home" style="padding:6px;margin-left:-6px;">${I.back()}</button>
+          <span class="wordmark" style="font-size:14px;">RAMADAN &amp; ZAKAT</span>
+        </div>
+      </header>
+
+      <div class="ayah-card" style="margin-top:12px;text-align:center;">
+        <div style="font-size:14px;font-weight:700;color:#FFE9A3;">${esc(st.label)}</div>
+        <div style="font-size:11px;color:#8E8E93;margin-top:4px;">Moon-sighting adjustment</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;">
+          <button class="btn-secondary tap" style="padding:6px 12px;font-size:11px;${off===-1?'background:#fff;color:#000;':''}" data-action="ram-offset" data-val="-1">-1 day</button>
+          <button class="btn-secondary tap" style="padding:6px 12px;font-size:11px;${off===0?'background:#fff;color:#000;':''}" data-action="ram-offset" data-val="0">Default</button>
+          <button class="btn-secondary tap" style="padding:6px 12px;font-size:11px;${off===1?'background:#fff;color:#000;':''}" data-action="ram-offset" data-val="1">+1 day</button>
+        </div>
+      </div>
+
+      <div class="ayah-card" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;">
+        <div style="padding:10px;border:1px solid rgba(255,255,255,0.12);border-radius:14px;">
+          <div style="font-size:11px;color:#8E8E93;">SUHOOR ENDS (FAJR)</div>
+          <div style="font-size:18px;font-weight:800;color:#FFE9A3;margin-top:2px;">${String(t.Fajr || '--:--').split(' ')[0]}</div>
+        </div>
+        <div style="padding:10px;border:1px solid rgba(255,255,255,0.12);border-radius:14px;">
+          <div style="font-size:11px;color:#8E8E93;">IFTAR (MAGHRIB)</div>
+          <div style="font-size:18px;font-weight:800;color:#F2C94C;margin-top:2px;">${String(t.Maghrib || '--:--').split(' ')[0]}</div>
+        </div>
+      </div>
+
+      <div class="ayah-card">
+        <div style="font-size:13px;font-weight:700;">Private 30-Day Tracker</div>
+        <div style="font-size:11px;color:#8E8E93;margin-top:2px;">${st.inRamadan ? 'Future days are locked until they arrive.' : 'Days unlock automatically when Ramadan begins.'}</div>
+        <div class="ramadan-grid">
+          ${Array.from({ length: 30 }, (_, i) => {
+            const d = i + 1;
+            const locked = !st.inRamadan || d > st.currentDay;
+            const info = days[d] || {};
+            const active = info.fasted || info.taraweeh || info.juz;
+            return `<button class="ram-day tap ${active?'done':''} ${locked?'locked':''}" ${locked?'disabled':`data-action="ram-day-toggle" data-day="${d}"`}>${locked?'🔒 ':''}D${d}<div style="font-size:8px;opacity:0.8;">${info.fasted?'F':''}${info.taraweeh?'T':''}${info.juz?'Q':''}</div></button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="ayah-card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px;">Zakat Calculator (2.5%)</div>
+        <div style="font-size:11px;color:#F2C94C;margin-bottom:10px;">Estimate only — confirm with a qualified scholar. No in-app payments.</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input id="zk-cash" class="field-input" type="number" min="0" placeholder="Cash, bank &amp; savings" />
+          <input id="zk-gold" class="field-input" type="number" min="0" placeholder="Gold &amp; silver value" />
+          <input id="zk-inv" class="field-input" type="number" min="0" placeholder="Investments &amp; business stock" />
+          <input id="zk-debt" class="field-input" type="number" min="0" placeholder="Immediate debts owed" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input id="zk-nisab" class="field-input" type="number" min="0" value="${v6State.ramadan.nisab || 650}" placeholder="Editable Nisab" />
+            <button type="button" class="btn-primary tap" style="background:var(--gold-grad);color:#000;" data-action="zk-calc">Calculate</button>
+          </div>
+          <div id="zk-result" style="font-size:13px;font-weight:700;padding:10px;border-radius:12px;background:rgba(255,255,255,0.06);text-align:center;">Enter amounts and tap Calculate.</div>
+        </div>
+      </div>
+    </div>`;
+};
+
+document.addEventListener('click', (e) => {
+  const ro = e.target.closest('[data-action="ram-offset"]');
+  if (ro) {
+    v6State.ramadan.hijriOffset = Number(ro.dataset.val || 0);
+    saveV6State();
+    renderMain();
+    toast('Moon-sighting offset updated');
   }
 });
 </script>

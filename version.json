@@ -1,4 +1,4 @@
 {
-  "version": "6.0.0",
+  "version": "6.1.0",
   "notes": "Step 0 check & fix: Cloudinary-only media (zero Supabase Storage calls), comment author name fallback, native Share + deep-link support, and persistent online/last_seen_at presence."
 }
