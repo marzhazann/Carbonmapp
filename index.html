@@ -3152,7 +3152,7 @@ function renderAuth() {
             password: pw,
             options: {
               emailRedirectTo: CARBON_REDIRECT_URL,
-              data: { username, display_name: displayName }
+              data: { username, display_name: displayName, full_name: displayName }
             }
           });
           if (error) {
@@ -3170,11 +3170,24 @@ function renderAuth() {
             toast('Confirmation email sent — check your inbox', 'success');
             return;
           }
-          const synced = ensureLocalUserFromSupabase(data.user, { displayName, username, avatarUrl: regAvatarData });
+          let signupAvatarUrl = '';
+          if (regAvatarData && regAvatarData.startsWith('data:image/')) {
+            try {
+              signupAvatarUrl = await sbUploadProfileMedia(data.user.id, 'avatar', regAvatarData);
+            } catch (avErr) {
+              toast('Account created, but avatar upload failed: ' + (avErr?.message || 'Error'), 'error');
+            }
+          }
+          const synced = ensureLocalUserFromSupabase(data.user, { displayName, username, avatarUrl: signupAvatarUrl });
           state.sessionUserId = synced.id;
           state.guestMode = false;
           state.route = 'home';
           saveState();
+          try {
+            await sbUpsertProfile(data.user, synced, true);
+          } catch (profErr) {
+            toast('Profile sync error: ' + (profErr?.message || 'Error'), 'error');
+          }
           toast('Account created!', 'success');
           await sbFetchPosts(true);
           renderAuth();
@@ -4255,32 +4268,44 @@ function renderEditProfile(stage) {
     const submitBtn = e.target.querySelector('button[type="submit"]');
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving...'; }
     try {
-      let finalAvatar = draftAvatar;
-      let finalBanner = draftBanner;
-      if (typeof sbUploadProfileMedia === 'function') {
-        if (draftAvatar && draftAvatar.startsWith('data:image/')) {
-          const uploadedAv = await sbUploadProfileMedia(me.id, 'avatar', draftAvatar);
-          if (uploadedAv) finalAvatar = uploadedAv;
+      const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
+      let finalAvatar = draftAvatar || '';
+      let finalBanner = draftBanner || '';
+      if (sb && typeof sbUploadProfileMedia === 'function') {
+        if (draftAvatar && (draftAvatar.startsWith('data:image/') || draftAvatar.startsWith('blob:') || draftAvatar.startsWith('file:'))) {
+          if (!draftAvatar.startsWith('data:image/')) {
+            throw new Error('Please choose a valid photo from your device.');
+          }
+          finalAvatar = await sbUploadProfileMedia(me.id, 'avatar', draftAvatar);
         }
-        if (draftBanner && draftBanner.startsWith('data:image/')) {
-          const uploadedBn = await sbUploadProfileMedia(me.id, 'banner', draftBanner);
-          if (uploadedBn) finalBanner = uploadedBn;
+        if (draftBanner && (draftBanner.startsWith('data:image/') || draftBanner.startsWith('blob:') || draftBanner.startsWith('file:'))) {
+          if (!draftBanner.startsWith('data:image/')) {
+            throw new Error('Please choose a valid banner photo from your device.');
+          }
+          finalBanner = await sbUploadProfileMedia(me.id, 'banner', draftBanner);
         }
       }
-      me.displayName = document.getElementById('ep-name').value.trim() || me.displayName;
-      me.username = newUn;
-      me.bio = document.getElementById('ep-bio').value.trim();
-      me.website = document.getElementById('ep-website').value.trim();
-      me.location = document.getElementById('ep-location').value.trim();
-      me.avatarUrl = finalAvatar;
-      me.bannerUrl = finalBanner;
+      const nextProfile = {
+        ...me,
+        displayName: document.getElementById('ep-name').value.trim() || me.displayName,
+        username: newUn,
+        bio: document.getElementById('ep-bio').value.trim(),
+        website: document.getElementById('ep-website').value.trim(),
+        location: document.getElementById('ep-location').value.trim(),
+        avatarUrl: finalAvatar,
+        bannerUrl: finalBanner
+      };
+      if (sb && typeof sbUpsertProfile === 'function') {
+        await sbUpsertProfile({ id: me.id }, nextProfile, true);
+      }
+      me.displayName = nextProfile.displayName;
+      me.username = nextProfile.username;
+      me.bio = nextProfile.bio;
+      me.website = nextProfile.website;
+      me.location = nextProfile.location;
+      me.avatarUrl = nextProfile.avatarUrl;
+      me.bannerUrl = nextProfile.bannerUrl;
       saveState();
-      if (typeof sbUpsertProfile === 'function') {
-        const sb = typeof getSupabaseClient === 'function' ? getSupabaseClient() : null;
-        if (sb) {
-          await sbUpsertProfile({ id: me.id }, me, true);
-        }
-      }
       toast('Profile updated', 'success');
       state.route = 'profile';
       state.activeProfileId = me.id;
@@ -7205,55 +7230,60 @@ function sbBindAuthStateListener(sb) {
 
 async function sbUploadProfileMedia(userId, kind, dataUrl) {
   const sb = getSupabaseClient();
-  if (!sb || !userId || !dataUrl || !dataUrl.startsWith('data:image/')) return null;
-  try {
-    const res = await fetch(dataUrl);
-    const blob = await res.blob();
-    const path = `${userId}/${kind}_${Date.now()}.jpg`;
-    const { error: upErr } = await sb.storage
-      .from('post-images')
-      .upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: true });
-    if (upErr) {
-      console.warn('Profile media upload failed:', upErr.message);
-      return null;
-    }
-    const { data: pub } = sb.storage.from('post-images').getPublicUrl(path);
-    return pub?.publicUrl || null;
-  } catch (err) {
-    console.warn('Profile media upload exception:', err);
-    return null;
+  if (!sb || !userId) throw new Error('Please sign in first to upload media.');
+  if (!dataUrl || !dataUrl.startsWith('data:')) throw new Error('Invalid image file selected.');
+  const bucket = (kind === 'avatar' || kind === 'banner') ? 'avatars' : 'posts';
+  const res = await fetch(dataUrl);
+  const blob = await res.blob();
+  const mime = blob.type || 'image/jpeg';
+  const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : mime.includes('audio') ? 'webm' : 'jpg';
+  const path = `${userId}/${kind}_${Date.now()}.${ext}`;
+  const { error: upErr } = await sb.storage
+    .from(bucket)
+    .upload(path, blob, { contentType: mime, upsert: true });
+  if (upErr) {
+    throw new Error(`Upload to ${bucket} failed: ${upErr.message}`);
   }
+  const { data: pub } = sb.storage.from(bucket).getPublicUrl(path);
+  if (!pub?.publicUrl) throw new Error('Could not get public URL for uploaded file.');
+  return pub.publicUrl;
 }
 
 async function sbUpsertProfile(authUser, localUser, explicitSave = false) {
   const sb = getSupabaseClient();
   if (!sb || !authUser) return;
-  try {
-    const payload = {
-      id: authUser.id,
-      username: localUser.username,
-      display_name: localUser.displayName,
-      ...(CARBON_OWNER_IDS.length || CARBON_OWNER_USERNAMES.length || CARBON_OWNER_EMAILS.length ? { is_verified: isOwnerUser(localUser) } : {}),
-      is_online: true,
-      updated_at: new Date().toISOString()
-    };
-    if (explicitSave) {
-      payload.bio = localUser.bio || '';
-      payload.avatar_url = localUser.avatarUrl || '';
-      payload.banner_url = localUser.bannerUrl || '';
-      payload.website = localUser.website || '';
-      payload.location = localUser.location || '';
-    } else {
-      if (localUser.bio) payload.bio = localUser.bio;
-      if (localUser.avatarUrl) payload.avatar_url = localUser.avatarUrl;
-      if (localUser.bannerUrl) payload.banner_url = localUser.bannerUrl;
-      if (localUser.website) payload.website = localUser.website;
-      if (localUser.location) payload.location = localUser.location;
-    }
-    const { error } = await sb.from('profiles').upsert(payload);
-    if (error) console.warn('Profile upsert error:', error.message);
-  } catch (err) {
-    console.warn('Profile upsert exception:', err);
+  const safeRemoteUrl = (u) => {
+    if (!u || typeof u !== 'string') return '';
+    if (u.startsWith('data:') || u.startsWith('blob:') || u.startsWith('file:')) return '';
+    return u;
+  };
+  const payload = {
+    id: authUser.id,
+    username: localUser.username,
+    display_name: localUser.displayName || localUser.username,
+    full_name: localUser.displayName || localUser.username,
+    ...(CARBON_OWNER_IDS.length || CARBON_OWNER_USERNAMES.length || CARBON_OWNER_EMAILS.length ? { is_verified: isOwnerUser(localUser) } : {}),
+    is_online: true,
+    updated_at: new Date().toISOString()
+  };
+  if (explicitSave) {
+    payload.bio = localUser.bio ?? '';
+    payload.avatar_url = safeRemoteUrl(localUser.avatarUrl);
+    payload.banner_url = safeRemoteUrl(localUser.bannerUrl);
+    payload.website = localUser.website ?? '';
+    payload.location = localUser.location ?? '';
+  } else {
+    if (localUser.bio) payload.bio = localUser.bio;
+    if (safeRemoteUrl(localUser.avatarUrl)) payload.avatar_url = safeRemoteUrl(localUser.avatarUrl);
+    if (safeRemoteUrl(localUser.bannerUrl)) payload.banner_url = safeRemoteUrl(localUser.bannerUrl);
+    if (localUser.website) payload.website = localUser.website;
+    if (localUser.location) payload.location = localUser.location;
+  }
+  const { error } = await sb.from('profiles').upsert(payload);
+  if (error) {
+    const msg = `Could not save profile: ${error.message}`;
+    toast(msg, 'error');
+    throw new Error(msg);
   }
 }
 
@@ -7443,47 +7473,45 @@ async function sbSyncProfiles() {
   const sb = getSupabaseClient();
   if (!sb) return;
   try {
-    let { data, error } = await sb
+    const { data, error } = await sb
       .from('profiles')
-      .select('id, username, display_name, bio, avatar_url, banner_url, website, location, is_verified, is_online');
+      .select('id, username, display_name, full_name, bio, avatar_url, banner_url, website, location, is_verified, is_online, created_at, updated_at');
     if (error) {
-      // Fallback if banner_url migration has not been run in Supabase yet
-      const fb = await sb
-        .from('profiles')
-        .select('id, username, display_name, bio, avatar_url, is_verified, is_online');
-      data = fb.data;
-      error = fb.error;
+      toast('Could not load profiles: ' + error.message, 'error');
+      return;
     }
-    if (error || !Array.isArray(data)) return;
+    if (!Array.isArray(data)) return;
     data.forEach(p => {
+      const display = p.full_name || p.display_name || p.username || 'User';
       const existing = state.users.find(u => u.id === p.id);
       if (existing) {
         existing.username = p.username || existing.username;
-        existing.displayName = p.display_name || existing.displayName;
-        if (typeof p.bio === 'string' && p.bio !== '') existing.bio = p.bio;
-        if (typeof p.avatar_url === 'string' && p.avatar_url !== '') existing.avatarUrl = p.avatar_url;
-        if (typeof p.banner_url === 'string' && p.banner_url !== '') existing.bannerUrl = p.banner_url;
-        if (typeof p.website === 'string' && p.website !== '') existing.website = p.website;
-        if (typeof p.location === 'string' && p.location !== '') existing.location = p.location;
+        existing.displayName = display;
+        existing.bio = typeof p.bio === 'string' ? p.bio : '';
+        existing.avatarUrl = typeof p.avatar_url === 'string' ? p.avatar_url : '';
+        existing.bannerUrl = typeof p.banner_url === 'string' ? p.banner_url : '';
+        existing.website = typeof p.website === 'string' ? p.website : '';
+        existing.location = typeof p.location === 'string' ? p.location : '';
         existing.isVerified = !!p.is_verified;
         existing.isOnline = !!p.is_online;
+        if (p.created_at) existing.joinedAt = new Date(p.created_at).getTime();
       } else {
         state.users.push({
           id: p.id,
           email: '',
           passwordHash: '',
           username: p.username || 'user',
-          displayName: p.display_name || p.username || 'User',
+          displayName: display,
           bio: p.bio || '',
           avatarUrl: p.avatar_url || '',
           bannerUrl: p.banner_url || '',
-          website: '',
-          location: '',
+          website: p.website || '',
+          location: p.location || '',
           isPrivate: false,
           isVerified: !!p.is_verified,
           isOnline: !!p.is_online,
           allowMessagesFrom: 'everyone',
-          joinedAt: Date.now(),
+          joinedAt: new Date(p.created_at || p.updated_at || Date.now()).getTime(),
           isPublicCreator: true
         });
       }
@@ -7504,7 +7532,7 @@ async function sbSyncProfiles() {
       });
     } catch (_) {}
   } catch (err) {
-    console.warn('sbSyncProfiles error:', err);
+    toast('Could not load profiles: ' + (err?.message || 'Unknown error'), 'error');
   }
 }
 
