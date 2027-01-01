@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carbon-pwa-v5.0.0';
+const CACHE_NAME = 'carbon-pwa-v5.0.1';
 const MEDIA_CACHE = 'carbon-media-v1';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 

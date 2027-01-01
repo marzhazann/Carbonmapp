@@ -895,8 +895,8 @@ body.in-chat-thread .chat-layout {
     align-items: center !important;
     justify-content: center !important;
     gap: 10px !important;
-    z-index: 60 !important;
-    pointer-events: none;
+    z-index: 600 !important;
+    pointer-events: auto !important;
   }
   #bottom-nav .nav-pill-group {
     pointer-events: auto;
@@ -1664,9 +1664,9 @@ html, body {
     will-change: transform, opacity;
   }
   #bottom-nav.bottom-nav.nav-hidden {
-    transform: translate(-50%, 140%) scale(0.96) !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
   }
 }
 .chat-composer-pill {
@@ -3530,6 +3530,184 @@ html[data-theme="light"] #bottom-nav .tab-btn-badge {
 }
 .prayer-tile.next { background: var(--accent); color: var(--accent-inv); border-color: var(--accent); }
 /* ===== END STEPS 2-8 CSS ===== */
+
+/* ===== v5.0.1: INTERACTION FIX + CALM BUBBLE CARDS & SMOOTH ANIMATIONS ===== */
+#bottom-nav.bottom-nav {
+  pointer-events: auto !important;
+  z-index: 600 !important;
+  touch-action: manipulation !important;
+  border-top-left-radius: 22px !important;
+  border-top-right-radius: 22px !important;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+html[data-theme="light"] #bottom-nav.bottom-nav {
+  box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+#bottom-nav .tab-btn {
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  position: relative !important;
+  z-index: 2 !important;
+  border-radius: 16px !important;
+  transition: color 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease !important;
+}
+#bottom-nav .tab-btn svg {
+  pointer-events: none !important;
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+#bottom-nav .tab-btn .tab-label,
+#bottom-nav .tab-btn .tab-create-circle,
+#bottom-nav .tab-btn .tab-btn-badge {
+  pointer-events: none !important;
+}
+#bottom-nav .tab-btn.active {
+  background: rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme="light"] #bottom-nav .tab-btn.active {
+  background: rgba(0, 0, 0, 0.06) !important;
+}
+#bottom-nav .tab-btn.active svg {
+  animation: carbonTabPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#bottom-nav .tab-btn:active {
+  transform: scale(0.90) !important;
+}
+#bottom-nav .tab-create-circle {
+  width: 42px !important;
+  height: 42px !important;
+  box-shadow: 0 6px 18px rgba(255, 255, 255, 0.22), inset 0 -2px 4px rgba(0, 0, 0, 0.18) !important;
+  animation: carbonCreateFloat 3.4s ease-in-out infinite;
+}
+html[data-theme="light"] #bottom-nav .tab-create-circle {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22), inset 0 -2px 4px rgba(255, 255, 255, 0.2) !important;
+}
+#bottom-nav .tab-btn:active .tab-create-circle {
+  transform: scale(0.88) rotate(90deg) !important;
+}
+
+@keyframes carbonTabPop {
+  0% { transform: scale(0.82); }
+  55% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+@keyframes carbonCreateFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes carbonBubbleIn {
+  0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes carbonPulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.78); }
+}
+
+/* Soft glass Bubble Card effects */
+.prayer-card,
+.ayah-card,
+.caught-up-card,
+.create-sheet-item,
+.prayer-tile,
+.juz-cell {
+  position: relative;
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 55%, rgba(0, 0, 0, 0.12) 100%) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.16) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: carbonBubbleIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+html[data-theme="light"] .prayer-card,
+html[data-theme="light"] .ayah-card,
+html[data-theme="light"] .caught-up-card,
+html[data-theme="light"] .create-sheet-item,
+html[data-theme="light"] .prayer-tile,
+html[data-theme="light"] .juz-cell {
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(245, 245, 247, 0.92) 100%) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+}
+.prayer-card:active,
+.create-sheet-item:active,
+.prayer-tile:active,
+.juz-cell:active,
+.quick-chip:active,
+.home-seg-btn:active,
+.quran-subtab:active {
+  transform: scale(0.95) !important;
+}
+.home-seg,
+.quran-subtabs {
+  border-radius: 16px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+.home-seg-btn.active,
+.quran-subtab.active {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  transition: background 0.22s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.quick-chip {
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease !important;
+}
+html[data-theme="light"] .quick-chip {
+  border: 1px solid rgba(0, 0, 0, 0.09) !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+}
+.post-card {
+  border-radius: 20px;
+  margin: 0 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--bg-card);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  animation: carbonBubbleIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  overflow: hidden;
+}
+html[data-theme="light"] .post-card {
+  border-color: rgba(0, 0, 0, 0.07);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+.prayer-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  margin-right: 5px;
+  animation: carbonPulseDot 2s ease-in-out infinite;
+}
+.juz-cell.done,
+.prayer-tile.next {
+  background: var(--accent) !important;
+  color: var(--accent-inv) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 6px 18px rgba(255, 255, 255, 0.18) !important;
+}
+html[data-theme="light"] .juz-cell.done,
+html[data-theme="light"] .prayer-tile.next {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18) !important;
+}
+.modal-sheet {
+  border-top-left-radius: 24px !important;
+  border-top-right-radius: 24px !important;
+  animation: carbonBubbleIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .prayer-card, .ayah-card, .caught-up-card, .create-sheet-item,
+  .prayer-tile, .juz-cell, .post-card, .modal-sheet,
+  #bottom-nav .tab-btn.active svg, #bottom-nav .tab-create-circle, .prayer-live-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* ===== END v5.0.1 CSS ===== */
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
@@ -7075,7 +7253,7 @@ document.addEventListener('click', (e) => {
   if (act === 'open-composer') { openComposer(); return; }
   if (act === 'open-create-sheet') { openCreateSheet(); return; }
   if (act === 'set-home-tab') { state.homeTab = el.dataset.tab; renderMain(); return; }
-  if (act === 'open-prayer-preview') { toast('Prayer times & Qibla compass arrive in Step 2', 'info'); return; }
+  if (act === 'open-prayer-preview') { openPrayerAndQiblaModal(); return; }
   if (act === 'open-create-reel' || act === 'create-choice-reel') {
     closeModal();
     openComposer();
@@ -9403,7 +9581,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '5.0.0';
+const CARBON_APP_VERSION = '5.0.1';
 let _waitingSw = null;
 let _updateBannerDismissed = false;
 let _swReloading = false;
@@ -12600,7 +12778,7 @@ function updateHomePrayerCard() {
     return;
   }
   const muted = isInPrayerMuteWindow();
-  tEl.textContent = `${next.name} at ${next.time}${muted ? ' · Muted' : ''}`;
+  tEl.innerHTML = `<span class="prayer-live-dot"></span>${next.name} at ${next.time}${muted ? ' · Muted' : ''}`;
   sEl.textContent = `${islamicState.prayer.city || 'Current location'} · ${islamicState.prayer.school === 1 ? 'Hanafi' : 'Standard'}`;
   cEl.textContent = formatCountdown(next.ms);
 }
@@ -12889,7 +13067,7 @@ function renderQuranHub(stage) {
           <option value="en.pickthall" ${q.translation==='en.pickthall'?'selected':''}>Translation: Pickthall</option>
         </select>
       </div>
-      ${list.length ? list.map(s => `
+      <div id="quran-surah-list">${list.length ? list.map(s => `
         <button class="surah-row tap" data-action="quran-open-surah" data-num="${s.number}">
           <div style="display:flex;align-items:center;gap:12px;">
             <span class="surah-num">${s.number}</span>
@@ -12900,7 +13078,7 @@ function renderQuranHub(stage) {
           </div>
           <div style="font-size:18px;font-family:serif;">${s.name}</div>
         </button>
-      `).join('') : `<div style="text-align:center;padding:36px 20px;color:var(--text-muted);font-size:13px;">Loading surahs from AlQuran Cloud API...</div>`}`;
+      `).join('') : `<div style="text-align:center;padding:36px 20px;color:var(--text-muted);font-size:13px;">Loading surahs from AlQuran Cloud API...</div>`}</div>`;
   } else if (tab === 'daily') {
     if (!q.dailyAyah || q.dailyDate !== todayISO()) ensureDailyAyah().then(() => { if (state.route === 'quran') renderMain(); });
     const da = q.dailyAyah;
@@ -12964,7 +13142,22 @@ function renderQuranHub(stage) {
 
   document.getElementById('quran-search')?.addEventListener('input', e => {
     islamicState.quran.search = e.target.value;
-    renderMain();
+    const box = document.getElementById('quran-surah-list');
+    if (!box) return;
+    const term = (e.target.value || '').trim().toLowerCase();
+    const filtered = (islamicState.quran.surahs || []).filter(s => !term || String(s.number) === term || s.englishName.toLowerCase().includes(term) || s.name.includes(term));
+    box.innerHTML = filtered.length ? filtered.map(s => `
+      <button class="surah-row tap" data-action="quran-open-surah" data-num="${s.number}">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="surah-num">${s.number}</span>
+          <div>
+            <div style="font-size:14px;font-weight:700;">${esc(s.englishName)}</div>
+            <div style="font-size:11px;color:var(--text-muted);">${esc(s.revelationType)} · ${s.numberOfAyahs} ayahs</div>
+          </div>
+        </div>
+        <div style="font-size:18px;font-family:serif;">${s.name}</div>
+      </button>
+    `).join('') : `<div style="text-align:center;padding:28px 20px;color:var(--text-muted);font-size:13px;">No matching Surahs found.</div>`;
   });
   document.getElementById('quran-tr')?.addEventListener('change', e => {
     islamicState.quran.translation = e.target.value;
