@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carbon-pwa-v7.3.0';
+const CACHE_NAME = 'carbon-pwa-v7.5.0';
 const MEDIA_CACHE = 'carbon-media-v1';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './prayer-lock-orb.gif'];
 

@@ -7379,6 +7379,117 @@ body.cv73-scrolled .cv73-collapsing-stories {
 }
 </style>
 
+
+<style id="carbon-v74-tasbih-styles">
+#ct-tasbih-card.ct-tasbih-card {
+  --ct-accent: #b88b66;
+  margin-top: 12px;
+  padding: 28px 16px 18px;
+  border-radius: 18px !important;
+  background: #000000 !important;
+  color: #eeeeee !important;
+  border: 1px solid rgba(184, 139, 102, 0.25) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  overflow: hidden;
+  cursor: pointer;
+}
+#ct-tasbih-card .ct-count {
+  font-size: 96px;
+  font-weight: 700;
+  color: #b88b66;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+#ct-tasbih-card .ct-target {
+  color: #bbbbbb;
+  padding: 12px;
+  font-size: 16px;
+}
+#ct-tasbih-card .ct-svg {
+  width: 100%;
+  max-width: 520px;
+  margin: 18px 0;
+  display: block;
+}
+#ct-tasbih-card .ct-dhikr {
+  font-family: 'Amiri', serif !important;
+  text-align: center;
+}
+#ct-tasbih-card .ct-dhikr p {
+  font-family: 'Amiri', serif !important;
+  margin: 0;
+  font-size: 36px;
+  color: #eeeeee;
+  line-height: 1.4;
+}
+#ct-tasbih-card .ct-dhikr i {
+  font-family: 'Amiri', serif !important;
+  color: #999999;
+  font-size: 18px;
+}
+#ct-tasbih-card .ct-nav {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+}
+#ct-tasbih-card .ct-nav button {
+  font: inherit;
+  color: #bbbbbb;
+  background: none;
+  border: 0;
+  padding: 12px;
+  cursor: pointer;
+  font-size: 14px;
+}
+#ct-tasbih-card .ct-nav button:hover {
+  color: #b88b66;
+}
+</style>
+
+
+<style id="carbon-v75-tasbih-dhikr-polish">
+#ct-tasbih-card .ct-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  width: 100%;
+}
+#ct-tasbih-card .ct-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(184, 139, 102, 0.35);
+  background: transparent;
+  color: #bbbbbb;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+#ct-tasbih-card .ct-chip.active {
+  background: #b88b66;
+  border-color: #b88b66;
+  color: #161616;
+}
+#ct-tasbih-card .ct-note {
+  color: #888888;
+  font-size: 12px;
+  margin-top: 4px;
+  text-align: center;
+}
+/* Fix close button overlapping DAILY WORSHIP title */
+.top-bar.glass {
+  padding-left: max(56px, env(safe-area-inset-left, 16px)) !important;
+}
+</style>
+
 </head>
 <body>
 
@@ -13888,7 +13999,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '7.3.0';
+const CARBON_APP_VERSION = '7.5.0';
 
 /* =========================================================
    CLOUD SETTINGS SYNC (Supabase user_settings table)
@@ -19732,16 +19843,28 @@ function renderWorshipHub(stage) {
           <button class="btn-primary tap" style="margin-top:10px;padding:7px 14px;font-size:12px;background:var(--gold-grad);color:#000;" data-action="quran-open-surah" data-num="18">Open Surah Al-Kahf</button>
         </div>` : ''}
 
-      <div class="ayah-card" style="margin-top:12px;text-align:center;">
-        <div style="font-size:11px;font-weight:700;color:#8E8E93;letter-spacing:0.06em;">TASBIH COUNTER</div>
-        <button type="button" class="tasbih-orb" id="tasbih-orb" data-action="tasbih-tap" aria-label="Tap to count tasbih">
-          <span id="tasbih-num" style="font-size:44px;font-weight:800;line-height:1;">${v6State.tasbih.count || 0}</span>
-          <span style="font-size:11px;color:#FFE9A3;margin-top:6px;">${esc(v6State.tasbih.label || 'SubhanAllah')} · / ${v6State.tasbih.target || 33}</span>
-        </button>
-        <div style="display:flex;gap:8px;justify-content:center;">
-          <button class="btn-secondary tap" style="padding:6px 12px;font-size:12px;" data-action="tasbih-target" data-val="33">33</button>
-          <button class="btn-secondary tap" style="padding:6px 12px;font-size:12px;" data-action="tasbih-target" data-val="99">99</button>
-          <button class="btn-secondary tap" style="padding:6px 12px;font-size:12px;" data-action="tasbih-reset">Reset</button>
+      <div id="ct-tasbih-card" class="ct-tasbih-card" role="region" aria-label="Tasbih counter">
+        <div id="ct-chips" class="ct-chips" role="tablist" aria-label="Select dhikr"></div>
+        <div id="ct-count" class="ct-count" aria-live="polite">00</div>
+        <div id="ct-target" class="ct-target">/ 33</div>
+        <svg id="ct-svg" class="ct-svg" viewBox="0 0 360 180" role="img" aria-label="Prayer beads">
+          <defs>
+            <radialGradient id="ct-bead-g" cx=".35" cy=".3" r=".7">
+              <stop stop-color="#777"/>
+              <stop offset=".35" stop-color="#2a2a2a"/>
+              <stop offset="1" stop-color="#0c0c0c"/>
+            </radialGradient>
+          </defs>
+          <path d="M-20 165Q180 50 380 45" fill="none" stroke="#777"/>
+          <g id="ct-beads"></g>
+        </svg>
+        <div class="ct-dhikr">
+          <p id="ct-ar" lang="ar" dir="rtl"></p>
+          <i id="ct-en"></i>
+        </div>
+        <div class="ct-nav">
+          <button type="button" id="ct-music">Music on</button>
+          <button type="button" id="ct-reset">Reset</button>
         </div>
       </div>
 
@@ -19756,16 +19879,7 @@ function renderWorshipHub(stage) {
         </div>
       </div>
 
-      <div class="ayah-card">
-        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Adhkar Counters (Morning &amp; Evening)</div>
-        ${ADHKAR_LIST.map(a => {
-          const cur = (v6State.adhkar.morning[a.id] || 0);
-          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
-            <div><div style="font-size:13px;font-weight:700;">${esc(a.label)}</div><div style="font-size:10.5px;color:#8E8E93;">${esc(a.note)}</div></div>
-            <button class="btn-secondary tap" style="padding:6px 12px;font-size:12px;min-width:68px;" data-action="adhkar-tap" data-id="${a.id}" data-target="${a.target}">${cur} / ${a.target}</button>
-          </div>`;
-        }).join('')}
-      </div>
+
 
       <div class="ayah-card">
         <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Islamic Events Calendar</div>
@@ -20696,6 +20810,255 @@ document.addEventListener('click', (e) => {
   });
   obs.observe(document.body, { childList: true, subtree: true });
   setTimeout(syncAll, 300);
+})();
+</script>
+
+
+<script id="carbon-v74-tasbih-engine">
+(function () {
+  'use strict';
+
+  // To use your own licensed track, put its file URL here.
+  const MUSIC_URL = '';
+  const A = 0.31, B = 0.70, S = 0.074;
+  // All 5 dhikr integrated from Adhkar Counters into Tasbih
+  const DHIKR = [
+    { id: 'subhan',    ar: 'سُبْحَانَ اللّٰهِ',                  en: 'SubhanAllah',                 short: 'SubhanAllah',   target: 33,  note: 'Hisn al-Muslim · After prayer & daily remembrance' },
+    { id: 'hamd',      ar: 'الْحَمْدُ لِلّٰهِ',                  en: 'Alhamdulillah',               short: 'Alhamdulillah', target: 33,  note: 'Hisn al-Muslim · After prayer & daily remembrance' },
+    { id: 'akbar',     ar: 'اللّٰهُ أَكْبَرُ',                   en: 'Allahu Akbar',                short: 'Allahu Akbar',  target: 34,  note: 'Hisn al-Muslim · After prayer & daily remembrance' },
+    { id: 'istighfar', ar: 'أَسْتَغْفِرُ اللّٰهَ',               en: 'Astaghfirullah',              short: 'Astaghfirullah',target: 100, note: 'Seeking forgiveness morning & evening' },
+    { id: 'salawat',   ar: 'اللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ',  en: 'Salawat upon the Prophet ﷺ',  short: 'Salawat ﷺ',     target: 10,  note: 'Recommended every Friday & daily' }
+  ];
+
+  let activeIdx = 0;
+  let counts = {};
+  let musicOn = true, ctx, music, anim, beads = [], mountedCard = null;
+
+  try {
+    const saved = JSON.parse(localStorage.tasbih_v2 || '{}');
+    if (typeof saved.activeIdx === 'number' && saved.activeIdx >= 0 && saved.activeIdx < DHIKR.length) {
+      activeIdx = saved.activeIdx;
+    }
+    if (saved.counts && typeof saved.counts === 'object') counts = saved.counts;
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.tasbih_v2 = JSON.stringify({ activeIdx, counts }); } catch (e) {}
+    try {
+      if (typeof v6State === 'object' && v6State) {
+        const cur = DHIKR[activeIdx];
+        if (v6State.tasbih) v6State.tasbih.count = counts[cur.id] || 0;
+        if (v6State.adhkar && v6State.adhkar.morning) {
+          DHIKR.forEach(d => { v6State.adhkar.morning[d.id] = counts[d.id] || 0; });
+        }
+        if (typeof saveV6State === 'function') saveV6State();
+      }
+    } catch (e) {}
+  }
+
+  function el(id) { return document.getElementById(id); }
+
+  function draw(p) {
+    if (!beads.length) return;
+    const t = [];
+    for (let k = 0; k < 6; k++) t.push(A - S * (k + p));
+    t.push(B + (A - B) * p);
+    for (let j = 1; j < 5; j++) t.push(B + S * (j - p));
+    t.forEach((v, i) => {
+      const u = 1 - v;
+      beads[i].setAttribute('cx', -20 * u * u + 360 * u * v + 380 * v * v);
+      beads[i].setAttribute('cy', 165 * u * u + 100 * u * v + 45 * v * v);
+    });
+  }
+
+  function renderChips() {
+    const host = el('ct-chips');
+    if (!host) return;
+    host.innerHTML = DHIKR.map((d, idx) => {
+      const c = counts[d.id] || 0;
+      return '<button type="button" class="ct-chip' + (idx === activeIdx ? ' active' : '') + '" data-ct-idx="' + idx + '">' + d.short + ' ' + c + '/' + d.target + '</button>';
+    }).join('');
+    host.querySelectorAll('[data-ct-idx]').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        activeIdx = Number(btn.dataset.ctIdx);
+        save();
+        show();
+        navigator.vibrate?.(10);
+      };
+    });
+  }
+
+  function show() {
+    const d = DHIKR[activeIdx];
+    const c = counts[d.id] || 0;
+    const cEl = el('ct-count');
+    const tEl = el('ct-target');
+    const aEl = el('ct-ar');
+    const eEl = el('ct-en');
+    if (cEl) cEl.textContent = String(c).padStart(2, '0');
+    if (tEl) tEl.textContent = '/ ' + d.target;
+    if (aEl) aEl.textContent = d.ar;
+    if (eEl) eEl.innerHTML = d.en + '<div class="ct-note">' + d.note + '</div>';
+    renderChips();
+    save();
+  }
+
+  function tone(freq, dur, vol, type = 'sine', out = null) {
+    if (!ctx) return;
+    const dest = out || ctx.destination;
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(dest);
+    o.start();
+    o.stop(t + dur);
+  }
+
+  function startAudio() {
+    if (ctx) return ctx.resume();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    if (MUSIC_URL) {
+      music = new Audio(MUSIC_URL);
+      music.loop = true;
+      music.volume = 0.4;
+    } else {
+      // Soft original ambient pad
+      music = ctx.createGain();
+      music.gain.value = 0.035;
+      music.connect(ctx.destination);
+      [146.8, 220, 293.7, 370].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(), l = ctx.createOscillator(), d = ctx.createGain();
+        o.frequency.value = f;
+        g.gain.value = 0.5;
+        l.frequency.value = 0.05 + i * 0.03;
+        d.gain.value = 0.45;
+        l.connect(d).connect(g.gain);
+        o.connect(g).connect(music);
+        o.start();
+        l.start();
+      });
+    }
+    setMusic();
+  }
+
+  function setMusic() {
+    const mBtn = el('ct-music');
+    if (mBtn) mBtn.textContent = musicOn ? 'Music on' : 'Music off';
+    if (!music) return;
+    if (MUSIC_URL) musicOn ? music.play().catch(() => {}) : music.pause();
+    else music.gain.value = musicOn ? 0.035 : 0;
+  }
+
+  function silencePadIfHidden() {
+    if (!music) return;
+    if (!el('ct-tasbih-card')) {
+      if (MUSIC_URL) music.pause();
+      else music.gain.value = 0;
+    } else if (musicOn) {
+      if (MUSIC_URL) music.play().catch(() => {});
+      else music.gain.value = 0.035;
+    }
+  }
+
+  function tap() {
+    startAudio();
+    const d = DHIKR[activeIdx];
+    const next = (counts[d.id] || 0) + 1;
+    counts[d.id] = next;
+    tone(1900, 0.05, 0.25, 'triangle');
+    tone(520, 0.08, 0.3);
+
+    if (next >= d.target) {
+      [660, 880, 1320].forEach((f, i) => setTimeout(() => tone(f, 1.2, 0.15), i * 160));
+      navigator.vibrate?.([80, 60, 80]);
+      show();
+      // Auto-advance smoothly to the next dhikr after a brief moment
+      setTimeout(() => {
+        if (counts[d.id] >= d.target) {
+          counts[d.id] = d.target;
+          activeIdx = (activeIdx + 1) % DHIKR.length;
+          if ((counts[DHIKR[activeIdx].id] || 0) >= DHIKR[activeIdx].target) {
+            counts[DHIKR[activeIdx].id] = 0;
+          }
+          show();
+        }
+      }, 420);
+    } else {
+      navigator.vibrate?.(15);
+      show();
+    }
+
+    cancelAnimationFrame(anim);
+    const start = performance.now();
+    (function step(now) {
+      const p = Math.max(0, Math.min(1, (now - start) / 220));
+      draw(1 - (1 - p) ** 3);
+      if (p < 1) anim = requestAnimationFrame(step);
+    })(start);
+  }
+
+  function mountTasbih() {
+    const card = el('ct-tasbih-card');
+    if (!card) {
+      mountedCard = null;
+      beads = [];
+      silencePadIfHidden();
+      return;
+    }
+    if (card === mountedCard) return;
+    mountedCard = card;
+    const beadGroup = el('ct-beads');
+    if (!beadGroup) return;
+    beadGroup.innerHTML = '';
+    beads = Array.from({ length: 11 }, () => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('r', 14);
+      c.setAttribute('fill', 'url(#ct-bead-g)');
+      return beadGroup.appendChild(c);
+    });
+    card.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, input')) return;
+      tap();
+    });
+    const mBtn = el('ct-music');
+    if (mBtn) {
+      mBtn.textContent = musicOn ? 'Music on' : 'Music off';
+      mBtn.onclick = (e) => {
+        e.stopPropagation();
+        musicOn = !musicOn;
+        startAudio();
+        setMusic();
+      };
+    }
+    const rBtn = el('ct-reset');
+    if (rBtn) {
+      rBtn.onclick = (e) => {
+        e.stopPropagation();
+        const d = DHIKR[activeIdx];
+        counts[d.id] = 0;
+        show();
+      };
+    }
+    draw(0);
+    show();
+    silencePadIfHidden();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && el('ct-tasbih-card') && !e.target.closest('input, textarea, button, select')) {
+      e.preventDefault();
+      tap();
+    }
+  });
+
+  const obs = new MutationObserver(() => mountTasbih());
+  obs.observe(document.body, { childList: true, subtree: true });
+  setTimeout(mountTasbih, 100);
 })();
 </script>
 

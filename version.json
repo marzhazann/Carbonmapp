@@ -1,4 +1,4 @@
 {
-  "version": "7.3.0",
-  "notes": "Simplified borderless chat rows, fainter nav bar wave, toned-down + button matching bubble height, consistent 16px side alignment, thinner story rings with gap, distinct soft colors for letter avatars, collapsing Chats header on scroll, frosted nav bar blur, sliding active pill bubble, press-in chat tap motion, and Start a new chat button for short lists."
+  "version": "7.5.0",
+  "notes": "Removed separate Adhkar Counters card and merged SubhanAllah (33), Alhamdulillah (33), Allahu Akbar (34), Astaghfirullah (100), and Salawat upon the Prophet (10) directly into the animated Tasbih counter with sound effects and selector pills. Fixed DAILY WORSHIP header padding."
 }
