@@ -1,4 +1,4 @@
 {
-  "version": "6.9.3",
-  "notes": "Fixed Prayer & Qibla location bug (removed stale saved 8.8889/7.7778 coordinates via one-time migration), stored city and coordinates atomically, set Sri Lanka defaults to Asia/Colombo with Fajr 19.5°, Isha 18°, Shafi'i Asr, added one-time old schedule/lock cleanup, and fixed highlighted badge text contrast."
+  "version": "7.3.0",
+  "notes": "Simplified borderless chat rows, fainter nav bar wave, toned-down + button matching bubble height, consistent 16px side alignment, thinner story rings with gap, distinct soft colors for letter avatars, collapsing Chats header on scroll, frosted nav bar blur, sliding active pill bubble, press-in chat tap motion, and Start a new chat button for short lists."
 }

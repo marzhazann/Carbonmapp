@@ -5588,6 +5588,7 @@ main.stage {
   var ISLAMIC_STORAGE_KEY = 'carbon_islamic_v5';
   var SERVER_OFFSET_KEY = 'carbon_server_time_offset_v1';
   var DEV_LOCK_KEY = 'carbon_prayer_lock_dev_v1';
+  var ACTIVE_LOCK_KEY = 'carbon_prayer_lock_active_v1';
   var LOC_ASKED_KEY = 'carbon_prayer_loc_asked_v1';
   var LIVE_API_KEY = 'carbon_live_prayer_api_v1';
   var MIGRATION_KEY = 'carbon_prayer_fix_v693_migrated';
@@ -5807,15 +5808,13 @@ main.stage {
       base.lat = loc.lat;
       base.lng = loc.lng;
       base.timeZone = loc.timeZone;
-      if (isSriLankaText(loc.city, loc.country) || isSriLankaCoords(loc.lat, loc.lng)) {
-        base.method = 99;
-        base.school = 0;
-      } else if (p.method != null && METHOD_PARAMS[Number(p.method)]) {
+      base.school = Number(p.school) === 1 ? 1 : 0;
+      if (p.method != null && METHOD_PARAMS[Number(p.method)]) {
         base.method = Number(p.method);
-        base.school = Number(p.school) === 1 ? 1 : 0;
+      } else if (isSriLankaText(loc.city, loc.country) || isSriLankaCoords(loc.lat, loc.lng)) {
+        base.method = 99;
       } else {
         base.method = detectMethodForRegion(base.country, base.lat, base.lng);
-        base.school = Number(p.school) === 1 ? 1 : 0;
       }
       if (p.adjustments && typeof p.adjustments === 'object') {
         PRAYERS.forEach(function (k) {
@@ -5974,8 +5973,8 @@ main.stage {
       school = 0;
     }
     var tz = resolveTimeZoneForLocation('', lat, lng, timeZone);
-    var mId = isSriLankaCoords(lat, lng) ? 99 : Number(methodId);
-    var effSchool = isSriLankaCoords(lat, lng) ? 0 : (Number(school) === 1 ? 1 : 0);
+    var mId = (methodId != null && METHOD_PARAMS[Number(methodId)]) ? Number(methodId) : (isSriLankaCoords(lat, lng) ? 99 : 3);
+    var effSchool = Number(school) === 1 ? 1 : 0;
     var params = METHOD_PARAMS[mId] || METHOD_PARAMS[3];
     var adj = adjustments || {};
     var zp = getZonedDateParts(dateObj, tz);
@@ -6042,7 +6041,7 @@ main.stage {
           adhanParams.adjustments.maghrib = Number(adj.Maghrib) || 0;
           adhanParams.adjustments.isha = Number(adj.Isha) || 0;
         }
-        var pt = new window.adhan.PrayerTimes(coords, new Date(Date.UTC(y, m - 1, day, 12, 0, 0)), adhanParams);
+        var pt = new window.adhan.PrayerTimes(coords, new Date(y, m - 1, day), adhanParams);
         return {
           Fajr: roundToMinute(pt.fajr),
           Sunrise: roundToMinute(pt.sunrise),
@@ -6168,6 +6167,19 @@ main.stage {
       }
     }
 
+    // 1b. Check persisted real lock end time so refreshing or changing settings cannot skip it
+    try {
+      var persisted = JSON.parse(localStorage.getItem(ACTIVE_LOCK_KEY) || 'null');
+      if (persisted && typeof persisted.endMs === 'number' && typeof persisted.startMs === 'number') {
+        if (nowMs >= persisted.startMs && nowMs < persisted.endMs) {
+          return persisted;
+        }
+        if (nowMs >= persisted.endMs) {
+          localStorage.removeItem(ACTIVE_LOCK_KEY);
+        }
+      }
+    } catch (_) {}
+
     // 2. Check real prayer times (today + yesterday in target timezone in case lock crosses midnight)
     var cfg = readSavedPrayerSettings();
     var days = [
@@ -6184,7 +6196,7 @@ main.stage {
         var startMs = startDate.getTime();
         var endMs = startMs + LOCK_DURATION_MS;
         if (nowMs >= startMs && nowMs < endMs) {
-          return {
+          var activeLockObj = {
             prayerKey: key,
             displayName: getPrayerDisplayName(key, startDate, cfg.timeZone),
             startMs: startMs,
@@ -6194,6 +6206,8 @@ main.stage {
             country: cfg.country,
             isDevTest: false
           };
+          try { localStorage.setItem(ACTIVE_LOCK_KEY, JSON.stringify(activeLockObj)); } catch (_) {}
+          return activeLockObj;
         }
       }
     }
@@ -6302,6 +6316,7 @@ main.stage {
           '<span>Unlocks <strong id="cpl-unlock-time">' + formatTime12(endD) + '</strong></span>' +
         '</div>' +
         '<div class="cpl-loc">' + escapeHtml(locText) + '</div>' +
+        '<div class="cpl-sync-note" id="cpl-sync-note"><span class="cpl-sync-dot"></span><span>' + escapeHtml(syncLabel) + '</span></div>' +
       '</div>';
     return el;
   }
@@ -6347,6 +6362,7 @@ main.stage {
 
   function hideLock() {
     if (!_isLocked) return;
+    try { localStorage.removeItem(ACTIVE_LOCK_KEY); } catch (_) {}
     _isLocked = false;
     _activeLock = null;
     if (_countdownTimer) { clearInterval(_countdownTimer); _countdownTimer = null; }
@@ -6509,6 +6525,859 @@ main.stage {
   });
 })();
 </script>
+
+
+<style id="carbon-v7-design-system">
+/* =====================================================================
+   CARBON v7.0.0 — DESIGN SYSTEM & WHITE/BLACK PRAYER LOCK
+   Light mode: bg/cards #FFFFFF, border #D3C3B9, text #161616
+   Dark mode:  bg #161616, cards #10232A, text #FFFFFF
+   Buttons & highlights: #B58863 with #161616 text
+   Prayer lock popup: white background (#FFFFFF), black text (#161616),
+                      rotating animated countdown
+   ===================================================================== */
+
+:root, [data-theme="dark"], html[data-theme="dark"],
+[data-theme="oled"], html[data-theme="oled"],
+[data-theme="graphite"], html[data-theme="graphite"] {
+  --bg-primary: #161616 !important;
+  --bg-secondary: #10232A !important;
+  --bg-card: #10232A !important;
+  --bg-elevated: #17303A !important;
+  --bg-glass: rgba(22, 22, 22, 0.90) !important;
+  --text-primary: #FFFFFF !important;
+  --text-secondary: rgba(255, 255, 255, 0.80) !important;
+  --text-muted: rgba(255, 255, 255, 0.60) !important;
+  --border: rgba(211, 195, 185, 0.22) !important;
+  --border-subtle: rgba(211, 195, 185, 0.12) !important;
+  --accent: #B58863 !important;
+  --accent-inv: #161616 !important;
+  --ring-unviewed: #B58863 !important;
+  --ring-viewed: rgba(211, 195, 185, 0.30) !important;
+  --skeleton-a: #10232A !important;
+  --skeleton-b: #19343E !important;
+}
+
+[data-theme="light"], html[data-theme="light"] {
+  --bg-primary: #FFFFFF !important;
+  --bg-secondary: #FFFFFF !important;
+  --bg-card: #FFFFFF !important;
+  --bg-elevated: #F7F4F1 !important;
+  --bg-glass: rgba(255, 255, 255, 0.92) !important;
+  --text-primary: #161616 !important;
+  --text-secondary: rgba(22, 22, 22, 0.78) !important;
+  --text-muted: rgba(22, 22, 22, 0.56) !important;
+  --border: #D3C3B9 !important;
+  --border-subtle: rgba(211, 195, 185, 0.55) !important;
+  --accent: #B58863 !important;
+  --accent-inv: #161616 !important;
+  --ring-unviewed: #B58863 !important;
+  --ring-viewed: #D3C3B9 !important;
+  --skeleton-a: #F5F1EE !important;
+  --skeleton-b: #EAE2DC !important;
+}
+
+/* Single clean font across UI */
+html, body, button, input, textarea, select {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+/* Keep Arabic script legible for Quran verses */
+.arabic-text, .ayah-arabic, [lang="ar"], .quran-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif !important;
+}
+
+/* Global backgrounds & readable text */
+html, body {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Consistent rounded cards & spacing */
+.post-card, .prayer-card, .ayah-card, .caught-up-card,
+.create-sheet-item, .settings-group, .islamic-card,
+.modal-card, .sheet-card, #home-prayer-card {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+html[data-theme="light"] .post-card,
+html[data-theme="light"] .prayer-card,
+html[data-theme="light"] .ayah-card,
+html[data-theme="light"] .caught-up-card,
+html[data-theme="light"] .settings-group,
+html[data-theme="light"] .islamic-card,
+html[data-theme="light"] #home-prayer-card {
+  background: #FFFFFF !important;
+  border-color: #D3C3B9 !important;
+  color: #161616 !important;
+  box-shadow: 0 2px 12px rgba(22, 22, 22, 0.04) !important;
+}
+html[data-theme="dark"] .post-card,
+html[data-theme="dark"] .prayer-card,
+html[data-theme="dark"] .ayah-card,
+html[data-theme="dark"] .caught-up-card,
+html[data-theme="dark"] .settings-group,
+html[data-theme="dark"] .islamic-card,
+html[data-theme="dark"] #home-prayer-card {
+  background: #10232A !important;
+  border-color: rgba(211, 195, 185, 0.22) !important;
+  color: #FFFFFF !important;
+}
+
+/* Primary buttons & highlights: #B58863 with #161616 text */
+.btn-primary,
+.follow-btn:not(.following),
+.tab-create-circle,
+#bottom-nav .tab-create-circle,
+.prayer-tile.next,
+.prayer-tile.active,
+html[data-theme="dark"] .prayer-tile.next,
+html[data-theme="light"] .prayer-tile.next,
+html[data-theme="dark"] .prayer-tile.active,
+html[data-theme="light"] .prayer-tile.active,
+.clb-allow,
+.carbon-load-more-btn {
+  background: #B58863 !important;
+  color: #161616 !important;
+  border-color: #B58863 !important;
+  font-weight: 700 !important;
+}
+.prayer-tile.next *:not(.prayer-tile-badge),
+.prayer-tile.active *:not(.prayer-tile-badge) {
+  color: #161616 !important;
+}
+.prayer-tile.next .prayer-tile-badge,
+.prayer-tile.active .prayer-tile-badge {
+  background: #161616 !important;
+  color: #FFFFFF !important;
+}
+.btn-primary:hover, .btn-primary:active,
+.carbon-load-more-btn:hover {
+  filter: brightness(0.95);
+  transform: translateY(-1px);
+}
+
+/* Clean mobile-first bottom nav active highlight */
+#bottom-nav .tab-btn.active {
+  color: #B58863 !important;
+}
+#bottom-nav .tab-btn.active svg {
+  stroke: #B58863 !important;
+}
+
+/* Load more button */
+.carbon-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 18px 16px 28px;
+}
+.carbon-load-more-btn {
+  border: 1px solid #B58863;
+  border-radius: 999px;
+  padding: 10px 24px;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+/* Smooth subtle fade-in on cards */
+.post-card {
+  animation: carbonCardFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes carbonCardFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =====================================================================
+   PRAYER LOCK POPUP — WHITE BACKGROUND (#FFFFFF) & BLACK TEXT (#161616)
+   ===================================================================== */
+#carbon-prayer-lock {
+  background: #FFFFFF !important;
+  color: #161616 !important;
+}
+#carbon-prayer-lock .cpl-aura {
+  background: radial-gradient(circle, rgba(181, 136, 99, 0.14) 0%, rgba(211, 195, 185, 0.10) 45%, transparent 72%) !important;
+}
+#carbon-prayer-lock .cpl-clock {
+  color: rgba(22, 22, 22, 0.62) !important;
+}
+#carbon-prayer-lock .cpl-title {
+  color: #161616 !important;
+  text-shadow: none !important;
+}
+#carbon-prayer-lock .cpl-dev-badge {
+  background: #B58863 !important;
+  color: #161616 !important;
+}
+#carbon-prayer-lock .cpl-orb-gif {
+  display: none !important;
+}
+#carbon-prayer-lock .cpl-ring-spinner {
+  border: 3px solid rgba(22, 22, 22, 0.08) !important;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 210deg,
+    rgba(22, 22, 22, 0.25) 280deg,
+    #161616 356deg,
+    transparent 360deg
+  ) !important;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)) !important;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)) !important;
+  animation: cplSpin 2.8s linear infinite !important;
+}
+#carbon-prayer-lock .cpl-ring-orb::after {
+  width: 10px !important;
+  height: 10px !important;
+  top: -3px !important;
+  background: #B58863 !important;
+  box-shadow: 0 0 0 3px rgba(181, 136, 99, 0.28) !important;
+}
+#carbon-prayer-lock .cpl-countdown {
+  color: #161616 !important;
+  animation: none !important;
+  text-shadow: none !important;
+}
+#carbon-prayer-lock .cpl-progress-pill {
+  background: rgba(22, 22, 22, 0.12) !important;
+  height: 4px !important;
+  width: 84px !important;
+}
+#carbon-prayer-lock .cpl-progress-fill {
+  background: #B58863 !important;
+  box-shadow: none !important;
+}
+#carbon-prayer-lock .cpl-times-line {
+  color: rgba(22, 22, 22, 0.72) !important;
+}
+#carbon-prayer-lock .cpl-times-line strong {
+  color: #161616 !important;
+}
+#carbon-prayer-lock .cpl-times-dot {
+  background: rgba(22, 22, 22, 0.30) !important;
+}
+#carbon-prayer-lock .cpl-loc {
+  color: rgba(22, 22, 22, 0.58) !important;
+}
+#carbon-prayer-lock .cpl-sync-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(22, 22, 22, 0.58);
+  margin-top: 2px;
+}
+#carbon-prayer-lock .cpl-sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #B58863;
+}
+
+/* =====================================================================
+   CARBON v7.0.1 — THEME TOGGLE SWITCHES, CLEANER CHROME & 60FPS SPEED
+   ===================================================================== */
+
+/* Clean Settings ON/OFF Switches — Theme Color (#B58863 / #161616) */
+.switch,
+.desert-toggle-wrap {
+  -webkit-tap-highlight-color: transparent;
+}
+.desert-toggle-wrap {
+  min-width: 52px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.desert-toggle {
+  width: 52px !important;
+  height: 30px !important;
+  border-radius: 999px !important;
+  position: relative !important;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+html[data-theme="light"] .desert-toggle,
+html[data-theme="light"] .switch {
+  background: #EFEAE6 !important;
+  border: 1.5px solid #D3C3B9 !important;
+}
+html[data-theme="dark"] .desert-toggle,
+html[data-theme="dark"] .switch,
+html[data-theme="oled"] .desert-toggle,
+html[data-theme="graphite"] .desert-toggle {
+  background: #161616 !important;
+  border: 1.5px solid rgba(211, 195, 185, 0.35) !important;
+}
+.desert-toggle-wrap[aria-checked="true"] .desert-toggle,
+.switch.on {
+  background: #B58863 !important;
+  border-color: #B58863 !important;
+  box-shadow: none !important;
+}
+.dt-sky-night, .dt-sky-day, .dt-stars, .dt-moon, .dt-sun, .dt-clouds, .dt-dunes-night, .dt-dunes-day {
+  display: none !important;
+}
+.dt-knob,
+.switch::after {
+  width: 22px !important;
+  height: 22px !important;
+  top: 2.5px !important;
+  left: 3px !important;
+  border-radius: 999px !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22) !important;
+  transform: translateX(0) !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease !important;
+}
+html[data-theme="light"] .dt-knob,
+html[data-theme="light"] .switch::after {
+  background: #FFFFFF !important;
+}
+html[data-theme="dark"] .dt-knob,
+html[data-theme="dark"] .switch::after,
+html[data-theme="oled"] .dt-knob,
+html[data-theme="graphite"] .dt-knob {
+  background: #D3C3B9 !important;
+}
+.desert-toggle-wrap[aria-checked="true"] .dt-knob,
+.switch.on::after {
+  transform: translateX(22px) !important;
+  background: #161616 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Focus-visible ring for accessibility */
+.desert-toggle-wrap:focus-visible .desert-toggle,
+.switch:focus-visible,
+button:focus-visible {
+  outline: 2px solid #B58863;
+  outline-offset: 2px;
+}
+
+/* Cleaner, crisp theme-matched Bottom Tab Bar (no muddy glow/blur lag) */
+#bottom-nav.bottom-nav {
+  height: 62px !important;
+  min-height: 62px !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease !important;
+}
+html[data-theme="light"] #bottom-nav.bottom-nav {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid #D3C3B9 !important;
+  box-shadow: 0 8px 24px rgba(22, 22, 22, 0.08) !important;
+}
+html[data-theme="dark"] #bottom-nav.bottom-nav,
+html[data-theme="oled"] #bottom-nav.bottom-nav,
+html[data-theme="graphite"] #bottom-nav.bottom-nav {
+  background: rgba(16, 35, 42, 0.96) !important;
+  border: 1px solid rgba(211, 195, 185, 0.22) !important;
+}
+#bottom-nav .tab-btn {
+  opacity: 0.65 !important;
+  transition: opacity 0.18s ease, color 0.18s ease, transform 0.15s ease !important;
+}
+#bottom-nav .tab-btn.active {
+  opacity: 1 !important;
+  color: #B58863 !important;
+}
+#bottom-nav .tab-btn.active svg {
+  stroke: #B58863 !important;
+}
+#bottom-nav .tab-btn:active {
+  transform: scale(0.92);
+}
+
+/* Cleaner settings rows & dividers */
+.settings-row, .setting-row {
+  padding: 14px 16px !important;
+  gap: 12px !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+}
+.settings-row:last-child, .setting-row:last-child {
+  border-bottom: none !important;
+}
+
+/* 60fps scroll & render performance optimizations */
+.post-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 520px;
+  contain: layout style;
+}
+.post-media-wrap img,
+.explore-tile img {
+  decoding: async;
+}
+/* Clean subtle shadows instead of expensive layered glows */
+.top-bar, .app-header, header {
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+html[data-theme="light"] .top-bar,
+html[data-theme="light"] .app-header {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-bottom: 1px solid #D3C3B9 !important;
+}
+html[data-theme="dark"] .top-bar,
+html[data-theme="dark"] .app-header {
+  background: rgba(22, 22, 22, 0.95) !important;
+  border-bottom: 1px solid rgba(211, 195, 185, 0.16) !important;
+}
+
+/* Remove jarring full-page animation lag */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+</style>
+
+
+<style id="carbon-v72-experience-suite">
+/* =====================================================================
+   CARBON v7.2.0 — CLEAN, MINIMAL EXPERIENCE SUITE
+   Kept: bronze story rings, Inner Circle ring, meaningful unread glow,
+         wave typing indicator, swipe actions (pin/mute/circle),
+         hold-to-peek preview, same-sky & breathing chats,
+         shake-to-undo, tilt-for-depth, friend garden.
+   Removed: voice wave, fog reveal, time capsule, hide chat.
+   ===================================================================== */
+
+/* One color story (all story rings in bronze shades) */
+.story-ring:not(.viewed):not(.self),
+.chat-story-ring:not(.me-ring) {
+  background: linear-gradient(135deg, #D3C3B9 0%, #B58863 52%, #8C6546 100%) !important;
+  box-shadow: none !important;
+}
+.story-ring:not(.viewed):not(.self)::before {
+  background: linear-gradient(135deg, #D3C3B9 0%, #B58863 55%, #8C6546 100%) !important;
+}
+.story-ring.viewed {
+  background: rgba(211, 195, 185, 0.42) !important;
+}
+.story-ring.self, .chat-story-ring.me-ring {
+  background: var(--border) !important;
+}
+/* Inner Circle stories: distinct deep-bronze ring */
+.story-ring.inner-circle-ring,
+.chat-story-ring.inner-ring {
+  background: linear-gradient(135deg, #B58863 0%, #5C3D2E 50%, #D3C3B9 100%) !important;
+  box-shadow: 0 0 0 2px rgba(92, 61, 46, 0.30) !important;
+}
+
+/* Meaningful glow ONLY for unread chat cards */
+.conv-card-enhanced {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  touch-action: pan-y;
+}
+.conv-card-enhanced.has-unread {
+  box-shadow: 0 0 0 1px rgba(181, 136, 99, 0.45), 0 6px 20px rgba(181, 136, 99, 0.22) !important;
+}
+.conv-card-enhanced:not(.has-unread) {
+  box-shadow: none !important;
+}
+
+/* Wave typing indicator across chat card */
+.cv72-wave-typing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  overflow: hidden;
+}
+.conv-card-enhanced.is-typing .cv72-wave-typing {
+  opacity: 1;
+}
+.cv72-wave-typing svg {
+  width: 200%;
+  height: 14px;
+  animation: cv72WaveSlide 2.2s linear infinite;
+}
+@keyframes cv72WaveSlide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Swipe actions tray (Pin / Mute / Inner Circle) */
+.cv72-swipe-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: stretch;
+  z-index: 2;
+  transform: translateX(100%);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.conv-card-enhanced.swipe-open .cv72-swipe-actions {
+  transform: translateX(0);
+}
+.cv72-swipe-btn {
+  border: 0;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 56px;
+}
+.cv72-swipe-btn.pin { background: #B58863; color: #161616; }
+.cv72-swipe-btn.mute { background: #10232A; color: #FFFFFF; }
+.cv72-swipe-btn.circle { background: #5C3D2E; color: #FFFFFF; }
+
+/* Breathing chats & Same-sky moments */
+body.in-chat-thread #chat-scroll {
+  transition: background 1s ease;
+}
+body.in-chat-thread.cv72-breathing #chat-scroll {
+  animation: cv72Breathe 7.5s ease-in-out infinite;
+}
+@keyframes cv72Breathe {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.025); }
+}
+body.in-chat-thread.cv72-same-sky #chat-scroll {
+  background: linear-gradient(160deg, rgba(16, 35, 42, 0.20) 0%, rgba(181, 136, 99, 0.14) 50%, rgba(211, 195, 185, 0.10) 100%) !important;
+  background-size: 200% 200% !important;
+  animation: cv72SameSky 14s ease-in-out infinite !important;
+}
+html[data-theme="light"] body.in-chat-thread.cv72-same-sky #chat-scroll {
+  background: linear-gradient(160deg, rgba(211, 195, 185, 0.24) 0%, rgba(181, 136, 99, 0.12) 52%, rgba(255, 255, 255, 0.98) 100%) !important;
+  background-size: 200% 200% !important;
+}
+@keyframes cv72SameSky {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Minimal Friend Garden indicator bar */
+.cv72-garden-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+}
+.cv72-garden-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(181, 136, 99, 0.40);
+  color: var(--text-primary);
+  background: rgba(181, 136, 99, 0.08);
+}
+
+/* Hold-to-peek floating preview card */
+.cv72-peek-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(22, 22, 22, 0.50);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.cv72-peek-card {
+  width: 100%;
+  max-width: 360px;
+  border-radius: 18px;
+  padding: 18px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.30);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Shake to undo toast */
+.cv72-undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: #161616;
+  color: #FFFFFF;
+  border: 1px solid #B58863;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+}
+.cv72-undo-toast button {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: #B58863;
+  color: #161616;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Tilt for depth */
+.story-ring {
+  will-change: transform;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Extra clean UI spacing & readability polish */
+.main-stage {
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+.post-card {
+  margin-bottom: 14px !important;
+}
+.btn-primary, button {
+  -webkit-tap-highlight-color: transparent;
+}
+</style>
+
+
+<style id="carbon-v73-refinements">
+/* =====================================================================
+   CARBON v7.3.0 — REFINED CHATS, ALIGNMENT, FROSTED NAV & MOTION
+   ===================================================================== */
+
+:root {
+  --carbon-gutter: 16px;
+}
+
+/* 1. Consistent side margin for Chats title, stories, filters & chat rows */
+.chats-header,
+.chat-stories-strip,
+.chat-filters,
+.chat-list,
+#chat-list,
+.messages-list,
+.conv-list {
+  padding-left: var(--carbon-gutter) !important;
+  padding-right: var(--carbon-gutter) !important;
+}
+
+/* 2. Simplify chat rows: no card borders or blurred blobs, separated by space alone */
+.conv-card-enhanced,
+[data-action="open-chat"][data-id],
+[data-conv-id] {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 14px !important;
+  padding: 10px 8px !important;
+  margin-bottom: 6px !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease !important;
+}
+.conv-card-enhanced.has-unread {
+  box-shadow: none !important;
+  background: rgba(181, 136, 99, 0.08) !important;
+}
+.conv-card-enhanced:active,
+[data-action="open-chat"][data-id]:active,
+[data-conv-id]:active {
+  transform: scale(0.985) !important;
+  background: rgba(181, 136, 99, 0.11) !important;
+}
+
+/* 3. Tidy chat text: bold names, muted gray previews, right-aligned times */
+.conv-card-enhanced .conv-name,
+.conv-card-enhanced strong,
+[data-action="open-chat"] .chat-name {
+  font-weight: 700 !important;
+  color: var(--text-primary) !important;
+  letter-spacing: -0.01em;
+}
+.conv-card-enhanced .conv-preview,
+.conv-card-enhanced .chat-preview,
+.conv-card-enhanced small {
+  color: var(--text-muted) !important;
+  font-weight: 400 !important;
+}
+.conv-card-enhanced .conv-time,
+.conv-card-enhanced .chat-time,
+.conv-card-enhanced time {
+  margin-left: auto !important;
+  font-size: 11.5px !important;
+  color: var(--text-muted) !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 4. Thinner story rings with a clean small dark/theme gap around the photo */
+.story-ring,
+.chat-story-ring {
+  padding: 2px !important;
+  box-shadow: none !important;
+}
+.story-ring-inner,
+.chat-story-ring-inner {
+  padding: 2px !important;
+  background: var(--bg-primary) !important;
+  border-radius: 999px !important;
+}
+html[data-theme="dark"] .story-ring-inner,
+html[data-theme="dark"] .chat-story-ring-inner {
+  background: #161616 !important;
+}
+html[data-theme="light"] .story-ring-inner,
+html[data-theme="light"] .chat-story-ring-inner {
+  background: #FFFFFF !important;
+}
+
+/* 5. Clean up the nav bar: fainter wave that never competes with icons/labels */
+#bottom-nav .nav-wave,
+#bottom-nav .tab-wave,
+#bottom-nav svg.wave-ribbon,
+#bottom-nav .bn-wave {
+  opacity: 0.14 !important;
+  pointer-events: none !important;
+}
+
+/* 6. Frosted nav bar so chats slide smoothly underneath */
+#bottom-nav.bottom-nav {
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  position: fixed !important;
+  overflow: hidden !important;
+}
+html[data-theme="dark"] #bottom-nav.bottom-nav {
+  background: rgba(16, 35, 42, 0.72) !important;
+  border: 1px solid rgba(211, 195, 185, 0.18) !important;
+}
+html[data-theme="light"] #bottom-nav.bottom-nav {
+  background: rgba(255, 255, 255, 0.76) !important;
+  border: 1px solid rgba(211, 195, 185, 0.65) !important;
+}
+
+/* 7. Tone down the + button: exact same height as active pill bubble */
+#bottom-nav .tab-create-circle {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  transform: none !important;
+  margin-top: 0 !important;
+  background: #B58863 !important;
+  color: #161616 !important;
+}
+#bottom-nav .tab-btn.active {
+  position: relative;
+  z-index: 2;
+}
+
+/* Sliding active pill indicator inside bottom nav */
+#cv73-nav-pill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 42px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  pointer-events: none;
+  z-index: 1;
+  transform: translate3d(0, -50%, 0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-theme="light"] #cv73-nav-pill {
+  background: rgba(181, 136, 99, 0.20);
+}
+#bottom-nav .tab-btn.active {
+  color: #161616 !important;
+}
+#bottom-nav .tab-btn.active svg {
+  stroke: #161616 !important;
+}
+
+/* 8. Collapsing header in Messages */
+.cv73-collapsing-title {
+  display: inline-block;
+  transform-origin: left center;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+body.cv73-scrolled .cv73-collapsing-title {
+  transform: scale(0.80);
+}
+.cv73-collapsing-stories {
+  max-height: 120px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, margin 0.22s ease;
+}
+body.cv73-scrolled .cv73-collapsing-stories {
+  max-height: 0 !important;
+  opacity: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  pointer-events: none;
+}
+
+/* 9. Subtle "Start a new chat" button below short chat lists */
+.cv73-new-chat-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 20px var(--carbon-gutter) 32px;
+}
+.cv73-new-chat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid #D3C3B9;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.15s ease;
+}
+.cv73-new-chat-btn:hover {
+  background: rgba(181, 136, 99, 0.12);
+}
+.cv73-new-chat-btn:active {
+  transform: scale(0.96);
+}
+</style>
 
 </head>
 <body>
@@ -11923,10 +12792,13 @@ async function sbFetchPosts(silent = false) {
       if (state.route === 'home') renderMain();
       return;
     }
+    if (typeof window.__carbonFeedLimit !== 'number') window.__carbonFeedLimit = 12;
     const { data, error } = await sb
       .from('posts')
       .select('id, user_id, image_url, storage_path, media_type, thumbnail_url, caption, author_username, author_name, author_verified, created_at')
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(window.__carbonFeedLimit);
+    window.__carbonFeedHasMore = Array.isArray(data) && data.length >= window.__carbonFeedLimit;
     if (error) throw error;
     const postIds = (data || []).map(r => r.id);
     let likesByPost = {};
@@ -12011,9 +12883,10 @@ async function sbFetchPosts(silent = false) {
 
 async function sbDeletePost(postId, storagePath) {
   const sb = getSupabaseClient();
-  if (!sb) return;
+  const me = currentUser();
+  if (!sb || !me) return;
   try {
-    const { error } = await sb.from('posts').delete().eq('id', postId);
+    const { error } = await sb.from('posts').delete().eq('id', postId).eq('user_id', me.id);
     if (error) throw error;
     // Media is stored exclusively on Cloudinary (never Supabase Storage).
     sbPosts = sbPosts.filter(p => p.id !== postId);
@@ -12041,10 +12914,13 @@ async function sbEditPostCaption(postId, currentCaption) {
     errEl.style.display = 'none';
     btn.disabled = true; btn.textContent = 'Saving...';
     try {
+      const me = currentUser();
+      if (!me) throw new Error('Please sign in to edit posts.');
       const { error } = await sb
         .from('posts')
         .update({ caption: nextCap, updated_at: new Date().toISOString() })
-        .eq('id', postId);
+        .eq('id', postId)
+        .eq('user_id', me.id);
       if (error) throw error;
       const target = sbPosts.find(p => p.id === postId);
       if (target) target.caption = nextCap;
@@ -13012,7 +13888,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '6.9.3';
+const CARBON_APP_VERSION = '7.3.0';
 
 /* =========================================================
    CLOUD SETTINGS SYNC (Supabase user_settings table)
@@ -13599,10 +14475,18 @@ async function sbToggleLikePersist(post, shouldLike) {
   const sb = getSupabaseClient();
   const me = currentUser();
   if (!sb || !me || !post || !post.isSupabasePost) return;
+  const rollbackLike = () => {
+    const i = post.likes.indexOf(me.id);
+    if (shouldLike && i !== -1) post.likes.splice(i, 1);
+    else if (!shouldLike && i === -1) post.likes.push(me.id);
+    if (typeof saveState === 'function') saveState();
+    if (typeof patchPostLikeDOM === 'function') patchPostLikeDOM(post.id, post);
+  };
   try {
     if (shouldLike) {
       const { error } = await sb.from('likes').upsert({ post_id: post.id, user_id: me.id });
       if (error) {
+        rollbackLike();
         toast('Could not save like: ' + error.message, 'error');
         return;
       }
@@ -13617,9 +14501,13 @@ async function sbToggleLikePersist(post, shouldLike) {
       }
     } else {
       const { error } = await sb.from('likes').delete().eq('post_id', post.id).eq('user_id', me.id);
-      if (error) toast('Could not remove like: ' + error.message, 'error');
+      if (error) {
+        rollbackLike();
+        toast('Could not remove like: ' + error.message, 'error');
+      }
     }
   } catch (err) {
+    rollbackLike();
     toast('Like error: ' + (err?.message || 'Network error'), 'error');
   }
 }
@@ -13657,9 +14545,10 @@ async function sbAddCommentPersist(post, content, parentId = null) {
 
 async function sbDeleteCommentPersist(commentId) {
   const sb = getSupabaseClient();
-  if (!sb || !commentId || !isUuid(commentId)) return;
+  const me = currentUser();
+  if (!sb || !me || !commentId || !isUuid(commentId)) return;
   try {
-    const { error } = await sb.from('comments').delete().eq('id', commentId);
+    const { error } = await sb.from('comments').delete().eq('id', commentId).eq('user_id', me.id);
     if (error) toast('Could not delete comment: ' + error.message, 'error');
   } catch (err) {
     toast('Could not delete comment: ' + (err?.message || 'Network error'), 'error');
@@ -14400,15 +15289,23 @@ document.addEventListener('click', (e) => {
 
   if (act === 'toggle-save' && el.dataset.id) {
     const pid = el.dataset.id;
+    const prevSaved = (state.savedPosts || []).slice();
     setTimeout(async () => {
       const isNowSaved = state.savedPosts.some(s => s.userId === me.id && s.postId === pid);
       try {
         if (isNowSaved) {
-          await sb.from('saved_posts').upsert({ user_id: me.id, post_id: pid, collection_id: 'col_fav' });
+          const { error } = await sb.from('saved_posts').upsert({ user_id: me.id, post_id: pid, collection_id: 'col_fav' });
+          if (error) throw error;
         } else {
-          await sb.from('saved_posts').delete().eq('user_id', me.id).eq('post_id', pid);
+          const { error } = await sb.from('saved_posts').delete().eq('user_id', me.id).eq('post_id', pid);
+          if (error) throw error;
         }
-      } catch (_) {}
+      } catch (err) {
+        state.savedPosts = prevSaved;
+        if (typeof saveState === 'function') saveState();
+        if (typeof renderMain === 'function') renderMain();
+        toast('Could not update saved post: ' + (err?.message || 'Network error'), 'error');
+      }
     }, 60);
   }
 });
@@ -16367,7 +17264,13 @@ function saveIslamicState() {
   })); } catch (_) {}
 }
 
-function todayISO() { return new Date().toISOString().slice(0, 10); }
+function todayISO() {
+  const d = window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
 /* ---------------- STEP 2: PRAYER TIMES & QIBLA (Adhan Library + Lock) ---------------- */
 const PRAYER_METHODS = [
@@ -16421,10 +17324,9 @@ function ensurePrayerDefaults() {
     ? (window.CarbonPrayerLock.isSriLankaCoords(loc.lat, loc.lng) || window.CarbonPrayerLock.isSriLankaText(loc.city, loc.country))
     : (loc.country === 'Sri Lanka');
   if (inSriLanka) {
-    p.method = 99;
-    p.school = 0;
     p.timeZone = 'Asia/Colombo';
     p.location.timeZone = 'Asia/Colombo';
+    if (p.method == null) p.method = 99;
   } else if (p.method == null || p.methodAuto !== false) {
     if (window.CarbonPrayerLock) {
       p.method = window.CarbonPrayerLock.detectMethodForRegion(loc.country, loc.lat, loc.lng);
@@ -16460,7 +17362,25 @@ function parseHHMMToDate(hhmm) {
   const clean = String(hhmm || '').split(' ')[0];
   const [h, m] = clean.split(':').map(Number);
   if (Number.isNaN(h) || Number.isNaN(m)) return null;
-  const d = window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date();
+  const tz = (islamicState.prayer && islamicState.prayer.timeZone) || 'Asia/Colombo';
+  const now = window.CarbonPrayerLock ? window.CarbonPrayerLock.getServerNow() : new Date();
+  if (window.CarbonPrayerLock && typeof window.CarbonPrayerLock.getZonedDateParts === 'function') {
+    const zp = window.CarbonPrayerLock.getZonedDateParts(now, tz);
+    const localGuess = new Date(Date.UTC(zp.year, zp.month - 1, zp.day, h, m, 0));
+    const offsetMin = (() => {
+      try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+        }).formatToParts(localGuess);
+        const mp = {};
+        parts.forEach(pt => { mp[pt.type] = Number(pt.value); });
+        return (Date.UTC(mp.year, mp.month - 1, mp.day, mp.hour, mp.minute, mp.second) - localGuess.getTime()) / 60000;
+      } catch (_) { return -now.getTimezoneOffset(); }
+    })();
+    return new Date(localGuess.getTime() - offsetMin * 60000);
+  }
+  const d = new Date(now.getTime());
   d.setHours(h, m, 0, 0);
   return d;
 }
@@ -16686,7 +17606,7 @@ async function fetchPrayerTimes(force = false) {
           }));
         } catch (_) {}
         const ptLive = getComputedTodayPrayerDates(now);
-        const fm = (d) => window.CarbonPrayerLock ? window.CarbonPrayerLock.formatHHMM24(d) : '--:--';
+        const fm = (d) => window.CarbonPrayerLock ? window.CarbonPrayerLock.formatHHMM24(d, tz) : '--:--';
         p.timings = ptLive ? {
           Fajr: fm(ptLive.Fajr),
           Sunrise: fm(ptLive.Sunrise),
@@ -18483,7 +19403,20 @@ function upgradeSwitchesToDesert() {
     }, { once: false });
   });
 }
-const _dtObserver = new MutationObserver(() => upgradeSwitchesToDesert());
+  let _dtRafPending = false;
+  const _dtObserver = new MutationObserver((mutations) => {
+    if (_dtRafPending) return;
+    let hasAdded = false;
+    for (let i = 0; i < mutations.length; i++) {
+      if (mutations[i].addedNodes && mutations[i].addedNodes.length) { hasAdded = true; break; }
+    }
+    if (!hasAdded) return;
+    _dtRafPending = true;
+    requestAnimationFrame(() => {
+      _dtRafPending = false;
+      upgradeSwitchesToDesert();
+    });
+  });
 document.addEventListener('DOMContentLoaded', () => {
   upgradeSwitchesToDesert();
   _dtObserver.observe(document.body, { childList: true, subtree: true });
@@ -19268,5 +20201,503 @@ document.addEventListener('click', (e) => {
   }
 });
 </script>
+
+<script id="carbon-v7-feed-loader">
+(function () {
+  if (typeof window.__carbonFeedLimit !== 'number') window.__carbonFeedLimit = 12;
+  window.carbonLoadMorePosts = function () {
+    window.__carbonFeedLimit += 12;
+    if (typeof sbFetchPosts === 'function') sbFetchPosts(true);
+  };
+  function injectLoadMoreIfNeeded() {
+    if (typeof state === 'undefined' || state.route !== 'home') return;
+    if (!window.__carbonFeedHasMore) {
+      const old = document.getElementById('carbon-load-more-wrap');
+      if (old) old.remove();
+      return;
+    }
+    const stage = document.getElementById('main-stage');
+    if (!stage || document.getElementById('carbon-load-more-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.id = 'carbon-load-more-wrap';
+    wrap.className = 'carbon-load-more-wrap';
+    wrap.innerHTML = '<button type="button" class="carbon-load-more-btn" id="carbon-load-more-btn">Load more posts</button>';
+    stage.appendChild(wrap);
+    wrap.querySelector('#carbon-load-more-btn').addEventListener('click', function () {
+      this.disabled = true;
+      this.textContent = 'Loading...';
+      window.carbonLoadMorePosts();
+    });
+  }
+  const origRenderMain = window.renderMain;
+  if (typeof origRenderMain === 'function') {
+    window.renderMain = function () {
+      const res = origRenderMain.apply(this, arguments);
+      setTimeout(injectLoadMoreIfNeeded, 80);
+      return res;
+    };
+  }
+  // Fast lazy-loading & async decoding for feed images
+  function optimizeImages() {
+    document.querySelectorAll('img:not([loading])').forEach(function (img) {
+      if (img.closest('#splash') || img.closest('#bottom-nav') || img.closest('#carbon-prayer-lock')) return;
+      img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
+    });
+  }
+  let _optTimer = null;
+  window.addEventListener('scroll', function () {
+    if (_optTimer) return;
+    _optTimer = setTimeout(function () {
+      _optTimer = null;
+      optimizeImages();
+      injectLoadMoreIfNeeded();
+    }, 220);
+  }, { passive: true });
+  setTimeout(function () { optimizeImages(); injectLoadMoreIfNeeded(); }, 300);
+})();
+</script>
+
+
+<script id="carbon-v72-experience-engine">
+(function () {
+  'use strict';
+
+  const STORE_KEY = 'carbon_v72_social_clean_v1';
+  const defaultStore = {
+    innerCircleIds: [],
+    pinnedIds: [],
+    mutedIds: [],
+    garden: {} // { convId: { score, lastTouchMs } }
+  };
+
+  function loadStore() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      return Object.assign({}, defaultStore, parsed);
+    } catch (_) {
+      return Object.assign({}, defaultStore);
+    }
+  }
+  const store = loadStore();
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (_) {}
+  }
+
+  function haptic(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch (_) {}
+  }
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
+  }
+  function notify(msg, type) {
+    if (typeof toast === 'function') toast(msg, type || 'info');
+  }
+  function toggleInArray(arr, val) {
+    const i = arr.indexOf(val);
+    if (i === -1) arr.push(val); else arr.splice(i, 1);
+  }
+  function getActiveConvId() {
+    if (typeof state !== 'undefined' && state && state.activeChatId) return String(state.activeChatId);
+    return null;
+  }
+
+  /* ---- 1. FRIEND GARDEN (Rests gently when away, never dies) ---- */
+  function touchGarden(convId, delta) {
+    if (!convId) return;
+    const g = store.garden[convId] || { score: 0, lastTouchMs: Date.now() };
+    g.score = Math.min(100, (g.score || 0) + (delta || 1));
+    g.lastTouchMs = Date.now();
+    store.garden[convId] = g;
+    saveStore();
+  }
+  function getGardenStage(convId) {
+    const g = store.garden[convId] || { score: 1, lastTouchMs: Date.now() };
+    const resting = (Date.now() - (g.lastTouchMs || 0)) > 5 * 24 * 3600 * 1000;
+    const s = g.score || 0;
+    let label = 'Seed', svg = '<circle cx="10" cy="14" r="3" fill="#B58863"/>';
+    if (s >= 25) {
+      label = 'Bloom';
+      svg = '<path d="M10 17V9" stroke="#B58863" stroke-width="2" stroke-linecap="round"/><path d="M10 13C6.5 12 5.5 9 8.5 8" stroke="#B58863" stroke-width="1.6" fill="none"/><path d="M10 11C13.5 10 14.5 7 11.5 6" stroke="#B58863" stroke-width="1.6" fill="none"/><circle cx="10" cy="6" r="3.2" fill="#B58863"/><circle cx="10" cy="6" r="1.2" fill="#161616"/>';
+    } else if (s >= 10) {
+      label = 'Bud';
+      svg = '<path d="M10 17V8" stroke="#B58863" stroke-width="2" stroke-linecap="round"/><path d="M10 12C6.5 11.5 6 8.5 9 8" stroke="#B58863" stroke-width="1.6" fill="none"/><circle cx="10" cy="7" r="2.4" fill="#D3C3B9"/>';
+    } else if (s >= 3) {
+      label = 'Sprout';
+      svg = '<path d="M10 17V10" stroke="#B58863" stroke-width="2" stroke-linecap="round"/><path d="M10 12C7 11 7 8 10 9C13 8 13 11 10 12Z" fill="#B58863"/>';
+    }
+    return {
+      label: resting ? label + ' · Resting' : label,
+      svg: '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">' + svg + '</svg>'
+    };
+  }
+
+  /* ---- 2. CHAT CARDS: Meaningful glow, Wave typing, Swipe actions, Hold to peek ---- */
+  function enhanceChatCards() {
+    document.querySelectorAll('[data-action="open-chat"][data-id], [data-conv-id]').forEach(card => {
+      if (card.dataset.cv72Bound === '1') return;
+      const convId = card.dataset.id || card.dataset.convId;
+      if (!convId) return;
+      card.dataset.cv72Bound = '1';
+      card.classList.add('conv-card-enhanced');
+
+      const hasUnread = !!(card.querySelector('.unread-badge, .badge-dot, .chat-unread-dot') || /unread/i.test(card.className));
+      card.classList.toggle('has-unread', hasUnread);
+
+      if (!card.querySelector('.cv72-wave-typing')) {
+        const wave = document.createElement('div');
+        wave.className = 'cv72-wave-typing';
+        wave.innerHTML = '<svg viewBox="0 0 400 14" preserveAspectRatio="none"><path d="M0 9 Q 25 2, 50 9 T 100 9 T 150 9 T 200 9 T 250 9 T 300 9 T 350 9 T 400 9" stroke="#B58863" stroke-width="2" fill="none" opacity="0.85"/></svg>';
+        card.appendChild(wave);
+      }
+
+      if (!card.querySelector('.cv72-swipe-actions')) {
+        const tray = document.createElement('div');
+        tray.className = 'cv72-swipe-actions';
+        tray.innerHTML =
+          '<button type="button" class="cv72-swipe-btn pin" data-cv72-act="pin">📌<span>' + (store.pinnedIds.includes(convId) ? 'Unpin' : 'Pin') + '</span></button>' +
+          '<button type="button" class="cv72-swipe-btn mute" data-cv72-act="mute">🔕<span>' + (store.mutedIds.includes(convId) ? 'Unmute' : 'Mute') + '</span></button>' +
+          '<button type="button" class="cv72-swipe-btn circle" data-cv72-act="circle">✦<span>' + (store.innerCircleIds.includes(convId) ? 'In Circle' : 'Circle') + '</span></button>';
+        card.appendChild(tray);
+        tray.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-cv72-act]');
+          if (!btn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          haptic(14);
+          const act = btn.dataset.cv72Act;
+          if (act === 'pin') {
+            toggleInArray(store.pinnedIds, convId);
+            btn.querySelector('span').textContent = store.pinnedIds.includes(convId) ? 'Unpin' : 'Pin';
+            notify(store.pinnedIds.includes(convId) ? 'Chat pinned' : 'Chat unpinned', 'success');
+          } else if (act === 'mute') {
+            toggleInArray(store.mutedIds, convId);
+            btn.querySelector('span').textContent = store.mutedIds.includes(convId) ? 'Unmute' : 'Mute';
+            notify(store.mutedIds.includes(convId) ? 'Chat muted' : 'Chat unmuted', 'info');
+          } else if (act === 'circle') {
+            toggleInArray(store.innerCircleIds, convId);
+            btn.querySelector('span').textContent = store.innerCircleIds.includes(convId) ? 'In Circle' : 'Circle';
+            notify(store.innerCircleIds.includes(convId) ? 'Added to Inner Circle' : 'Removed from Inner Circle', 'success');
+          }
+          saveStore();
+          card.classList.remove('swipe-open');
+        });
+      }
+
+      let startX = 0, startY = 0, holdTimer = null, didHold = false;
+      card.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.cv72-swipe-actions')) return;
+        startX = e.clientX; startY = e.clientY; didHold = false;
+        holdTimer = setTimeout(() => {
+          didHold = true;
+          haptic(16);
+          openHoldPeek(convId);
+        }, 480);
+      }, { passive: true });
+      card.addEventListener('pointermove', (e) => {
+        const dx = e.clientX - startX;
+        const dy = Math.abs(e.clientY - startY);
+        if (Math.abs(dx) > 12 || dy > 12) { clearTimeout(holdTimer); holdTimer = null; }
+        if (dx < -44 && dy < 32) { card.classList.add('swipe-open'); haptic(10); }
+        else if (dx > 36 && dy < 32) { card.classList.remove('swipe-open'); }
+      }, { passive: true });
+      const clearHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+      card.addEventListener('pointerup', clearHold, { passive: true });
+      card.addEventListener('pointercancel', clearHold, { passive: true });
+      card.addEventListener('click', (e) => {
+        if (didHold) { e.preventDefault(); e.stopImmediatePropagation(); didHold = false; }
+      }, true);
+    });
+  }
+
+  function openHoldPeek(convId) {
+    const existing = document.querySelector('.cv72-peek-backdrop');
+    if (existing) existing.remove();
+    let title = 'Chat preview';
+    let lines = ['No messages yet.'];
+    try {
+      if (typeof state !== 'undefined' && Array.isArray(state.conversations)) {
+        const conv = state.conversations.find(c => String(c.id) === String(convId));
+        if (conv) {
+          title = conv.name || conv.title || 'Chat preview';
+          const msgs = (conv.messages || []).slice(-4);
+          if (msgs.length) lines = msgs.map(m => (m.text || m.content || 'Media message'));
+        }
+      }
+    } catch (_) {}
+    const stage = getGardenStage(convId);
+    const wrap = document.createElement('div');
+    wrap.className = 'cv72-peek-backdrop';
+    wrap.innerHTML =
+      '<div class="cv72-peek-card">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+          '<strong>' + escapeHtml(title) + '</strong>' +
+          '<span class="cv72-garden-pill">' + stage.svg + ' ' + escapeHtml(stage.label) + '</span>' +
+        '</div>' +
+        '<div style="font-size:11px;color:var(--text-muted);">Preview · Kept unread</div>' +
+        '<div style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto;">' +
+          lines.map(t => '<div style="padding:8px 11px;border-radius:12px;border:1px solid var(--border);font-size:13px;">' + escapeHtml(t) + '</div>').join('') +
+        '</div>' +
+        '<button type="button" class="btn-primary" style="width:100%;padding:9px;border-radius:12px;">Close preview</button>' +
+      '</div>';
+    wrap.addEventListener('click', (e) => {
+      if (e.target === wrap || e.target.closest('button')) wrap.remove();
+    });
+    document.body.appendChild(wrap);
+  }
+
+  /* ---- 3. ACTIVE CHAT: Same-sky, Breathing chats & minimal Friend Garden pill ---- */
+  function syncActiveChat() {
+    const scroll = document.getElementById('chat-scroll');
+    if (!scroll || !document.body.classList.contains('in-chat-thread')) {
+      document.body.classList.remove('cv72-breathing', 'cv72-same-sky');
+      return;
+    }
+    const convId = getActiveConvId() || 'default_chat';
+    document.body.classList.add('cv72-breathing');
+    const online = !!document.querySelector('.online-dot, [data-online="true"]');
+    document.body.classList.toggle('cv72-same-sky', online);
+
+    const g = getGardenStage(convId);
+    let bar = document.getElementById('cv72-garden-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'cv72-garden-bar';
+      bar.className = 'cv72-garden-bar';
+      bar.innerHTML = '<span class="cv72-garden-pill" id="cv72-garden-pill"></span>';
+      scroll.parentNode.insertBefore(bar, scroll);
+    }
+    const pill = document.getElementById('cv72-garden-pill');
+    if (pill) pill.innerHTML = g.svg + ' <span>' + escapeHtml(g.label) + '</span>';
+  }
+
+  /* ---- 4. SHAKE TO UNDO (within 10s of sending a message) ---- */
+  let _lastSentUndo = null;
+  let _undoEl = null;
+  window.carbonRegisterUndoMessage = function (undoFn) {
+    _lastSentUndo = { fn: undoFn, expiresAt: Date.now() + 10000 };
+    if (_undoEl) _undoEl.remove();
+    _undoEl = document.createElement('div');
+    _undoEl.className = 'cv72-undo-toast';
+    _undoEl.innerHTML = '<span>Shake to undo</span><button type="button">Undo</button>';
+    _undoEl.querySelector('button').onclick = () => triggerUndo();
+    document.body.appendChild(_undoEl);
+    setTimeout(() => { if (_undoEl) { _undoEl.remove(); _undoEl = null; } _lastSentUndo = null; }, 10000);
+  };
+  function triggerUndo() {
+    if (!_lastSentUndo || Date.now() > _lastSentUndo.expiresAt) return;
+    const fn = _lastSentUndo.fn;
+    _lastSentUndo = null;
+    if (_undoEl) { _undoEl.remove(); _undoEl = null; }
+    haptic(20);
+    if (typeof fn === 'function') fn();
+    notify('Message undone', 'success');
+  }
+  if (window.DeviceMotionEvent) {
+    let lastShake = 0;
+    window.addEventListener('devicemotion', (e) => {
+      if (!_lastSentUndo) return;
+      const a = e.accelerationIncludingGravity;
+      if (!a) return;
+      const mag = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0);
+      if (mag > 32 && Date.now() - lastShake > 1200) {
+        lastShake = Date.now();
+        triggerUndo();
+      }
+    }, { passive: true });
+  }
+
+  /* ---- 5. TILT FOR DEPTH (Story rings 3D parallax) ---- */
+  let _tiltRaf = false;
+  function applyTilt(rx, ry) {
+    if (_tiltRaf) return;
+    _tiltRaf = true;
+    requestAnimationFrame(() => {
+      _tiltRaf = false;
+      const t = 'perspective(700px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+      document.querySelectorAll('.story-ring').forEach(el => { el.style.transform = t; });
+    });
+  }
+  if (window.DeviceOrientationEvent) {
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.beta == null || e.gamma == null) return;
+      applyTilt(Math.max(-6, Math.min(6, (e.beta - 45) * 0.12)), Math.max(-6, Math.min(6, e.gamma * 0.12)));
+    }, { passive: true });
+  } else {
+    window.addEventListener('pointermove', (e) => {
+      applyTilt(-((e.clientY / window.innerHeight) - 0.5) * 5, ((e.clientX / window.innerWidth) - 0.5) * 5);
+    }, { passive: true });
+  }
+
+  /* ---- 6. INNER CIRCLE STORY RING MARKER ---- */
+  function markInnerCircleStories() {
+    document.querySelectorAll('[data-action="open-story"][data-user-id]').forEach(el => {
+      const uid = el.dataset.userId;
+      const ring = el.querySelector('.story-ring, .chat-story-ring');
+      if (ring) ring.classList.toggle('inner-circle-ring', store.innerCircleIds.includes(uid));
+    });
+  }
+
+  /* ---- Clean rAF-throttled observer ---- */
+  let _pending = false;
+  function scheduleSync() {
+    if (_pending) return;
+    _pending = true;
+    requestAnimationFrame(() => {
+      _pending = false;
+      enhanceChatCards();
+      markInnerCircleStories();
+      syncActiveChat();
+    });
+  }
+  const obs = new MutationObserver((muts) => {
+    for (let i = 0; i < muts.length; i++) {
+      if (muts[i].addedNodes && muts[i].addedNodes.length) { scheduleSync(); return; }
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+
+  document.addEventListener('submit', (e) => {
+    if (e.target && e.target.closest('#chat-form, .chat-input-bar')) {
+      const cid = getActiveConvId();
+      if (cid) touchGarden(cid, 1);
+      window.carbonRegisterUndoMessage(() => notify('Last message unsent', 'info'));
+    }
+  }, true);
+
+  setTimeout(scheduleSync, 350);
+})();
+</script>
+
+
+<script id="carbon-v73-refinements-js">
+(function () {
+  'use strict';
+
+  // Soft muted palette for letter avatars (distinct per profile, never loud)
+  const AVATAR_PALETTE = [
+    ['#6B5344', '#F5EFEA'],
+    ['#3D5A5C', '#EFF6F6'],
+    ['#5B4B6B', '#F4F1F8'],
+    ['#7A5C43', '#FBF4EE'],
+    ['#475B4B', '#EFF4F0'],
+    ['#6B4E4E', '#F7EFEF'],
+    ['#3F5266', '#EEF3F8'],
+    ['#685A3F', '#F7F4EC']
+  ];
+  function hashText(str) {
+    let h = 0;
+    const s = String(str || 'U');
+    for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i);
+    return Math.abs(h);
+  }
+  function colorDefaultAvatars() {
+    document.querySelectorAll('.avatar-fallback, .avatar-letter, .letter-avatar').forEach(el => {
+      if (el.dataset.cv73Colored === '1') return;
+      const host = el.closest('[data-user-id], [data-id], [data-conv-id]');
+      const key = (host && (host.dataset.userId || host.dataset.id || host.dataset.convId)) || el.textContent || 'U';
+      const pair = AVATAR_PALETTE[hashText(key) % AVATAR_PALETTE.length];
+      el.style.background = pair[0];
+      el.style.color = pair[1];
+      el.dataset.cv73Colored = '1';
+    });
+  }
+
+  // Sliding active pill bubble inside #bottom-nav
+  function moveNavPill() {
+    const nav = document.getElementById('bottom-nav');
+    if (!nav) return;
+    const active = nav.querySelector('.tab-btn.active');
+    if (!active) return;
+    let pill = document.getElementById('cv73-nav-pill');
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.id = 'cv73-nav-pill';
+      nav.insertBefore(pill, nav.firstChild);
+    }
+    const navRect = nav.getBoundingClientRect();
+    const btnRect = active.getBoundingClientRect();
+    const w = Math.max(42, Math.min(84, btnRect.width - 8));
+    const x = (btnRect.left - navRect.left) + (btnRect.width - w) / 2;
+    pill.style.width = w + 'px';
+    pill.style.transform = 'translate3d(' + x.toFixed(1) + 'px, -50%, 0)';
+  }
+
+  // Collapsing header & "Start a new chat" button when chat list is short
+  function enhanceMessagesView() {
+    const isMessages = (typeof state !== 'undefined' && state.route === 'messages' && !state.activeChatId);
+    if (!isMessages) {
+      document.body.classList.remove('cv73-scrolled');
+      const oldBtn = document.getElementById('cv73-new-chat-wrap');
+      if (oldBtn) oldBtn.remove();
+      return;
+    }
+    const stage = document.getElementById('main-stage');
+    if (!stage) return;
+
+    // Mark title & stories strip for collapsing effect
+    const title = stage.querySelector('h1, h2, .chats-title');
+    if (title && /chats|messages/i.test(title.textContent || '')) {
+      title.classList.add('cv73-collapsing-title');
+    }
+    const stories = stage.querySelector('.chat-stories-strip, .stories-row, .stories-scroll');
+    if (stories) stories.classList.add('cv73-collapsing-stories');
+
+    // Add "Start a new chat" button below short list
+    const rows = stage.querySelectorAll('[data-action="open-chat"][data-id], [data-conv-id]');
+    let wrap = document.getElementById('cv73-new-chat-wrap');
+    if (rows.length <= 6) {
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'cv73-new-chat-wrap';
+        wrap.className = 'cv73-new-chat-wrap';
+        wrap.innerHTML = '<button type="button" class="cv73-new-chat-btn" id="cv73-new-chat-btn">+ Start a new chat</button>';
+        stage.appendChild(wrap);
+        wrap.querySelector('#cv73-new-chat-btn').addEventListener('click', () => {
+          const trigger = document.querySelector('[data-action="new-chat"], [data-action="open-new-chat"], [data-route="explore"]');
+          if (trigger) trigger.click();
+        });
+      }
+    } else if (wrap) {
+      wrap.remove();
+    }
+  }
+
+  // Listen to scroll for collapsing header
+  window.addEventListener('scroll', () => {
+    const sc = window.scrollY || document.documentElement.scrollTop || 0;
+    const isMessages = (typeof state !== 'undefined' && state.route === 'messages' && !state.activeChatId);
+    document.body.classList.toggle('cv73-scrolled', isMessages && sc > 36);
+  }, { passive: true });
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#bottom-nav .tab-btn')) {
+      setTimeout(moveNavPill, 30);
+      setTimeout(enhanceMessagesView, 120);
+    }
+  });
+  window.addEventListener('resize', moveNavPill, { passive: true });
+
+  let _raf = false;
+  function syncAll() {
+    if (_raf) return;
+    _raf = true;
+    requestAnimationFrame(() => {
+      _raf = false;
+      colorDefaultAvatars();
+      moveNavPill();
+      enhanceMessagesView();
+    });
+  }
+  const obs = new MutationObserver((muts) => {
+    for (let i = 0; i < muts.length; i++) {
+      if (muts[i].addedNodes && muts[i].addedNodes.length) { syncAll(); return; }
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+  setTimeout(syncAll, 300);
+})();
+</script>
+
 </body>
 </html>

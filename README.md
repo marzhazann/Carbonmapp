@@ -1,15 +1,15 @@
-# CARBON
+# CARBON (v7.0.0)
 
-Ready-to-upload GitHub Pages package for **CARBON** (v4.8.1).
+Ready-to-upload GitHub Pages package for **CARBON v7.0.0**.
 Supabase is pre-configured automatically — users do not need to enter any URL or key in Settings.
 
-## Setup (one time)
-1. Open **Supabase Dashboard → SQL Editor**, paste `supabase-setup.sql`, and click **Run**.
-2. Upload all files in this folder (including `version.json` and `sw.js`) to your GitHub repository root (`main` branch).
-3. Go to **Settings → Pages** → **Deploy from a branch** → `main` / `/ (root)` → **Save**.
-4. Add your GitHub Pages URL (`https://<your-username>.github.io/<repo>/`) in **Supabase → Authentication → URL Configuration**.
+## Setup / Upgrade
+1. Open **Supabase Dashboard → SQL Editor**, paste `carbon-v7.0.0-security-and-rls.sql`, and click **Run**. (Safe and idempotent — will not delete existing user data.)
+2. Upload all files in this folder (including `index.html`, `version.json`, and `sw.js`) to your GitHub repository root (`main` branch).
+3. In **Settings → Pages**, deploy from `main` / `/ (root)`.
+4. Ensure your GitHub Pages URL is listed in **Supabase → Authentication → URL Configuration**.
 
-## How to push a new update to everyone
-1. Bump `"version"` in `version.json` (and update `CARBON_APP_VERSION` in `index.html` and `CACHE_NAME` in `sw.js` to match).
-2. Upload the updated files to GitHub.
-3. Everyone using the app will automatically see the **Update available** banner and can update in one click without losing messages or profile data.
+## What Changed in v7.0.0
+- **Prayer Times & Lock:** Selectable calculation method and Asr school (Shafi'i / Hanafi) now work for Sri Lanka users instead of being reset; fixed `adhan.PrayerTimes` date handling and timezone helpers; persisted active lock `endMs` in `localStorage` so refreshing cannot skip it; redesigned lock popup with white background (`#FFFFFF`), black text (`#161616`), and rotating animated countdown.
+- **Design System:** Light mode (`#FFFFFF` bg/cards, `#D3C3B9` border, `#161616` text), Dark mode (`#161616` bg, `#10232A` cards, `#FFFFFF` text), `#B58863` buttons/highlights with `#161616` text, rounded cards, smooth animations, and `Inter` as the primary UI font.
+- **Safety & Speed:** Optimistic rollbacks on failed Like/Save actions, defense-in-depth `user_id` ownership checks on post/comment edit & delete, complete RLS SQL migration (`public.posts`, `public.likes`, `public.comments`, `public.blocks`, `public.content_reports`, `public.saved_posts`, `public.profiles_public`), and gradual feed pagination (`Load more posts`).
