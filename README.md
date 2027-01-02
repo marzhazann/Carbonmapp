@@ -1,9 +1,13 @@
-# Ghiras (v8.0.0)
+# Ghiras (v8.1.0)
 
-Ready-to-upload GitHub Pages package for **Ghiras v8.0.0** — Islamic Social Media.
+Ready-to-upload GitHub Pages package for **Ghiras (CARBON) v8.1.0** — Islamic Social Media.
 
-## What's New in v8.0.0
-- **New Brand & Logo:** Renamed app to **Ghiras** with custom dark/light logo switching, updated `manifest.json`, splash screen, header wordmark, and app icons (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `favicon.png`).
-- **Bottom Nav Active Circle Fix:** Removed the duplicate overlapping `#cv73-nav-pill` oval so only **one** crisp, centered `48×48` white active circle glides smoothly behind the selected tab.
-- **Once-Per-Day Streak Popup:** The Plant Day Streak popup now appears **only once** on your first logged-in visit of each real calendar day (Day 1, Day 2, etc.) and never repeats later the same day.
-- **Clean Dedicated Tasbih Screen:** Tapping the Tasbih prayer-beads icon beside the Ghiras logo opens a calm, distraction-free Tasbih screen with nothing else on it.
+## What's Fixed in v8.1.0
+- **Update Loop Fixed:** Synced `CARBON_APP_VERSION`, `sw.js` cache name, and `version.json` to `8.1.0`. Service worker updates verify `version.json` before showing the banner.
+- **Smooth Round Floating B&W Tab Bar:** Removed competing `#cv73-nav-pill` and layout-thrashing observer; unified into one crisp frosted black-and-white pill with a smooth flowing wave and centered `48×48` active circle.
+- **Gold-and-Black Toggles:** Unified `.switch` and `.desert-toggle` styles.
+- **Cloudinary Optimization:** Added automatic `f_auto,q_auto` URL optimization for Cloudinary images and videos (cloud name `gwelyuio`, unsigned preset `Carbon`).
+- **On-Screen-Only Video Playback:** Added `IntersectionObserver` for feed videos so off-screen videos pause automatically.
+- **Commenter Avatars & Names:** Batched profile hydration fills real commenter & author avatars from `profiles_public` / `profiles`.
+- **Double-Tap Guard & Offline Bar:** Prevented duplicate submits on rapid taps and added a non-blocking offline banner with one-tap Retry.
+- **Consolidated RLS SQL:** Run `ghiras-v8.1.0-all-fixes-and-rls.sql` in Supabase SQL Editor.

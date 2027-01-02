@@ -1,4 +1,4 @@
 {
-  "version": "8.0.1",
-  "notes": "Removed the duplicate black Ghiras logo so only the crisp white Ghiras logo displays, and scaled it down cleanly so the Tasbih, Search, and Notification icons all fit with breathing room."
+  "version": "8.1.0",
+  "notes": "Fixed Update available loop, rebuilt smooth floating B&W wave tab bar, unified gold-and-black toggles, added Cloudinary f_auto,q_auto, on-screen-only video playback, commenter avatar hydration, double-tap guard, offline retry bar, and consolidated RLS SQL."
 }

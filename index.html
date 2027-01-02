@@ -8070,6 +8070,270 @@ html[data-theme="light"] #bottom-nav .tab-btn.active svg {
 }
 </style>
 
+
+<style id="ghiras-v81-master-polish">
+/* =====================================================================
+   GHIRAS v8.1.0 — CLEAN FLOATING B&W TAB BAR, WAVE, GOLD/BLACK TOGGLES
+   ===================================================================== */
+
+/* 1. Single authoritative floating round black-and-white tab bar */
+#bottom-nav.bottom-nav {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+  transform: translate3d(-50%, 0, 0) !important;
+  width: min(368px, calc(100vw - 24px)) !important;
+  height: 64px !important;
+  padding: 0 8px !important;
+  border-radius: 999px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  overflow: hidden !important;
+  z-index: 90 !important;
+  background: rgba(10, 10, 10, 0.90) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease !important;
+}
+html[data-theme="light"] #bottom-nav.bottom-nav {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Hide tab bar cleanly on desktop, inside chat threads, or when keyboard is open */
+@media (min-width: 900px) {
+  #bottom-nav.bottom-nav { display: none !important; }
+}
+body.in-chat-thread #bottom-nav.bottom-nav,
+body.kb-open-in-chat #bottom-nav.bottom-nav,
+body.kb-open #bottom-nav.bottom-nav,
+html.cpl-locked #bottom-nav.bottom-nav {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Smooth flowing monochrome wave inside the pill */
+#bottom-nav .bn-fluid-wave {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  border-radius: 999px !important;
+  z-index: 0 !important;
+}
+#bottom-nav .bn-wave-svg {
+  position: absolute !important;
+  left: -25% !important;
+  bottom: -2px !important;
+  width: 150% !important;
+  height: 100% !important;
+  opacity: 0.22 !important;
+  animation: ghirasWaveGlide 9s ease-in-out infinite alternate !important;
+  will-change: transform !important;
+}
+html[data-theme="light"] #bottom-nav .bn-wave-svg {
+  filter: invert(1) !important;
+  opacity: 0.14 !important;
+}
+@keyframes ghirasWaveGlide {
+  0% { transform: translate3d(0%, 2px, 0); }
+  100% { transform: translate3d(-12%, -2px, 0); }
+}
+
+/* Single crisp centered round active indicator */
+#cv73-nav-pill { display: none !important; }
+#bottom-nav .bn-white-circle {
+  position: absolute !important;
+  left: 0 !important;
+  top: 50% !important;
+  width: 48px !important;
+  height: 48px !important;
+  margin-top: -24px !important;
+  border-radius: 999px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.28) !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  will-change: transform !important;
+  transition: transform 320ms cubic-bezier(0.34, 1.32, 0.64, 1) !important;
+}
+html[data-theme="light"] #bottom-nav .bn-white-circle {
+  background: #0A0A0A !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Tab buttons & crisp B&W icon contrast */
+#bottom-nav .tab-btn {
+  position: relative !important;
+  z-index: 2 !important;
+  flex: 1 1 0 !important;
+  height: 48px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+  padding: 0 !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease !important;
+}
+#bottom-nav .tab-btn svg {
+  width: 21px !important;
+  height: 21px !important;
+  stroke: currentColor !important;
+  transition: transform 220ms cubic-bezier(0.34, 1.4, 0.64, 1) !important;
+}
+#bottom-nav .tab-btn:active {
+  transform: scale(0.90) !important;
+}
+#bottom-nav .tab-btn.active {
+  color: #0A0A0A !important;
+}
+#bottom-nav .tab-btn.active svg {
+  stroke: #0A0A0A !important;
+  transform: scale(1.06) !important;
+}
+html[data-theme="light"] #bottom-nav .tab-btn {
+  color: rgba(10, 10, 10, 0.62) !important;
+}
+html[data-theme="light"] #bottom-nav .tab-btn.active {
+  color: #FFFFFF !important;
+}
+html[data-theme="light"] #bottom-nav .tab-btn.active svg {
+  stroke: #FFFFFF !important;
+}
+#bottom-nav .tab-label { display: none !important; }
+
+/* Center + Create button: clean B&W contrast matching circle height */
+#bottom-nav .tab-create-circle {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  margin-top: 0 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+  transition: transform 160ms ease, background 180ms ease !important;
+}
+html[data-theme="light"] #bottom-nav .tab-create-circle {
+  background: rgba(10, 10, 10, 0.10) !important;
+  border: 1px solid rgba(10, 10, 10, 0.28) !important;
+  color: #0A0A0A !important;
+}
+
+/* 2. Unified Gold-and-Black On/Off Toggles (.switch & .desert-toggle) */
+.switch {
+  position: relative !important;
+  width: 48px !important;
+  height: 28px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(242, 201, 76, 0.42) !important;
+  background: #141414 !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  transition: background 220ms ease, border-color 220ms ease !important;
+}
+.switch::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 3px !important;
+  left: 3px !important;
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 999px !important;
+  background: #F4F4F5 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4) !important;
+  transition: transform 240ms cubic-bezier(0.34, 1.4, 0.64, 1), background 200ms ease !important;
+}
+.switch.on {
+  background: linear-gradient(135deg, #C9971F 0%, #F2C94C 55%, #D4AF37 100%) !important;
+  border-color: #F2C94C !important;
+}
+.switch.on::after {
+  transform: translate3d(20px, 0, 0) !important;
+  background: #0A0A0A !important;
+}
+
+.desert-toggle {
+  border: 1px solid rgba(242, 201, 76, 0.42) !important;
+  background: #141414 !important;
+}
+.desert-toggle.on {
+  background: linear-gradient(135deg, #C9971F 0%, #F2C94C 55%, #D4AF37 100%) !important;
+  border-color: #F2C94C !important;
+}
+.desert-toggle .desert-knob,
+.desert-toggle .dt-knob {
+  background: #F4F4F5 !important;
+}
+.desert-toggle.on .desert-knob,
+.desert-toggle.on .dt-knob {
+  background: #0A0A0A !important;
+}
+
+/* 3. Offline banner */
+#ghiras-offline-bar {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(18, 18, 18, 0.96);
+  border: 1px solid rgba(242, 201, 76, 0.45);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+}
+#ghiras-offline-bar button {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #C9971F, #F2C94C);
+  color: #0A0A0A;
+  cursor: pointer;
+}
+
+/* 4. Chat keyboard pinned layout */
+body.in-chat-thread .chat-layout {
+  height: var(--vv-height, 100dvh) !important;
+  max-height: var(--vv-height, 100dvh) !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+body.in-chat-thread .chat-composer-wrap {
+  padding-bottom: max(8px, var(--kb-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  #bottom-nav .bn-wave-svg { animation: none !important; }
+  #bottom-nav .bn-white-circle { transition-duration: 0.01ms !important; }
+}
+</style>
+
 </head>
 <body>
 
@@ -9349,7 +9613,7 @@ function renderShellChrome() {
       const btn = _bn.querySelector(`[data-slot="${_activeSlot}"]`);
       if (!btn || !_bn.clientWidth) return;
       const cx = btn.offsetLeft + btn.offsetWidth / 2;
-      if (_circle) _circle.style.transform = `translate3d(${cx - 26}px, 0, 0)`;
+      if (_circle) _circle.style.transform = `translate3d(${cx - 24}px, 0, 0)`;
     };
     requestAnimationFrame(_moveIndicators);
     _bn.dataset.lastSlot = String(_activeSlot);
@@ -13544,6 +13808,38 @@ async function sbFetchPosts(silent = false) {
             isSupabaseComment: true
           });
         });
+        // v8.1.0: Batch-fetch real avatars & names for commenters and post authors missing avatarUrl
+        const missingIds = [...new Set([
+          ...commentsRes.value.data.map(c => c.user_id),
+          ...(data || []).map(r => r.user_id)
+        ].filter(Boolean))].filter(uid => {
+          const u = state.users.find(x => x.id === uid);
+          return !u || !u.avatarUrl;
+        });
+        if (missingIds.length) {
+          try {
+            let profRes = await sb.from('profiles_public').select('id, username, display_name, full_name, avatar_url, bio, is_private, is_online').in('id', missingIds);
+            if (profRes.error) {
+              profRes = await sb.from('profiles').select('id, username, display_name, full_name, avatar_url, bio, is_private, is_online').in('id', missingIds);
+            }
+            if (!profRes.error && Array.isArray(profRes.data)) {
+              profRes.data.forEach(p => {
+                const ex = state.users.find(x => x.id === p.id);
+                const mapped = {
+                  id: p.id,
+                  username: p.username || ex?.username || 'user',
+                  displayName: p.display_name || p.full_name || p.username || ex?.displayName || 'User',
+                  bio: p.bio ?? ex?.bio ?? '',
+                  avatarUrl: p.avatar_url || ex?.avatarUrl || '',
+                  isPrivate: !!p.is_private,
+                  isOnline: !!p.is_online
+                };
+                if (ex) Object.assign(ex, mapped);
+                else state.users.push(mapped);
+              });
+            }
+          } catch (_) {}
+        }
       }
     }
     sbPosts = (data || []).map(row => {
@@ -14595,7 +14891,7 @@ window.addEventListener('DOMContentLoaded', () => {
 /* =========================================================
    19. ONE-CLICK LIVE APP UPDATES & VERSION CHECKER
    ========================================================= */
-const CARBON_APP_VERSION = '7.5.0';
+const CARBON_APP_VERSION = '8.1.0';
 
 /* =========================================================
    CLOUD SETTINGS SYNC (Supabase user_settings table)
@@ -14714,16 +15010,16 @@ function isNewerCarbonVersion(remoteVersion, currentVersion) {
 }
 
 function showCarbonUpdateBanner(newVersion, notes) {
-  if (newVersion && !isNewerCarbonVersion(newVersion, CARBON_APP_VERSION)) return;
-  if (_updateBannerDismissed && !newVersion) return;
+  if (!newVersion || !isNewerCarbonVersion(newVersion, CARBON_APP_VERSION)) return;
+  if (_updateBannerDismissed) return;
   if (document.getElementById('carbon-update-banner')) return;
   const bar = document.createElement('div');
   bar.id = 'carbon-update-banner';
   bar.innerHTML = `
     <div style="min-width:0;flex:1;">
       <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">
-        <span style="width:8px;height:8px;border-radius:99px;background:#3B82F6;display:inline-block;"></span>
-        <span>Update available${newVersion ? ' (v' + esc(newVersion) + ')' : ''}</span>
+        <span style="width:8px;height:8px;border-radius:99px;background:#F2C94C;display:inline-block;"></span>
+        <span>Update available (v${esc(newVersion)})</span>
       </div>
       <div style="font-size:11px;color:rgba(255,255,255,0.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(notes || 'Tap update to get the latest version.')}</div>
     </div>
@@ -14741,11 +15037,10 @@ function showCarbonUpdateBanner(newVersion, notes) {
     const btn = document.getElementById('carbon-apply-update-btn');
     if (btn) { btn.disabled = true; btn.textContent = 'Updating...'; }
     try {
-      // Preserve all user data (state, IndexedDB, Supabase session); only refresh app shell caches
       if (typeof saveState === 'function') saveState();
       if ('caches' in window) {
         const keys = await caches.keys();
-        await Promise.all(keys.map((k) => caches.delete(k)));
+        await Promise.all(keys.filter((k) => k !== 'carbon-media-v1').map((k) => caches.delete(k)));
       }
       if (newVersion) {
         try { localStorage.setItem('carbon_last_seen_version', newVersion); } catch (_) {}
@@ -14765,7 +15060,14 @@ function showCarbonUpdateBanner(newVersion, notes) {
   });
 }
 
+let _updateCheckInFlight = false;
 async function checkForCarbonUpdate(manual = false) {
+  if (_updateCheckInFlight) return;
+  if (navigator.onLine === false) {
+    if (manual) toast('You are offline. Try again when connected.', 'info');
+    return;
+  }
+  _updateCheckInFlight = true;
   try {
     const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) {
@@ -14773,18 +15075,26 @@ async function checkForCarbonUpdate(manual = false) {
       return;
     }
     const info = await res.json();
-    if (info?.version && isNewerCarbonVersion(info.version, CARBON_APP_VERSION)) {
-      _updateBannerDismissed = false;
-      showCarbonUpdateBanner(info.version, info.notes);
+    const remoteVer = info && info.version ? String(info.version).trim() : '';
+    if (remoteVer && isNewerCarbonVersion(remoteVer, CARBON_APP_VERSION)) {
+      if (manual) _updateBannerDismissed = false;
+      showCarbonUpdateBanner(remoteVer, info.notes);
     } else {
       const existingBanner = document.getElementById('carbon-update-banner');
-      if (existingBanner && !_waitingSw) existingBanner.remove();
+      if (existingBanner) existingBanner.remove();
+      try { localStorage.setItem('carbon_last_seen_version', CARBON_APP_VERSION); } catch (_) {}
+      if (_waitingSw) {
+        try { _waitingSw.postMessage({ type: 'SKIP_WAITING' }); } catch (_) {}
+        _waitingSw = null;
+      }
       if (manual) {
         toast('You are up to date (v' + CARBON_APP_VERSION + ')', 'success');
       }
     }
   } catch (_) {
     if (manual) toast('Could not check for updates right now.', 'error');
+  } finally {
+    _updateCheckInFlight = false;
   }
 }
 
@@ -14793,7 +15103,7 @@ function initCarbonServiceWorkerAndUpdates() {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
       if (reg.waiting) {
         _waitingSw = reg.waiting;
-        showCarbonUpdateBanner('', 'A new version is ready — tap to update.');
+        checkForCarbonUpdate(false);
       }
       reg.addEventListener('updatefound', () => {
         const installing = reg.installing;
@@ -14801,11 +15111,15 @@ function initCarbonServiceWorkerAndUpdates() {
         installing.addEventListener('statechange', () => {
           if (installing.state === 'installed' && navigator.serviceWorker.controller) {
             _waitingSw = installing;
-            showCarbonUpdateBanner('', 'A new version is ready — tap to update.');
+            checkForCarbonUpdate(false);
           }
         });
       });
-      setInterval(() => reg.update().catch(() => {}), 60000);
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && navigator.onLine !== false) {
+          reg.update().catch(() => {});
+        }
+      }, 60000);
     }).catch(() => {});
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -14814,9 +15128,12 @@ function initCarbonServiceWorkerAndUpdates() {
       window.location.reload();
     });
   }
-  // Check version.json on launch, every 60s, and whenever user returns to the app
   checkForCarbonUpdate(false);
-  setInterval(() => checkForCarbonUpdate(false), 60000);
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && navigator.onLine !== false) {
+      checkForCarbonUpdate(false);
+    }
+  }, 60000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') checkForCarbonUpdate(false);
   });
@@ -21330,22 +21647,9 @@ document.addEventListener('click', (e) => {
 
   // Sliding active pill bubble inside #bottom-nav
   function moveNavPill() {
-    const nav = document.getElementById('bottom-nav');
-    if (!nav) return;
-    const active = nav.querySelector('.tab-btn.active');
-    if (!active) return;
-    let pill = document.getElementById('cv73-nav-pill');
-    if (!pill) {
-      pill = document.createElement('div');
-      pill.id = 'cv73-nav-pill';
-      nav.insertBefore(pill, nav.firstChild);
-    }
-    const navRect = nav.getBoundingClientRect();
-    const btnRect = active.getBoundingClientRect();
-    const w = Math.max(42, Math.min(84, btnRect.width - 8));
-    const x = (btnRect.left - navRect.left) + (btnRect.width - w) / 2;
-    pill.style.width = w + 'px';
-    pill.style.transform = 'translate3d(' + x.toFixed(1) + 'px, -50%, 0)';
+    // v8.1.0: Handled cleanly by single .bn-white-circle in #bottom-nav (zero layout thrashing)
+    const oldPill = document.getElementById('cv73-nav-pill');
+    if (oldPill) oldPill.remove();
   }
 
   // Collapsing header & "Start a new chat" button when chat list is short
@@ -22257,6 +22561,177 @@ document.addEventListener('click', (e) => {
       navigator.vibrate?.(12);
     }
   });
+})();
+</script>
+
+
+<script id="ghiras-v81-runtime-fixes">
+(function () {
+  'use strict';
+
+  // 1. Cloudinary URL optimizer (f_auto,q_auto) — skips upload endpoints & already transformed URLs
+  window.optimizeCloudinaryUrl = function (url, kind) {
+    if (!url || typeof url !== 'string') return url;
+    if (!url.includes('res.cloudinary.com/') || url.includes('api.cloudinary.com')) return url;
+    if (url.includes('/f_auto') || url.includes('q_auto')) return url;
+    if (kind === 'video' || url.includes('/video/upload/')) {
+      return url.replace('/video/upload/', '/video/upload/f_auto,q_auto/');
+    }
+    if (url.includes('/image/upload/')) {
+      const xf = kind === 'avatar' ? 'f_auto,q_auto,w_200,h_200,c_fill' : 'f_auto,q_auto,w_1080,c_limit';
+      return url.replace('/image/upload/', '/image/upload/' + xf + '/');
+    }
+    return url;
+  };
+
+  function optimizeDomMedia() {
+    document.querySelectorAll('img[src*="res.cloudinary.com"]').forEach(function (img) {
+      const raw = img.getAttribute('src');
+      const kind = img.closest('.avatar, .avatar-wrap, .story-ring-inner, .chat-avatar') ? 'avatar' : 'image';
+      const opt = window.optimizeCloudinaryUrl(raw, kind);
+      if (opt && opt !== raw) img.setAttribute('src', opt);
+      if (!img.getAttribute('loading')) img.setAttribute('loading', 'lazy');
+      if (!img.getAttribute('decoding')) img.setAttribute('decoding', 'async');
+    });
+    document.querySelectorAll('video[src*="res.cloudinary.com"]').forEach(function (vid) {
+      const raw = vid.getAttribute('src');
+      const opt = window.optimizeCloudinaryUrl(raw, 'video');
+      if (opt && opt !== raw) vid.setAttribute('src', opt);
+      if (!vid.getAttribute('preload')) vid.setAttribute('preload', 'metadata');
+    });
+  }
+
+  // 2. Play ONLY the feed video currently on screen (saves battery & bandwidth)
+  let _feedVideoObserver = null;
+  function initFeedVideoObserver() {
+    if (!('IntersectionObserver' in window)) return;
+    if (!_feedVideoObserver) {
+      _feedVideoObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          const vid = entry.target;
+          if (!vid || vid.classList.contains('reel-video-el')) return;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+            // Pause any other playing feed videos first
+            document.querySelectorAll('#main-stage video').forEach(function (other) {
+              if (other !== vid && !other.paused) {
+                try { other.pause(); } catch (_) {}
+              }
+            });
+            const allowAuto = (typeof state === 'undefined' || state.settings?.autoplayVideos !== false);
+            if (allowAuto && vid.muted && vid.dataset.userPaused !== '1' && document.visibilityState === 'visible') {
+              vid.play().catch(function () {});
+            }
+          } else if (!vid.paused) {
+            try { vid.pause(); } catch (_) {}
+          }
+        });
+      }, { threshold: [0, 0.6] });
+    }
+    document.querySelectorAll('#main-stage video:not(.reel-video-el)').forEach(function (vid) {
+      if (vid.dataset.v81Observed === '1') return;
+      vid.dataset.v81Observed = '1';
+      vid.setAttribute('preload', 'metadata');
+      _feedVideoObserver.observe(vid);
+    });
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') {
+      document.querySelectorAll('video').forEach(function (v) { try { v.pause(); } catch (_) {} });
+    }
+  });
+
+  // 3. Re-center floating tab bar active circle on resize / orientation change
+  function recenterNavCircle() {
+    const bn = document.getElementById('bottom-nav');
+    if (!bn || !bn.clientWidth) return;
+    const circle = bn.querySelector('.bn-white-circle');
+    const active = bn.querySelector('.tab-btn.active');
+    if (!circle || !active) return;
+    const cx = active.offsetLeft + active.offsetWidth / 2;
+    circle.style.transform = 'translate3d(' + (cx - 24) + 'px, 0, 0)';
+  }
+  window.addEventListener('resize', recenterNavCircle, { passive: true });
+  window.addEventListener('orientationchange', function () { setTimeout(recenterNavCircle, 120); }, { passive: true });
+
+  // 4. Double-tap guard for publish / comment / hadith / send buttons
+  const _tapLocks = new WeakMap();
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('#btn-publish, #hd-submit, #chat-send-btn, [data-action="submit-comment"], [data-action="post-comment"]');
+    if (!btn) return;
+    const now = Date.now();
+    const last = _tapLocks.get(btn) || 0;
+    if (now - last < 900) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    _tapLocks.set(btn, now);
+  }, true);
+
+  // 5. Friendly offline bar with one-tap Retry
+  function syncOfflineBar() {
+    const offline = navigator.onLine === false;
+    let bar = document.getElementById('ghiras-offline-bar');
+    if (offline) {
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'ghiras-offline-bar';
+        bar.innerHTML = '<span>No internet connection</span><button type="button" id="ghiras-offline-retry">Retry</button>';
+        document.body.appendChild(bar);
+        bar.querySelector('#ghiras-offline-retry').addEventListener('click', function () {
+          if (navigator.onLine !== false) {
+            bar.remove();
+            if (typeof sbFetchPosts === 'function') sbFetchPosts(true);
+            if (typeof checkForCarbonUpdate === 'function') checkForCarbonUpdate(false);
+          } else if (typeof toast === 'function') {
+            toast('Still offline — check your connection.', 'info');
+          }
+        });
+      }
+    } else if (bar) {
+      bar.remove();
+      if (typeof sbFetchPosts === 'function') sbFetchPosts(true);
+    }
+  }
+  window.addEventListener('online', syncOfflineBar);
+  window.addEventListener('offline', syncOfflineBar);
+
+  // Lightweight periodic hook tied to scroll + route renders (no heavy body MutationObserver!)
+  let _scrollTimer = null;
+  window.addEventListener('scroll', function () {
+    if (_scrollTimer) return;
+    _scrollTimer = setTimeout(function () {
+      _scrollTimer = null;
+      optimizeDomMedia();
+      initFeedVideoObserver();
+    }, 260);
+  }, { passive: true });
+
+  const _origRenderMainV81 = window.renderMain;
+  if (typeof _origRenderMainV81 === 'function') {
+    window.renderMain = function () {
+      const res = _origRenderMainV81.apply(this, arguments);
+      requestAnimationFrame(function () {
+        optimizeDomMedia();
+        initFeedVideoObserver();
+        recenterNavCircle();
+      });
+      return res;
+    };
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    optimizeDomMedia();
+    initFeedVideoObserver();
+    recenterNavCircle();
+    syncOfflineBar();
+  });
+  setTimeout(function () {
+    optimizeDomMedia();
+    initFeedVideoObserver();
+    recenterNavCircle();
+    syncOfflineBar();
+  }, 400);
 })();
 </script>
 
