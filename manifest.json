@@ -1,7 +1,7 @@
 {
-  "name": "CARBON",
-  "short_name": "CARBON",
-  "description": "CARBON",
+  "name": "Ghiras",
+  "short_name": "Ghiras",
+  "description": "Ghiras \u2014 Islamic Social Media",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

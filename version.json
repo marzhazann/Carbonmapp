@@ -1,4 +1,4 @@
 {
-  "version": "7.5.0",
-  "notes": "Removed separate Adhkar Counters card and merged SubhanAllah (33), Alhamdulillah (33), Allahu Akbar (34), Astaghfirullah (100), and Salawat upon the Prophet (10) directly into the animated Tasbih counter with sound effects and selector pills. Fixed DAILY WORSHIP header padding."
+  "version": "8.0.1",
+  "notes": "Removed the duplicate black Ghiras logo so only the crisp white Ghiras logo displays, and scaled it down cleanly so the Tasbih, Search, and Notification icons all fit with breathing room."
 }
